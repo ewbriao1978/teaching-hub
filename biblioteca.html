@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Biblioteca Técnica · Teaching Hub</title>
+    <meta
+      name="description"
+      content="Biblioteca técnica: documentação oficial, tutoriais, manuais, repositórios e vídeos organizados por tecnologia."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Ir para o conteúdo</a>
+    <header class="site-header" id="site-header"></header>
+
+    <main class="main" id="main">
+      <section class="page-head">
+        <div class="container">
+          <nav aria-label="Trilha de navegação">
+            <ol class="breadcrumb" id="breadcrumb"></ol>
+          </nav>
+
+          <div class="page-head__top">
+            <span class="page-head__icon" id="library-icon"></span>
+            <div>
+              <p class="card__code">MISCELLANEOUS</p>
+              <h1 class="page-head__title">Biblioteca Técnica</h1>
+            </div>
+          </div>
+
+          <p class="page-head__lead">
+            Referências que não pertencem a uma disciplina específica:
+            documentação oficial, tutoriais, manuais, repositórios e vídeos,
+            organizados por tecnologia.
+          </p>
+
+          <ul class="page-head__meta" id="library-meta"></ul>
+        </div>
+      </section>
+
+      <div class="container section">
+        <div class="layout-aside">
+          <!-- Índice de categorias (fixo em telas largas) -->
+          <aside class="layout-aside__side" aria-label="Categorias">
+            <p class="filters__label" style="display:block; margin-bottom: var(--sp-3)">
+              Categorias
+            </p>
+            <nav class="toc toc--vertical" id="library-nav"></nav>
+          </aside>
+
+          <div>
+            <div id="library-search"></div>
+            <div id="library-filters" style="margin-top: var(--sp-5)"></div>
+
+            <p class="text-sm text-muted" id="library-count" role="status" aria-live="polite"></p>
+
+            <div id="library-sections" style="margin-top: var(--sp-4)"></div>
+            <div id="library-notice" style="margin-top: var(--sp-6)"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+    <script type="module" src="assets/js/pages/library.js"></script>
+  </body>
+</html>

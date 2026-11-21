@@ -1,0 +1,941 @@
+/* ==========================================================================
+   components.css — blocos visuais reutilizáveis
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Botões
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 0.56rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+  color: var(--accent-contrast);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.btn--ghost:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.btn--sm {
+  padding: 0.36rem 0.68rem;
+  font-size: var(--text-xs);
+}
+
+/* Botão quadrado só com ícone (tema, menu) */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Hero (cabeçalho da página inicial)
+   -------------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  padding: var(--sp-8) 0 var(--sp-7);
+  overflow: hidden;
+}
+
+.hero::after {
+  /* Clarão frio e muito discreto no topo: dá profundidade ao fundo claro
+     sem "sujar" o branco das superfícies que ficam sobre ele. */
+  content: "";
+  position: absolute;
+  top: -55%;
+  left: 50%;
+  width: min(1040px, 120%);
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    oklch(72% 0.13 var(--accent-h) / 0.18),
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero__title {
+  font-size: var(--text-3xl);
+  margin-top: var(--sp-4);
+  max-width: 24ch;
+}
+
+.hero__title em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero__lead {
+  margin-top: var(--sp-4);
+  font-size: var(--text-md);
+  color: var(--text-muted);
+  max-width: 64ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+/* --------------------------------------------------------------------------
+   Campo de pesquisa
+   -------------------------------------------------------------------------- */
+.search {
+  position: relative;
+  max-width: 640px;
+  margin-top: var(--sp-5);
+}
+
+.search__field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.search__field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.search__field .icon {
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.86rem 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-md);
+  outline: none;
+}
+
+.search__input::placeholder {
+  color: var(--text-subtle);
+}
+
+/* Remove o "X" nativo do WebKit em inputs de busca. */
+.search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search__hint {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.1rem 0.4rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .search__hint {
+    display: block;
+  }
+}
+
+/* Painel de sugestões exibido durante a digitação */
+.search__panel {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-2);
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+}
+
+.search__panel[hidden] {
+  display: none !important;
+}
+
+.search__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.search__option:hover,
+.search__option[aria-selected="true"] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.search__option__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.search__option__meta {
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+  margin-top: 2px;
+}
+
+.search__empty {
+  padding: var(--sp-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Números em destaque (métricas do portal)
+   -------------------------------------------------------------------------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  list-style: none;
+  padding: 0;
+}
+
+.stat {
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat__value {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* --------------------------------------------------------------------------
+   Cartão genérico
+   -------------------------------------------------------------------------- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--t) var(--ease),
+    transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+
+/* Cartão clicável por inteiro: o link ocupa toda a área (ver .card__link). */
+/* Hover: o cartão sobe e a sombra se abre. A borda só ganha um tom do
+   destaque — no claro, uma borda saturada competiria com o conteúdo. */
+.card--link:hover {
+  border-color: var(--accent-line);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.card__link {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* Sem conteúdo visual: serve de área de clique acessível. */
+}
+
+.card__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-md);
+}
+
+.card__text {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  flex: 1;
+}
+
+.card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.card--link:hover .card__cta .icon {
+  transform: translateX(3px);
+}
+
+.card__cta .icon {
+  transition: transform var(--t) var(--ease);
+}
+
+/* Cartão de disciplina: faixa superior com a cor da disciplina. */
+.card--discipline {
+  padding-top: var(--sp-5);
+  overflow: hidden;
+}
+
+.card--discipline::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--accent-bright),
+    oklch(70% 0.15 calc(var(--accent-h) + 32))
+  );
+}
+
+.card__code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   Selos, etiquetas e chips
+   -------------------------------------------------------------------------- */
+/* O selo herda a matiz do tipo de material (--badge-h, definido no markup).
+   Os três níveis OKLCH garantem ≥4,5:1 de contraste em qualquer matiz. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-xs);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  --bh: var(--badge-h, var(--accent-h));
+  background: oklch(96.5% 0.035 var(--bh));
+  color: oklch(44% 0.14 var(--bh));
+  border: 1px solid oklch(88% 0.06 var(--bh));
+}
+
+/* Selo de conteúdo de demonstração (ver README, seção "Conteúdo de exemplo"). */
+.badge--demo {
+  --badge-h: 75;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  list-style: none;
+  padding: 0;
+}
+
+/* Chips de filtro (botões que alternam estado) */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+.filters__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-subtle);
+  margin-right: var(--sp-1);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0.34rem 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.chip:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-current="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chip__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0.75;
+}
+
+/* --------------------------------------------------------------------------
+   Lista de materiais (recursos)
+   -------------------------------------------------------------------------- */
+.resources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  list-style: none;
+  padding: 0;
+}
+
+.resource {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--t) var(--ease),
+    background-color var(--t) var(--ease);
+}
+
+.resource:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Ícone colorido conforme o tipo do material (--type-h vem do markup) */
+.resource__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  --th: var(--type-h, var(--accent-h));
+  background: oklch(96.5% 0.035 var(--th));
+  color: oklch(52% 0.15 var(--th));
+  border: 1px solid oklch(90% 0.05 var(--th));
+}
+
+/* Variante compacta, usada nas sugestões de pesquisa. */
+.resource__icon--sm {
+  width: 30px;
+  height: 30px;
+}
+
+.resource__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.resource__title {
+  font-size: var(--text-base);
+  font-weight: 620;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.resource__title a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.resource__title a:hover {
+  color: var(--accent);
+}
+
+/* Área de clique ampliada para o item inteiro. */
+.resource__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.resource__title .icon {
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.resource__desc {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  margin-top: 2px;
+}
+
+.resource__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  list-style: none;
+  padding: 0;
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.resource__meta time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Origem do material nos resultados de busca (disciplina ou categoria) */
+.resource__origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  position: relative;
+  z-index: 1;
+}
+
+.resource__origin:hover {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Cabeçalho de página interna
+   -------------------------------------------------------------------------- */
+.page-head {
+  position: relative;
+  padding: var(--sp-6) 0 var(--sp-5);
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(
+    180deg,
+    var(--accent-soft),
+    transparent 85%
+  );
+}
+
+.page-head__top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.page-head__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.page-head__title {
+  font-size: var(--text-2xl);
+}
+
+.page-head__lead {
+  margin-top: var(--sp-4);
+  color: var(--text-muted);
+  max-width: 72ch;
+}
+
+.page-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  margin-top: var(--sp-4);
+  list-style: none;
+  padding: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.page-head__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.page-head__meta .icon {
+  color: var(--text-subtle);
+}
+
+/* Trilha de navegação */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  list-style: none;
+  padding: 0;
+  margin-bottom: var(--sp-4);
+  font-size: var(--text-sm);
+  color: var(--text-subtle);
+}
+
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.breadcrumb .icon {
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   Navegação interna por seções (abas/âncoras)
+   -------------------------------------------------------------------------- */
+.toc {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  padding: var(--sp-3) 0;
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
+  /* Permite rolar horizontalmente em telas estreitas sem quebrar o layout. */
+  -webkit-overflow-scrolling: touch;
+}
+
+.toc::-webkit-scrollbar {
+  height: 4px;
+}
+
+.toc::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+/* Versão vertical usada na barra lateral da biblioteca */
+.toc--vertical {
+  flex-direction: column;
+  overflow: visible;
+  border-bottom: 0;
+  border-left: 1px solid var(--border);
+  padding: 0 0 0 var(--sp-3);
+  gap: var(--sp-1);
+}
+
+.toc--vertical .chip {
+  justify-content: flex-start;
+  border-radius: var(--radius-sm);
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Blocos de conteúdo (ementa, listas descritivas, acordeão)
+   -------------------------------------------------------------------------- */
+.panel {
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.prose p + p,
+.prose ul,
+.prose ol {
+  margin-top: var(--sp-3);
+}
+
+.prose li + li {
+  margin-top: var(--sp-1);
+}
+
+.prose--muted {
+  color: var(--text-muted);
+}
+
+.def-list {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  margin: 0;
+}
+
+.def-list dt {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-subtle);
+  font-weight: 600;
+}
+
+.def-list dd {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--text-sm);
+}
+
+/* Acordeão nativo com <details> — sem JavaScript. */
+.accordion {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.accordion + .accordion {
+  margin-top: var(--sp-2);
+}
+
+.accordion__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  list-style: none;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.accordion__summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion__summary:hover {
+  background: var(--surface-hover);
+}
+
+.accordion__summary .icon {
+  color: var(--text-subtle);
+  transition: transform var(--t) var(--ease);
+  margin-left: auto;
+}
+
+.accordion[open] .accordion__summary .icon {
+  transform: rotate(180deg);
+}
+
+.accordion__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-xs);
+  padding: 0.1rem 0.4rem;
+}
+
+.accordion__content {
+  padding: 0 var(--sp-4) var(--sp-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Aviso de conteúdo demonstrativo
+   -------------------------------------------------------------------------- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius);
+  background: oklch(97% 0.04 85);
+  border: 1px solid oklch(88% 0.08 85);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.notice .icon {
+  color: oklch(55% 0.13 75);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notice strong {
+  color: var(--text);
+}
+
+/* --------------------------------------------------------------------------
+   Estado vazio
+   -------------------------------------------------------------------------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--sp-4);
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+}
+
+.empty .icon {
+  color: var(--text-subtle);
+}
+
+.empty__title {
+  font-weight: 650;
+  color: var(--text);
+}
+
+/* --------------------------------------------------------------------------
+   Entrada discreta dos blocos ao carregar a página
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal var(--t-slow) var(--ease) both;
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}

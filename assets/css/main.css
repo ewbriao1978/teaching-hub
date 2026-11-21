@@ -1,0 +1,13 @@
+/* ==========================================================================
+   main.css — único arquivo CSS referenciado pelas páginas.
+   Reúne as camadas na ordem correta de especificidade:
+     1. tokens      -> variáveis e temas
+     2. base        -> reset, tipografia, utilitários
+     3. layout      -> container, cabeçalho, rodapé, grades
+     4. components  -> cartões, listas, filtros, selos
+   ========================================================================== */
+
+@import url("tokens.css");
+@import url("base.css");
+@import url("layout.css");
+@import url("components.css");

@@ -1,0 +1,132 @@
+/* ==========================================================================
+   tokens.css — variáveis de design (cores, tipografia, espaçamento)
+   Único arquivo que precisa ser alterado para mudar a identidade visual.
+
+   O portal tem UM tema: claro. Num fundo claro a hierarquia visual vem de
+   sombras suaves sobre superfícies brancas — e não de bordas fortes, que
+   deixariam a interface "quadriculada".
+
+   As cores de destaque são declaradas em OKLCH, e não em HSL, por um motivo
+   prático: em OKLCH a clareza (L) é perceptual, então oklch(50% …) rende o
+   mesmo peso visual e praticamente o mesmo contraste em qualquer matiz.
+   Com HSL, um verde e um azul de mesma clareza teriam contrastes muito
+   diferentes sobre branco (2,5:1 contra 7,5:1), e os selos coloridos dos
+   tipos de material ficariam ilegíveis em metade dos casos.
+   Todos os níveis abaixo foram verificados em WCAG AA nos 19 matizes usados.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Tipografia -------------------------------------------------------- */
+  /* Fontes do sistema: zero requisições de rede, renderização imediata. */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Menlo",
+    "Consolas", monospace;
+
+  /* Escala tipográfica fluida (clamp = adapta-se à largura da viewport). */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  --text-3xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem);
+
+  /* --- Espaçamento (escala de 4px) --------------------------------------- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+
+  /* --- Formas ------------------------------------------------------------ */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  /* --- Layout ------------------------------------------------------------ */
+  --container: 1180px;
+  --container-narrow: 820px;
+  --header-h: 60px;
+
+  /* --- Movimento --------------------------------------------------------- */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 120ms;
+  --t: 200ms;
+  --t-slow: 380ms;
+
+  /* --- Matiz de destaque ------------------------------------------------- */
+  /* Ângulo OKLCH. Cada disciplina e cada categoria sobrescrevem --accent-h
+     localmente (campo `hue` em data/disciplines.js e data/library.js). */
+  --accent-h: 263;
+
+  /* --- Superfícies ------------------------------------------------------- */
+  --bg: #f6f8fb;            /* fundo da página: cinza-azulado quase branco   */
+  --bg-elevated: #ffffff;   /* cabeçalho e rodapé                            */
+  --surface: #ffffff;       /* cartões e listas                              */
+  --surface-2: #eef1f7;     /* campos embutidos, código, etiquetas           */
+  --surface-hover: #f4f7fd; /* hover neutro, com leve tinta do destaque      */
+  --border: #e4e8f1;        /* separação discreta entre superfícies          */
+  --border-strong: #ccd4e3; /* separação intencional (barras, tracejados)    */
+
+  /* --- Texto ------------------------------------------------------------- */
+  /* Contrastes medidos sobre --bg / --surface / --surface-2. */
+  --text: #111a2e;          /* 16,3:1 — títulos e corpo                      */
+  --text-muted: #4e5a72;    /*  6,5:1 — descrições                           */
+  --text-subtle: #616d88;   /*  4,9:1 — metadados e rótulos                  */
+
+  /* --- Destaque (varia com --accent-h) ----------------------------------- */
+  --accent: oklch(50% 0.16 var(--accent-h));        /* ≥5,5:1 em branco      */
+  --accent-hover: oklch(42% 0.16 var(--accent-h));  /* ≥7,9:1 em branco      */
+  --accent-contrast: #ffffff;                       /* texto sobre --accent  */
+  --accent-soft: oklch(96.5% 0.035 var(--accent-h));/* tinta de fundo        */
+  --accent-soft-strong: oklch(93% 0.05 var(--accent-h));
+  --accent-line: oklch(82% 0.09 var(--accent-h));   /* borda colorida        */
+  --accent-bright: oklch(62% 0.17 var(--accent-h)); /* faixas decorativas    */
+  --accent-ring: oklch(62% 0.17 var(--accent-h) / 0.35); /* anel de foco     */
+
+  /* --- Elevação ---------------------------------------------------------- */
+  /* Sombras em duas camadas (contato + difusa), levemente azuladas para não
+     acinzentar o branco das superfícies. */
+  --shadow-sm: 0 1px 2px rgb(17 26 46 / 0.05), 0 1px 1px rgb(17 26 46 / 0.03);
+  --shadow: 0 2px 4px rgb(17 26 46 / 0.04),
+    0 10px 24px -8px rgb(17 26 46 / 0.12);
+  --shadow-lg: 0 4px 8px rgb(17 26 46 / 0.04),
+    0 20px 48px -16px rgb(17 26 46 / 0.18);
+
+  /* --- Decoração --------------------------------------------------------- */
+  --glass: rgb(255 255 255 / 0.85);   /* cabeçalho translúcido */
+  --grid-line: rgb(17 26 46 / 0.035); /* malha de fundo do topo */
+}
+
+/* --------------------------------------------------------------------------
+   Reserva para navegadores sem OKLCH (anteriores a 2023, como WebViews
+   antigos do Android). Nesses casos as cores por disciplina dão lugar a um
+   azul único — a interface perde a variação cromática, mas nada fica
+   ilegível nem invisível.
+   -------------------------------------------------------------------------- */
+@supports not (color: oklch(50% 0.1 250)) {
+  :root {
+    --accent: #2f5dbd;
+    --accent-hover: #244a9c;
+    --accent-soft: #eef3fc;
+    --accent-soft-strong: #dde7f8;
+    --accent-line: #b6c9ec;
+    --accent-bright: #4f7fdb;
+    --accent-ring: rgb(79 127 219 / 0.35);
+  }
+
+  .badge,
+  .resource__icon {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border-color: var(--border);
+  }
+}

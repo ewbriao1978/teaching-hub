@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Disciplina · Teaching Hub</title>
+    <meta
+      name="description"
+      content="Página de disciplina: ementa, materiais didáticos, repositórios, videoaulas, atividades e documentação."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Ir para o conteúdo</a>
+    <header class="site-header" id="site-header"></header>
+
+    <main class="main" id="main">
+      <!--
+        Uma única página serve a todas as disciplinas:
+        disciplina.html?d=<id>  (ver data/disciplines.js)
+        O conteúdo é montado por assets/js/pages/discipline.js.
+      -->
+      <section class="page-head" id="discipline-head"></section>
+
+      <div class="container">
+        <nav class="toc" id="discipline-toc" aria-label="Seções da disciplina"></nav>
+      </div>
+
+      <div class="container" id="discipline-body"></div>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+    <script type="module" src="assets/js/pages/discipline.js"></script>
+  </body>
+</html>

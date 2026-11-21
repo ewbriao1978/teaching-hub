@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Teaching Hub · Portal acadêmico</title>
+    <meta
+      name="description"
+      content="Portal acadêmico com disciplinas, materiais didáticos, repositórios, videoaulas e documentação técnica."
+    />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Caminhos relativos: funcionam tanto na raiz quanto em
+         usuario.github.io/repositorio/ (GitHub Pages). -->
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Ir para o conteúdo</a>
+
+    <!-- Preenchidos por assets/js/components/layout.js -->
+    <header class="site-header" id="site-header"></header>
+
+    <main class="main" id="main">
+      <!-- Apresentação, pesquisa global e métricas -->
+      <section class="hero" id="hero" aria-label="Apresentação do portal"></section>
+
+<!--      <div class="container">
+        <div id="home-notice"></div>
+      </div> -->
+
+      <!-- Disciplinas -->
+      <section class="section container" id="disciplinas">
+        <div class="section__head">
+          <div>
+            <h2 class="section__title">Disciplinas</h2>
+            <p class="section__desc">
+              Cada disciplina reúne ementa, materiais, repositórios, videoaulas e
+              atividades em uma página própria.
+            </p>
+          </div>
+          <a class="btn btn--ghost" href="disciplinas.html">Ver todas</a>
+        </div>
+        <div class="grid grid--cards" id="home-disciplines"></div>
+      </section>
+
+      <!-- Materiais adicionados recentemente -->
+      <section class="section container" id="recentes">
+        <div class="section__head">
+          <div>
+            <h2 class="section__title">Adicionados recentemente</h2>
+            <p class="section__desc">
+              Últimas atualizações em disciplinas e na biblioteca técnica.
+            </p>
+          </div>
+          <a class="btn btn--ghost" href="busca.html">Explorar tudo</a>
+        </div>
+        <div id="home-recent"></div>
+      </section>
+
+      <!-- Biblioteca técnica -->
+      <section class="section container" id="biblioteca">
+        <div class="section__head">
+          <div>
+            <h2 class="section__title">Biblioteca Técnica</h2>
+            <p class="section__desc">
+              Documentação oficial, tutoriais e referências organizadas por
+              tecnologia, independentes das disciplinas.
+            </p>
+          </div>
+          <a class="btn btn--primary" href="biblioteca.html">Abrir biblioteca</a>
+        </div>
+        <div class="grid grid--tight" id="home-library"></div>
+      </section>
+
+      <!-- Links institucionais e profissionais -->
+      <section class="section container" id="links">
+        <div class="section__head">
+          <div>
+            <h2 class="section__title">Links institucionais e profissionais</h2>
+            <p class="section__desc">
+              Endereços de referência da instituição e canais de contato.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="eyebrow">Institucional</h3>
+        <div class="grid grid--cards" id="home-institutional" style="margin-top: var(--sp-3)"></div>
+
+        <h3 class="eyebrow" style="margin-top: var(--sp-6)">Profissional</h3>
+        <div class="grid grid--cards" id="home-professional" style="margin-top: var(--sp-3)"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <script type="module" src="assets/js/pages/home.js"></script>
+  </body>
+</html>

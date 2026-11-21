@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Página não encontrada · Teaching Hub</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light" />
+
+    <!--
+      O GitHub Pages serve este arquivo em QUALQUER endereço não encontrado,
+      inclusive aninhado (/repo/a/b/c). Como os caminhos do portal são
+      relativos, nesse caso o CSS e os links apontariam para o lugar errado.
+      O script abaixo fixa a base no diretório do site antes de o navegador
+      ler o <link> e os <a>, resolvendo o problema em qualquer profundidade.
+
+      SITE_BASE = ""  -> detecção automática (páginas de projeto do GitHub).
+      Se o seu site estiver na raiz do domínio — página de usuário
+      (usuario.github.io) ou domínio próprio — troque por "/".
+    -->
+    <script>
+      var SITE_BASE = "";
+      (function () {
+        var base = SITE_BASE;
+        if (!base) {
+          var parts = location.pathname.split("/").filter(Boolean);
+          // Em usuario.github.io/repositorio/ o primeiro segmento é o repositório.
+          base =
+            location.hostname.indexOf("github.io") !== -1 && parts.length > 1
+              ? "/" + parts[0] + "/"
+              : "/";
+        }
+        // Inserido aqui, antes do <link>, passa a valer para todo o documento.
+        var el = document.createElement("base");
+        el.setAttribute("href", base);
+        document.head.appendChild(el);
+      })();
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+  </head>
+
+  <body>
+    <header class="site-header" id="site-header"></header>
+
+    <main class="main" id="main">
+      <section class="hero">
+        <div class="container">
+          <p class="eyebrow">Erro 404</p>
+          <h1 class="hero__title">Esta página não existe</h1>
+          <p class="hero__lead">
+            O endereço acessado não corresponde a nenhuma página do portal.
+            Talvez o material tenha sido movido ou o link esteja incompleto.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="index.html">Voltar ao início</a>
+            <a class="btn" href="disciplinas.html">Ver disciplinas</a>
+            <a class="btn" href="biblioteca.html">Biblioteca técnica</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="site-footer"></footer>
+
+    <script type="module">
+      // Esta página só precisa do cabeçalho e do rodapé.
+      import { boot } from "./assets/js/main.js";
+      boot({ title: "Página não encontrada" });
+    </script>
+  </body>
+</html>
