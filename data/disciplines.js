@@ -38,75 +38,80 @@
 
 export const disciplines = [
   /* ======================================================================
-     1. Programação
+     1. Organização de Computadores
      ====================================================================== */
   {
-    id: "programacao",
-    name: "Programação",
-    code: "PRG-101",
+    id: "orgcomp",
+    name: "Organização de Computadores",
+    code: "ORG-201",
     icon: "braces",
     hue: 263,
     level: "Graduação",
-    semester: "2026.2",
-    workload: "80h",
+    semester: "Recorrente",
+    workload: "2h semanais",
     summary:
-      "Fundamentos de lógica, estruturas de controle, estruturas de dados e " +
-      "boas práticas de codificação com Python.",
-    tags: ["Python", "Lógica de programação", "Algoritmos", "Estruturas de dados"],
+      "Fundamentos de Organização de Computadores, memória, barramentos, ULA, " + 
+      " CPU, Unidade de Controle, Linguagem Assembler",
+    tags: ["asm", "CPU", "Arquitetura de Computadores"],
 
     syllabus: {
-      description:
-        "Disciplina introdutória que constrói o raciocínio algorítmico a partir " +
-        "de problemas concretos. O percurso vai da decomposição de problemas até " +
-        "a escrita de programas organizados em funções e módulos, com uso " +
-        "sistemático de depuração e testes simples.",
+      description:[
+        "Entender a organização de computadores, seus componentes e desenvolver " +
+        "uma visão crítica sobre os requisitos de desempenho associados a um sistema computacional."], 
       objectives: [
-        "Interpretar enunciados e decompor problemas em passos executáveis.",
-        "Implementar soluções usando condicionais, repetições e funções.",
-        "Escolher estruturas de dados adequadas a cada problema.",
-        "Depurar programas de forma metódica, sem tentativa e erro.",
+        "Estrutura básica de computadores. A Unidade Central de Processamento." + 
+        " Estruturas de barramentos. Organização de memória. Sistemas de " + 
+        "entrada/saída. Suporte ao sistema operacional. Padrões de arquiteturas." +
+        "Introdução a arquiteturas dedicadas.Linguagem de montagem."
       ],
       units: [
         {
-          title: "Lógica e primeiros programas",
+          title: "Circuitos combinacionais e sequenciais",
           topics: [
-            "Algoritmos, pseudocódigo e fluxogramas",
-            "Variáveis, tipos e expressões",
-            "Entrada e saída de dados",
+            "Portas Lógicas, Multiplexadores, Registradores",
+            "Decodificadores",
+            "Flip-flops, Memória",
           ],
         },
         {
-          title: "Estruturas de controle",
+          title: "Arquitetura Hipotética 1 - Neander",
           topics: [
-            "Condicionais simples, compostas e encadeadas",
-            "Repetição determinada e indeterminada",
-            "Rastreio manual (teste de mesa)",
+            "Organização, Arquitetura",
+            "Assembler, mnemônicos",
+            "Uso do simulador",
           ],
         },
         {
-          title: "Estruturas de dados básicas",
+          title: "Arquitetura Hipotética 2 - Aurora / Luna",
           topics: [
-            "Listas, tuplas e dicionários",
-            "Strings e processamento de texto",
-            "Matrizes e listas aninhadas",
+            "Organização",
+            "Assembler",
+            
           ],
         },
         {
-          title: "Modularização e qualidade",
+          title: "MIPS - Monoclico",
           topics: [
-            "Funções, parâmetros e retorno",
-            "Escopo e efeitos colaterais",
-            "Tratamento de erros e testes manuais",
+            "Organização",
+            "Datapath",
+            "Assembler",
           ],
         },
       ],
       evaluation:
-        "Duas avaliações práticas (60%), listas de exercícios semanais (20%) e " +
-        "projeto final individual (20%).",
+        "Um artigo (100%) do primeiro bimestre" +
+        "Apresentação (100%) do segundo bimestre.",
       bibliography: [
-        "MENEZES, N. N. C. Introdução à Programação com Python. Novatec.",
-        "CORMEN, T. H. Desmistificando Algoritmos. Elsevier.",
-        "Documentação oficial da linguagem Python — docs.python.org/pt-br/3/",
+        "TANENBAUM, Andrew S.; AUSTIN, Todd. Organização estruturada de " +
+        "computadores. 6. ed. São Paulo, SP: Pearson Prentice Hall, 2013. xii," +
+        "449 p. ISBN 9788581435398.",
+
+        "MONTEIRO, Mário A. Introdução à organização de computadores." +
+        "5.ed. Rio de Janeiro, RJ: LTC, c2007. xiv, 698 p. ISBN 9788521615439.",
+
+        "WEBER, Raul Fernando. Fundamentos de arquitetura de computadores. 4 ed. " +
+        "Porto Alegre, RS : Bookman, 2012. ISBN: 978-8540701427.",
+
       ],
     },
 
@@ -134,14 +139,14 @@ export const disciplines = [
         demo: true,
       },
       {
-        title: "Aula 03 — Estruturas condicionais",
-        section: "slides",
-        type: "slides",
-        url: "#",
-        description: "Slides da aula expositiva, com exemplos comentados em sala.",
-        updated: "2026-11-05",
-        tags: ["Python"],
-        demo: true,
+        title: "Simulador NEANDER em javascript",
+        section: "materiais",
+        type: "ferramentas",
+        url: "https://elmord.org/code/neander/plain/neander.html",
+        description: "Simulador Neander.",
+        updated: "2026-11-23",
+        tags: ["Neander"],
+        demo: false,
       },
       {
         title: "Aula 07 — Listas e dicionários",
