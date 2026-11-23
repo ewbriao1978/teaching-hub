@@ -160,10 +160,10 @@ export const disciplines = [
         demo: true,
       },
       {
-        title: "prg101-exemplos",
+        title: "Materiais para estudo , slides",
         section: "repositorios",
         type: "repo",
-        url: "#",
+        url: "",
         description:
           "Repositório com todos os códigos desenvolvidos em aula, por unidade.",
         updated: "2026-11-17",
