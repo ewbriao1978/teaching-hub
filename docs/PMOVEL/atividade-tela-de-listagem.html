@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atividade — Tela de listagem com busca</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 312; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Programação Móvel</span>
+  <h1>Atividade — Tela de listagem com busca</h1>
+  <p class="meta">Avaliada por rubrica · Individual · Unidade 2</p>
+</header>
+
+<h2>O que construir</h2>
+
+<p>
+  Uma tela que exibe uma lista de itens, permite filtrá-los por texto e trata os
+  casos em que não há nada a mostrar. O domínio é livre: filmes, produtos,
+  contatos, jogos — escolha algo com pelo menos quatro campos por item.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Sem API nesta atividade</span>
+  <p>
+    Use um array fixo no próprio código, com <strong>no mínimo 20 itens</strong>.
+    O objetivo aqui é interface e desempenho de lista; o consumo de API vem na
+    Unidade 4.
+  </p>
+</div>
+
+<h2>Requisitos</h2>
+
+<h3>Obrigatórios</h3>
+
+<ol>
+  <li><strong>Lista com <code>FlatList</code></strong> — não use <code>map</code>.</li>
+  <li><strong>Componente próprio</strong> para o item, em arquivo separado, recebendo os dados por <code>props</code>.</li>
+  <li><strong>Campo de busca</strong> que filtra conforme o usuário digita.</li>
+  <li><strong>Estado vazio</strong>: quando o filtro não encontra nada, mostrar mensagem — não uma tela em branco.</li>
+  <li><strong>Contador</strong> de itens exibidos, que acompanha o filtro.</li>
+  <li>Layout que funcione em telas de larguras diferentes.</li>
+</ol>
+
+<h3>Diferenciais</h3>
+
+<ul>
+  <li>Busca que ignora acentos e maiúsculas — "jose" encontra "José".</li>
+  <li>Botão para limpar o campo de busca.</li>
+  <li>Ordenação alternável entre dois critérios.</li>
+  <li>Retorno visual ao toque no item.</li>
+</ul>
+
+<h2>Ponto de partida</h2>
+
+<pre><code>const DADOS = [
+  { id: '1', titulo: 'Item um',   categoria: 'A', valor: 10, ativo: true },
+  // … pelo menos 20
+];
+
+export default function Tela() {
+  const [busca, setBusca] = useState('');
+
+  const visiveis = DADOS.filter((item) =&gt;
+    item.titulo.toLowerCase().includes(busca.toLowerCase())
+  );
+
+  return (
+    &lt;View style={{ flex: 1 }}&gt;
+      &lt;TextInput value={busca} onChangeText={setBusca} placeholder="Buscar…" /&gt;
+      &lt;Text&gt;{visiveis.length} de {DADOS.length}&lt;/Text&gt;
+      {/* complete a partir daqui */}
+    &lt;/View&gt;
+  );
+}</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Sobre busca sem acento</span>
+  <p>Para o diferencial, a normalização em uma linha:</p>
+<pre><code>const limpar = (t) =&gt;
+  t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// "José" → "jose"</code></pre>
+  <p>
+    <code>NFD</code> separa a letra do acento; a expressão regular remove os
+    acentos isolados.
+  </p>
+</div>
+
+<h2>Rubrica de avaliação</h2>
+
+<div class="rolagem">
+<table>
+  <thead>
+    <tr><th>Critério</th><th>Peso</th><th>Insuficiente</th><th>Adequado</th><th>Muito bom</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Lista</td><td>25%</td>
+      <td>Usa <code>map</code> ou não renderiza</td>
+      <td><code>FlatList</code> com <code>keyExtractor</code></td>
+      <td>Também trata o item sem dados opcionais</td>
+    </tr>
+    <tr>
+      <td>Componentização</td><td>20%</td>
+      <td>Tudo num arquivo só</td>
+      <td>Item em componente separado, com <code>props</code></td>
+      <td>Componente reutilizável, sem acoplar ao domínio</td>
+    </tr>
+    <tr>
+      <td>Busca</td><td>25%</td>
+      <td>Não filtra ou só ao apertar botão</td>
+      <td>Filtra enquanto digita</td>
+      <td>Ignora acentos e maiúsculas, com botão de limpar</td>
+    </tr>
+    <tr>
+      <td>Estado vazio</td><td>15%</td>
+      <td>Tela em branco</td>
+      <td>Mensagem quando não há resultado</td>
+      <td>Mensagem que sugere o que fazer</td>
+    </tr>
+    <tr>
+      <td>Layout</td><td>15%</td>
+      <td>Quebra em telas menores</td>
+      <td>Funciona nas larguras testadas</td>
+      <td>Espaçamento coerente e toque confortável</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Entrega</h2>
+
+<ol>
+  <li>Link do repositório, com histórico de commits — não um único commit com tudo.</li>
+  <li>Três capturas de tela: lista completa, busca com resultado, busca sem resultado.</li>
+  <li>Um parágrafo explicando por que <code>FlatList</code> é melhor que <code>map</code> aqui.</li>
+</ol>
+
+<div class="atencao">
+  <span class="rotulo">Antes de entregar</span>
+  <ul>
+    <li>O aplicativo abre sem erro no Expo Go?</li>
+    <li>Digitar algo inexistente mostra a mensagem de vazio?</li>
+    <li>Apagar a busca traz a lista completa de volta?</li>
+    <li>O contador acompanha o filtro?</li>
+    <li>Não há <code>console.log</code> esquecido no código?</li>
+  </ul>
+</div>
+
+<footer>
+  Programação Móvel · IFRS — Campus Rio Grande<br>
+  Unidade 2 — Interfaces e interatividade. Referência:
+  <code>reactnative_flatlist_mycomponent</code>.
+</footer>
+
+</body>
+</html>

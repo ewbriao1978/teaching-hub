@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist de revisão de aplicação web</title>
+<link rel="stylesheet" href="../material.css">
+<style>
+  :root { --h: 161; }
+  .lista-check { list-style: none; padding-left: 0; }
+  .lista-check li { padding-left: 1.9rem; position: relative; margin: 0.55rem 0; }
+  .lista-check li::before {
+    content: "☐"; position: absolute; left: 0; top: -0.1rem;
+    font-size: 1.2rem; color: var(--destaque);
+  }
+</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Desenvolvimento de Aplicativos Web I</span>
+  <h1>Checklist de revisão de aplicação web</h1>
+  <p class="meta">O que é verificado na correção — e o que você deve conferir antes de entregar</p>
+</header>
+
+<p>
+  Esta é a lista usada na correção dos trabalhos. Ela está publicada de
+  propósito: a avaliação não deve ser um enigma. Percorra-a antes de entregar e
+  você elimina a maior parte dos descontos.
+</p>
+
+<h2>1. Protocolo HTTP</h2>
+
+<ul class="lista-check">
+  <li>Cada rota usa o <strong>verbo correspondente à sua intenção</strong>: <code>GET</code> não altera dados; <code>POST</code> cria; <code>PUT</code>/<code>PATCH</code> atualizam; <code>DELETE</code> remove.</li>
+  <li>Operações que alteram dados <strong>não</strong> são acessíveis por <code>GET</code>.</li>
+  <li>Os códigos de status refletem o que aconteceu.</li>
+  <li>Erro de validação devolve <code>400</code>, não <code>200</code> com mensagem no corpo.</li>
+  <li>Recurso inexistente devolve <code>404</code>.</li>
+  <li>Acesso sem autenticação devolve <code>401</code>; autenticado mas sem permissão, <code>403</code>.</li>
+</ul>
+
+<div class="nota">
+  <span class="rotulo">Tabela de referência rápida</span>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Status</th><th>Quando usar</th></tr></thead>
+    <tbody>
+      <tr><td><code>200</code></td><td>Deu certo e há conteúdo na resposta</td></tr>
+      <tr><td><code>201</code></td><td>Recurso criado com sucesso</td></tr>
+      <tr><td><code>204</code></td><td>Deu certo e não há conteúdo (típico de <code>DELETE</code>)</td></tr>
+      <tr><td><code>400</code></td><td>Dados enviados são inválidos</td></tr>
+      <tr><td><code>401</code></td><td>Não autenticado</td></tr>
+      <tr><td><code>403</code></td><td>Autenticado, mas sem permissão</td></tr>
+      <tr><td><code>404</code></td><td>Recurso não existe</td></tr>
+      <tr><td><code>500</code></td><td>Erro do servidor — nunca deve ser o caso padrão</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<h2>2. Validação e tratamento de erros</h2>
+
+<ul class="lista-check">
+  <li>Toda entrada do usuário é validada <strong>no servidor</strong>, não apenas no formulário.</li>
+  <li>Campos obrigatórios são verificados antes de qualquer acesso ao banco.</li>
+  <li>Tipos são conferidos: um campo numérico que recebe texto não derruba a aplicação.</li>
+  <li>A mensagem de erro diz <strong>o que</strong> está errado, sem expor detalhes internos.</li>
+  <li>Não há <code>stack trace</code> visível ao usuário final.</li>
+  <li>Existe tratamento central de erros — não há <code>try/catch</code> repetido em toda rota.</li>
+</ul>
+
+<div class="atencao">
+  <span class="rotulo">Armadilha comum</span>
+  <p>
+    Devolver ao usuário a mensagem de erro do banco de dados. Além de
+    incompreensível para quem usa, ela revela nomes de tabelas e colunas — uma
+    informação que ajuda quem tenta atacar a aplicação.
+  </p>
+</div>
+
+<h2>3. Banco de dados</h2>
+
+<ul class="lista-check">
+  <li>As consultas usam <strong>parâmetros</strong>, nunca concatenação de strings.</li>
+  <li>As relações entre tabelas têm chave estrangeira declarada.</li>
+  <li>Campos que não podem ser nulos estão marcados como tal.</li>
+  <li>A conexão é fechada ou devolvida ao pool depois do uso.</li>
+  <li>Não há consulta dentro de laço quando uma única consulta resolveria.</li>
+</ul>
+
+<div class="atencao">
+  <span class="rotulo">Injeção de SQL — item eliminatório</span>
+<pre><code>// NUNCA — a entrada do usuário vira parte do comando
+const sql = "SELECT * FROM usuarios WHERE email = '" + email + "'";
+
+// SEMPRE — a entrada vai como parâmetro, separada do comando
+const sql = "SELECT * FROM usuarios WHERE email = ?";
+db.query(sql, [email]);</code></pre>
+  <p>
+    Na primeira forma, um e-mail como <code>' OR '1'='1</code> devolve todos os
+    usuários. É o ataque mais antigo e mais explorado da web, e continua
+    funcionando em aplicações feitas sem cuidado.
+  </p>
+</div>
+
+<h2>4. Autenticação e sessão</h2>
+
+<ul class="lista-check">
+  <li>Senhas são armazenadas com <strong>hash</strong>, nunca em texto puro.</li>
+  <li>O hash usa um algoritmo próprio para senhas (bcrypt, argon2) — não MD5 nem SHA simples.</li>
+  <li>Rotas privadas verificam a sessão <strong>no servidor</strong>, a cada requisição.</li>
+  <li>Esconder o link não é controle de acesso: a rota continua acessível por URL direta.</li>
+  <li>O logout invalida a sessão de fato.</li>
+  <li>A mensagem de login incorreto não revela se o erro foi no usuário ou na senha.</li>
+</ul>
+
+<h2>5. Organização do código</h2>
+
+<ul class="lista-check">
+  <li>Rotas, lógica de negócio e acesso a dados estão em arquivos distintos.</li>
+  <li>Nenhum arquivo concentra a aplicação inteira.</li>
+  <li>Nomes de variáveis e funções dizem o que são; não há <code>a</code>, <code>x</code>, <code>temp</code>.</li>
+  <li>Não há blocos extensos de código comentado "para o caso de precisar".</li>
+  <li>O idioma do código é consistente — tudo em português ou tudo em inglês.</li>
+</ul>
+
+<h2>6. Configuração e segredos</h2>
+
+<ul class="lista-check">
+  <li>Senhas, chaves e strings de conexão vêm de <strong>variáveis de ambiente</strong>.</li>
+  <li>O arquivo de ambiente está no <code>.gitignore</code>.</li>
+  <li>Existe um arquivo de exemplo, sem valores reais, versionado.</li>
+  <li>Não há credencial alguma no histórico do repositório.</li>
+</ul>
+
+<div class="nota">
+  <span class="rotulo">Se uma senha já foi versionada</span>
+  <p>
+    Removê-la num commit seguinte <strong>não resolve</strong>: ela continua no
+    histórico e pode ser recuperada. O procedimento correto é trocar a
+    credencial no serviço — considerá-la comprometida — e só então limpar o
+    repositório.
+  </p>
+</div>
+
+<h2>7. Antes de entregar</h2>
+
+<ul class="lista-check">
+  <li>O projeto roda <strong>numa máquina limpa</strong>, seguindo apenas o que está no README.</li>
+  <li>As instruções de instalação foram testadas por quem não escreveu o código.</li>
+  <li>O banco pode ser criado do zero com o script incluído.</li>
+  <li>Não há caminho absoluto da sua máquina no código.</li>
+  <li>A aplicação não depende de dados que só existem no seu computador.</li>
+</ul>
+
+<div class="nota">
+  <span class="rotulo">O teste decisivo</span>
+  <p>
+    Clone o próprio repositório numa pasta nova e tente rodar seguindo só o
+    README. É exatamente o que a correção faz. A maior parte das entregas que
+    "funcionavam na minha máquina" falha neste teste — e falha por detalhes
+    simples, que levam cinco minutos para corrigir se descobertos a tempo.
+  </p>
+</div>
+
+<footer>
+  Desenvolvimento de Aplicativos Web I · IFRS — Campus Rio Grande<br>
+  Usado na correção de todas as entregas do projeto.
+</footer>
+
+</body>
+</html>

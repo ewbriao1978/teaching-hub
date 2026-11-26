@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia rápido — contêiner para API Node + PostgreSQL</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 237; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Biblioteca técnica · Docker e containers</span>
+  <h1>Contêiner para API Node + PostgreSQL</h1>
+  <p class="meta">Guia rápido · Do "funciona na minha máquina" ao ambiente reproduzível</p>
+</header>
+
+<p>
+  O problema que o Docker resolve aparece toda vez que um trabalho é entregue:
+  o projeto roda na máquina de quem fez e não roda na de quem corrige. Versão
+  diferente do Node, banco não instalado, variável de ambiente ausente.
+</p>
+
+<p>
+  Com contêiner, o ambiente vai junto com o código. Quem corrige executa um
+  comando.
+</p>
+
+<h2>Os três conceitos</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Termo</th><th>Analogia</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Imagem</strong></td><td>A receita — o que instalar e como configurar</td></tr>
+    <tr><td><strong>Contêiner</strong></td><td>O prato pronto — uma execução da imagem</td></tr>
+    <tr><td><strong>Volume</strong></td><td>A geladeira — onde os dados sobrevivem ao contêiner</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Contêiner é descartável</span>
+  <p>
+    Apagar um contêiner apaga tudo que estava dentro dele. É por isso que o
+    banco de dados precisa de <strong>volume</strong>: sem ele, você perde os
+    dados a cada reinício. É o erro número um de quem está começando.
+  </p>
+</div>
+
+<h2>1. O Dockerfile da API</h2>
+
+<pre><code># Imagem base: Node 20 enxuto. Fixe a versão —
+# "node:latest" muda sozinho e quebra o projeto meses depois.
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copiar só os manifests primeiro aproveita o cache de camadas:
+# enquanto as dependências não mudam, esta etapa não roda de novo.
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Só então o código, que muda a cada commit.
+COPY . .
+
+EXPOSE 3000
+
+# Não rode como root dentro do contêiner.
+USER node
+
+CMD ["node", "src/server.js"]</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Por que <code>npm ci</code> e não <code>npm install</code></span>
+  <p>
+    <code>npm ci</code> instala exatamente as versões do
+    <code>package-lock.json</code>, sem atualizar nada. É o que garante que a
+    imagem construída hoje e a de daqui a seis meses sejam iguais.
+  </p>
+</div>
+
+<h3>O <code>.dockerignore</code></h3>
+
+<pre><code>node_modules
+npm-debug.log
+.env
+.git
+*.md</code></pre>
+
+<p>
+  Sem ele, o <code>node_modules</code> da sua máquina vai para dentro da imagem
+  — com binários compilados para o <em>seu</em> sistema, que podem não funcionar
+  no contêiner. E o <code>.env</code> com senhas acabaria embutido na imagem.
+</p>
+
+<h2>2. O compose: API + banco juntos</h2>
+
+<pre><code>services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"          # porta da máquina : porta do contêiner
+    environment:
+      DATABASE_URL: postgres://app:segredo@db:5432/meubanco
+    depends_on:
+      db:
+        condition: service_healthy    # só sobe quando o banco aceitar conexão
+    volumes:
+      - .:/app                        # código ao vivo, para desenvolvimento
+      - /app/node_modules             # protege o node_modules do contêiner
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: segredo
+      POSTGRES_DB: meubanco
+    ports:
+      - "5432:5432"
+    volumes:
+      - dados_pg:/var/lib/postgresql/data   # ← os dados sobrevivem
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 5
+
+volumes:
+  dados_pg:</code></pre>
+
+<h3>Dois pontos que merecem atenção</h3>
+
+<p>
+  <strong>O host do banco é <code>db</code>, não <code>localhost</code>.</strong>
+  Dentro da rede do compose, cada serviço é alcançado pelo seu nome. Usar
+  <code>localhost</code> na <code>DATABASE_URL</code> faz a API procurar o banco
+  dentro do próprio contêiner dela — e falhar.
+</p>
+
+<p>
+  <strong>O <code>depends_on</code> com <code>condition</code>.</strong> Sem a
+  condição, o compose só garante a <em>ordem de início</em>, não que o banco
+  esteja pronto. A API sobe, tenta conectar, falha. O <code>healthcheck</code>
+  resolve.
+</p>
+
+<h2>3. Comandos do dia a dia</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>docker compose up -d</code></td><td>Sobe tudo em segundo plano</td></tr>
+    <tr><td><code>docker compose logs -f api</code></td><td>Acompanha os logs da API ao vivo</td></tr>
+    <tr><td><code>docker compose ps</code></td><td>O que está rodando</td></tr>
+    <tr><td><code>docker compose exec api sh</code></td><td>Abre um terminal dentro do contêiner</td></tr>
+    <tr><td><code>docker compose exec db psql -U app meubanco</code></td><td>Abre o cliente do Postgres</td></tr>
+    <tr><td><code>docker compose down</code></td><td>Derruba, preservando os volumes</td></tr>
+    <tr><td><code>docker compose down -v</code></td><td>Derruba <strong>e apaga os dados</strong></td></tr>
+    <tr><td><code>docker compose up --build</code></td><td>Reconstrói a imagem antes de subir</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Quando dá errado</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Sintoma</th><th>Causa provável</th></tr></thead>
+  <tbody>
+    <tr><td><code>port is already allocated</code></td><td>Algo já usa a porta. Troque para <code>"3001:3000"</code> ou encerre o outro processo</td></tr>
+    <tr><td><code>ECONNREFUSED db:5432</code></td><td>Banco ainda subindo — falta o <code>healthcheck</code></td></tr>
+    <tr><td><code>getaddrinfo ENOTFOUND</code></td><td>Usou <code>localhost</code> onde devia usar o nome do serviço</td></tr>
+    <tr><td>Alterações no código não aparecem</td><td>Falta o volume <code>.:/app</code>, ou é preciso reconstruir</td></tr>
+    <tr><td>Dados somem a cada reinício</td><td>Falta o volume nomeado no banco</td></tr>
+    <tr><td>Imagem gigante (1 GB+)</td><td>Falta <code>.dockerignore</code>, ou a base não é <code>alpine</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>5. Para a entrega do trabalho</h2>
+
+<p>Com o compose configurado, o README do projeto encolhe para isto:</p>
+
+<pre><code>## Como executar
+
+    cp .env.example .env
+    docker compose up -d
+    docker compose exec api npx prisma migrate deploy
+
+Disponível em http://localhost:3000</code></pre>
+
+<div class="nota">
+  <span class="rotulo">O teste antes de entregar</span>
+  <p>
+    Clone o próprio repositório numa pasta nova, siga <strong>apenas</strong> o
+    README e veja se sobe. É exatamente o que a correção faz — e é onde a maior
+    parte das entregas falha.
+  </p>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Segredos</span>
+  <p>
+    A senha no <code>compose.yaml</code> acima é de desenvolvimento local. Em
+    qualquer cenário real, ela vem de variável de ambiente e o arquivo
+    <code>.env</code> fica fora do versionamento. Versione apenas o
+    <code>.env.example</code>, sem valores.
+  </p>
+</div>
+
+<footer>
+  Biblioteca técnica · Teaching Hub · IFRS — Campus Rio Grande<br>
+  Ver também o repositório <code>financeres-docker</code> e o
+  <em>Checklist de revisão de aplicação web</em>.
+</footer>
+
+</body>
+</html>

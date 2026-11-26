@@ -6,13 +6,22 @@
  */
 
 import { icon } from "../core/icons.js";
-import { typeInfo } from "../core/taxonomy.js";
+import { typeInfo, isPending, pendingBadge } from "../core/taxonomy.js";
 import { esc, escUrl } from "../core/dom.js";
 import { formatDate } from "../core/format.js";
 
 /** true quando o endereço aponta para fora do portal. */
 function isExternal(url) {
   return /^https?:\/\//i.test(String(url || ""));
+}
+
+/**
+ * true quando o item deve abrir em nova aba. Vale para links externos e também
+ * para PDFs do próprio portal: um material de aula não deve substituir a página
+ * da disciplina em que o aluno estava navegando.
+ */
+function opensInNewTab(url) {
+  return isExternal(url) || /\.pdf($|[?#])/i.test(String(url || ""));
 }
 
 /** Etiquetas de tecnologia do item (no máximo 3, para não poluir). */
@@ -34,14 +43,19 @@ function tagsMarkup(tags = []) {
 export function resourceItem(resource, opts = {}) {
   const info = typeInfo(resource.type);
   const external = isExternal(resource.url);
-  const demo = Boolean(resource.demo);
+  const newTab = opensInNewTab(resource.url);
+  const pendente = isPending(resource);
+  const selo = pendingBadge(resource);
 
-  // Materiais demonstrativos não recebem link: evita prometer um arquivo
-  // que ainda não existe. O selo "Demonstrativo" explica o motivo.
-  const title = demo
+  // Material pendente não recebe link: evita prometer um arquivo que ainda não
+  // existe (`demo`) ou que ainda não foi postado (`enabled: false`). O selo
+  // explica ao aluno qual é o caso.
+  // O ícone de seta fica só nos links externos — ele sinaliza "sai do portal",
+  // o que não é o caso de um PDF hospedado aqui.
+  const title = pendente
     ? `<span>${esc(resource.title)}</span>`
     : `<a href="${escUrl(resource.url)}"${
-        external ? ' target="_blank" rel="noopener noreferrer"' : ""
+        newTab ? ' target="_blank" rel="noopener noreferrer"' : ""
       }>${esc(resource.title)}</a>${
         external ? icon("arrow-up-right", { size: 14 }) : ""
       }`;
@@ -62,12 +76,18 @@ export function resourceItem(resource, opts = {}) {
     : "";
 
   return `
-    <li class="resource" style="--type-h:${Number(info.hue)}">
+    <li class="resource${pendente ? " resource--pending" : ""}" style="--type-h:${Number(info.hue)}">
       <span class="resource__icon">${icon(info.icon, { size: 19 })}</span>
       <div class="resource__body">
         <h3 class="resource__title">
           ${title}
-          ${demo ? '<span class="badge badge--demo">Demonstrativo</span>' : ""}
+          ${
+            selo
+              ? `<span class="badge badge--${selo.modifier}">${esc(
+                  selo.label
+                )}</span>`
+              : ""
+          }
         </h3>
         ${
           resource.description

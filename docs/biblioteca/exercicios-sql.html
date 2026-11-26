@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de exercícios de SQL com gabarito</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 257; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Biblioteca técnica · PostgreSQL e MySQL</span>
+  <h1>Lista de exercícios de SQL</h1>
+  <p class="meta">Doze exercícios progressivos com gabarito comentado</p>
+</header>
+
+<h2>O banco de trabalho</h2>
+
+<p>Todos os exercícios usam este esquema. Crie-o antes de começar:</p>
+
+<pre><code>CREATE TABLE clientes (
+  id     INT PRIMARY KEY,
+  nome   VARCHAR(100) NOT NULL,
+  cidade VARCHAR(60),
+  criado DATE NOT NULL
+);
+
+CREATE TABLE produtos (
+  id        INT PRIMARY KEY,
+  nome      VARCHAR(120) NOT NULL,
+  categoria VARCHAR(40),
+  preco     DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE pedidos (
+  id         INT PRIMARY KEY,
+  cliente_id INT NOT NULL REFERENCES clientes(id),
+  data       DATE NOT NULL,
+  status     VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE itens_pedido (
+  pedido_id  INT NOT NULL REFERENCES pedidos(id),
+  produto_id INT NOT NULL REFERENCES produtos(id),
+  quantidade INT NOT NULL,
+  PRIMARY KEY (pedido_id, produto_id)
+);</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Como usar</span>
+  <p>
+    Escreva a consulta antes de abrir o gabarito. Quase sempre há mais de uma
+    solução correta — se a sua difere da apresentada e devolve o mesmo
+    resultado, está certa. Compare as duas: costuma ser a parte mais instrutiva.
+  </p>
+</div>
+
+<h2>Parte 1 — Seleção e filtro</h2>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>1. Clientes de uma cidade</h3>
+  <p>Liste nome e cidade dos clientes de Rio Grande, em ordem alfabética.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT nome, cidade
+FROM clientes
+WHERE cidade = 'Rio Grande'
+ORDER BY nome;</code></pre>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>2. Faixa de preço</h3>
+  <p>Produtos que custam entre R$ 50 e R$ 150, do mais caro ao mais barato.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT nome, preco
+FROM produtos
+WHERE preco BETWEEN 50 AND 150
+ORDER BY preco DESC;</code></pre>
+    <p><code>BETWEEN</code> é <strong>inclusivo</strong> nos dois extremos — equivale a <code>&gt;= 50 AND &lt;= 150</code>.</p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>3. Busca parcial</h3>
+  <p>Produtos cujo nome contenha "cabo", sem diferenciar maiúsculas.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>-- PostgreSQL
+SELECT nome FROM produtos WHERE nome ILIKE '%cabo%';
+
+-- MySQL (já é insensível por padrão na maioria das collations)
+SELECT nome FROM produtos WHERE nome LIKE '%cabo%';</code></pre>
+    <p>
+      O <code>%</code> inicial impede o uso de índice: a busca varre a tabela
+      inteira. Em tabela grande, isso importa.
+    </p>
+  </details>
+</div>
+
+<h2>Parte 2 — Agregação</h2>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>4. Contagem por categoria</h3>
+  <p>Quantos produtos existem em cada categoria, da maior para a menor.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT categoria, COUNT(*) AS total
+FROM produtos
+GROUP BY categoria
+ORDER BY total DESC;</code></pre>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>5. Preço médio com filtro no grupo</h3>
+  <p>Preço médio por categoria, apenas para categorias com mais de 3 produtos.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT categoria,
+       ROUND(AVG(preco), 2) AS preco_medio,
+       COUNT(*) AS qtd
+FROM produtos
+GROUP BY categoria
+HAVING COUNT(*) &gt; 3
+ORDER BY preco_medio DESC;</code></pre>
+    <div class="nota">
+      <span class="rotulo">WHERE × HAVING</span>
+      <p>
+        <code>WHERE</code> filtra <strong>linhas</strong>, antes do agrupamento.
+        <code>HAVING</code> filtra <strong>grupos</strong>, depois. Tentar usar
+        <code>WHERE COUNT(*) &gt; 3</code> dá erro — no momento do
+        <code>WHERE</code> os grupos ainda não existem.
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>6. A armadilha do NULL</h3>
+  <p>Conte quantos clientes têm cidade preenchida e quantos não têm.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT
+  COUNT(*)        AS total_clientes,
+  COUNT(cidade)   AS com_cidade,
+  COUNT(*) - COUNT(cidade) AS sem_cidade
+FROM clientes;</code></pre>
+    <div class="atencao">
+      <span class="rotulo">A pegadinha</span>
+      <p>
+        <code>COUNT(*)</code> conta linhas; <code>COUNT(coluna)</code>
+        <strong>ignora NULL</strong>. E <code>cidade = NULL</code> nunca é
+        verdadeiro — NULL não é igual a nada, nem a si mesmo. Para testar,
+        use <code>IS NULL</code>.
+      </p>
+    </div>
+  </details>
+</div>
+
+<h2>Parte 3 — Junções</h2>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>7. Pedidos com nome do cliente</h3>
+  <p>Liste id do pedido, data e nome do cliente, dos pedidos de 2026.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT p.id, p.data, c.nome
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+WHERE p.data &gt;= '2026-01-01'
+  AND p.data &lt;  '2027-01-01'
+ORDER BY p.data;</code></pre>
+    <p>
+      Filtrar por faixa de datas em vez de <code>YEAR(p.data) = 2026</code>
+      permite ao banco usar índice na coluna. Aplicar função sobre a coluna
+      impede isso.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">avançado</span>
+  <h3>8. Clientes sem pedido</h3>
+  <p>Quais clientes nunca fizeram pedido?</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT c.nome
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+WHERE p.id IS NULL;</code></pre>
+    <div class="nota">
+      <span class="rotulo">O padrão "anti-join"</span>
+      <p>
+        <code>LEFT JOIN</code> traz todos os clientes, com colunas nulas quando
+        não há pedido. Filtrar por <code>p.id IS NULL</code> deixa exatamente os
+        que não têm correspondência. É o jeito idiomático de responder "quem não
+        tem".
+      </p>
+    </div>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">avançado</span>
+  <h3>9. Valor total de cada pedido</h3>
+  <p>Para cada pedido, o total somando quantidade × preço dos itens.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT p.id,
+       c.nome,
+       SUM(ip.quantidade * pr.preco) AS total
+FROM pedidos p
+JOIN clientes c      ON c.id  = p.cliente_id
+JOIN itens_pedido ip ON ip.pedido_id = p.id
+JOIN produtos pr     ON pr.id = ip.produto_id
+GROUP BY p.id, c.nome
+ORDER BY total DESC;</code></pre>
+    <p>
+      Quatro tabelas, uma consulta. Note que <code>c.nome</code> precisa estar
+      no <code>GROUP BY</code>: toda coluna não agregada do <code>SELECT</code>
+      deve aparecer ali.
+    </p>
+  </details>
+</div>
+
+<h2>Parte 4 — Subconsultas</h2>
+
+<div class="exercicio">
+  <span class="nivel">avançado</span>
+  <h3>10. Acima da média</h3>
+  <p>Produtos mais caros que a média geral.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT nome, preco
+FROM produtos
+WHERE preco &gt; (SELECT AVG(preco) FROM produtos)
+ORDER BY preco DESC;</code></pre>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">avançado</span>
+  <h3>11. Acima da média da própria categoria</h3>
+  <p>Produtos mais caros que a média <em>da sua categoria</em>.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>-- com subconsulta correlacionada
+SELECT p.nome, p.categoria, p.preco
+FROM produtos p
+WHERE p.preco &gt; (
+  SELECT AVG(p2.preco) FROM produtos p2
+  WHERE p2.categoria = p.categoria
+);
+
+-- com função de janela — mais eficiente
+SELECT nome, categoria, preco
+FROM (
+  SELECT nome, categoria, preco,
+         AVG(preco) OVER (PARTITION BY categoria) AS media_cat
+  FROM produtos
+) t
+WHERE preco &gt; media_cat;</code></pre>
+    <p>
+      A primeira roda uma subconsulta por linha. A segunda calcula todas as
+      médias numa passagem. Em tabela grande, a diferença é grande.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">desafio</span>
+  <h3>12. Ranking de produtos por categoria</h3>
+  <p>Os 3 produtos mais caros de cada categoria.</p>
+  <details class="gabarito"><summary>Ver resolução</summary>
+<pre><code>SELECT categoria, nome, preco
+FROM (
+  SELECT categoria, nome, preco,
+         ROW_NUMBER() OVER (
+           PARTITION BY categoria
+           ORDER BY preco DESC
+         ) AS posicao
+  FROM produtos
+) t
+WHERE posicao &lt;= 3
+ORDER BY categoria, posicao;</code></pre>
+    <div class="nota">
+      <span class="rotulo">Qual função de ranking usar</span>
+      <p>
+        <code>ROW_NUMBER</code> nunca repete posição. <code>RANK</code> repete e
+        pula (1, 1, 3). <code>DENSE_RANK</code> repete sem pular (1, 1, 2). Se
+        houver empate de preço e você quiser os dois, <code>ROW_NUMBER</code>
+        escolhe um arbitrariamente.
+      </p>
+    </div>
+  </details>
+</div>
+
+<h2>Erros que aparecem em toda turma</h2>
+
+<div class="atencao">
+  <span class="rotulo">Os seis mais comuns</span>
+  <ol>
+    <li><code>= NULL</code> em vez de <code>IS NULL</code> — a comparação nunca é verdadeira.</li>
+    <li><code>WHERE</code> com função de agregação — é <code>HAVING</code>.</li>
+    <li>Coluna não agregada fora do <code>GROUP BY</code>.</li>
+    <li><code>JOIN</code> sem <code>ON</code> — gera produto cartesiano e trava.</li>
+    <li>Aplicar função na coluna do <code>WHERE</code>, anulando o índice.</li>
+    <li><code>DELETE</code> ou <code>UPDATE</code> sem <code>WHERE</code>. Rode como <code>SELECT</code> antes.</li>
+  </ol>
+</div>
+
+<footer>
+  Biblioteca técnica · Teaching Hub · IFRS — Campus Rio Grande<br>
+  Os exemplos funcionam em PostgreSQL e MySQL, com as diferenças apontadas.
+</footer>
+
+</body>
+</html>

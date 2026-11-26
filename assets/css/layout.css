@@ -326,3 +326,89 @@
   color: var(--text-subtle);
   font-size: var(--text-xs);
 }
+
+/* --------------------------------------------------------------------------
+   Adaptação a classes de tela
+   --------------------------------------------------------------------------
+   O portal é consultado em contextos bem diferentes: celular na mão, tablet
+   apoiado na mesa, desktop e, em sala de aula, projetor ou TV. As regras
+   abaixo tratam os extremos que os breakpoints anteriores não cobriam.
+   -------------------------------------------------------------------------- */
+
+/* --- Tablets em retrato (iPad): largura de leitura confortável -----------
+   Entre 768px e 1024px há espaço de sobra para o conteúdo estreito, mas não
+   para o container cheio. Damos um passo intermediário. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  :root {
+    --container: 94vw;
+    --container-narrow: 88vw;
+  }
+}
+
+/* --- Tablets em paisagem e notebooks pequenos --------------------------- */
+@media (min-width: 1025px) and (max-width: 1280px) {
+  :root {
+    --container: 96vw;
+  }
+}
+
+/* --- Telas grandes: TV e monitores acima de 1600px -----------------------
+   Numa TV o usuário está a vários metros de distância, então o limite não é
+   a largura e sim a legibilidade: o texto precisa crescer junto. */
+@media (min-width: 1600px) {
+  :root {
+    --container: 1440px;
+    --container-narrow: 980px;
+    --text-base: 1.0625rem;
+    --text-sm: 0.9375rem;
+    --text-md: 1.1875rem;
+  }
+}
+
+/* --- TV e projeção: a partir de 1920px ---------------------------------- */
+@media (min-width: 1920px) {
+  :root {
+    --container: 1660px;
+    --container-narrow: 1100px;
+    --text-base: 1.1875rem;
+    --text-sm: 1rem;
+    --text-md: 1.3125rem;
+    --text-xs: 0.875rem;
+  }
+}
+
+/* --- Telas baixas e largas (TV em 720p, projetor) -----------------------
+   Pouca altura disponível: reduzimos o respiro vertical do cabeçalho para
+   sobrar área de conteúdo. */
+@media (min-width: 1280px) and (max-height: 820px) {
+  :root {
+    --header-h: 54px;
+    --sp-7: 2.25rem;
+    --sp-8: 3rem;
+  }
+}
+
+/* --- Celulares muito estreitos (≤ 360px) -------------------------------- */
+@media (max-width: 360px) {
+  :root {
+    --sp-5: 1.125rem;
+    --sp-6: 1.5rem;
+  }
+  .container {
+    padding-inline: var(--sp-3);
+  }
+}
+
+/* --- Toque: alvos confortáveis ------------------------------------------
+   Em qualquer aparelho cujo apontador principal seja o dedo, os controles
+   recebem a área mínima recomendada de 44px. */
+@media (pointer: coarse) {
+  .icon-btn,
+  .site-nav__link,
+  .filter-chip {
+    min-height: 44px;
+  }
+  .icon-btn {
+    min-width: 44px;
+  }
+}

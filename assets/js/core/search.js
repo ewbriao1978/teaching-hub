@@ -84,6 +84,7 @@ export function buildIndex() {
           tags: [...(resource.tags || []), ...(discipline.tags || [])],
           updated: resource.updated,
           demo: Boolean(resource.demo),
+          enabled: resource.enabled,
           sectionLabel: section?.label,
           hue: discipline.hue,
           origin: {
@@ -128,6 +129,7 @@ export function buildIndex() {
           tags: item.tags || [],
           updated: item.updated,
           demo: Boolean(item.demo),
+          enabled: item.enabled,
           hue: category.hue,
           origin: {
             label: category.name,

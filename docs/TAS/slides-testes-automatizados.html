@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides — Testes automatizados</title>
+<link rel="stylesheet" href="../slides.css">
+<style>:root { --h: 56; }</style>
+</head>
+<body>
+
+<section class="slide slide--capa ativo">
+  <span class="rotulo">Tópicos em Análise de Sistemas</span>
+  <h1>Testes automatizados</h1>
+  <p class="autor">Da pirâmide ao teste que você confia<br>Prof. Dr. Eduardo Wenzel Brião · IFRS — Campus Rio Grande</p>
+</section>
+
+<section class="slide">
+  <h2>A pergunta honesta</h2>
+  <p class="pergunta">Por que escrever código que testa código?</p>
+  <div class="destaque">
+    <p>
+      Não é para "provar que funciona". É para <strong>poder mudar o sistema
+      sem medo</strong>. Sem suíte de testes, toda alteração vira aposta.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>O custo de descobrir tarde</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Defeito encontrado em</th><th>Custo relativo</th></tr></thead>
+    <tbody>
+      <tr><td>Requisitos</td><td>1×</td></tr>
+      <tr><td>Codificação</td><td>10×</td></tr>
+      <tr><td>Teste</td><td>20×</td></tr>
+      <tr><td>Produção</td><td>100×+</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Teste automatizado move a descoberta para a esquerda da tabela.</p>
+</section>
+
+<section class="slide">
+  <h2>A pirâmide</h2>
+<pre><code>        ╱╲          E2E — poucos
+       ╱  ╲         lentos, frágeis, caros
+      ╱────╲
+     ╱      ╲       Integração — alguns
+    ╱────────╲
+   ╱          ╲     Unidade — muitos
+  ╱────────────╲    rápidos, estáveis, baratos
+ ╱______________╲</code></pre>
+  <p>Quanto mais alto, mais realista — e mais caro de manter.</p>
+</section>
+
+<section class="slide">
+  <h2>Anatomia de um teste</h2>
+<pre><code>test('aplica 10% de desconto acima de R$ 100', () =&gt; {
+  // Arranjo
+  const carrinho = [{ preco: 60 }, { preco: 50 }];
+
+  // Ação
+  const total = calcularTotal(carrinho);
+
+  // Asserção
+  expect(total).toBe(99);     // 110 − 10%
+});</code></pre>
+  <div class="destaque">
+    <p><strong>Arranjo, ação, asserção.</strong> Todo teste tem essas três partes, em qualquer linguagem.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>O nome do teste é documentação</h2>
+<pre><code>// ruim — o que falhou?
+test('teste1', ...)
+test('calcularTotal', ...)
+
+// bom — a falha já explica o problema
+test('aplica 10% de desconto acima de R$ 100', ...)
+test('não aplica desconto exatamente em R$ 100', ...)
+test('lança erro se o carrinho estiver vazio', ...)</code></pre>
+  <p>Quando a suíte fica vermelha às 3 da manhã, é o nome que você lê primeiro.</p>
+</section>
+
+<section class="slide">
+  <h2>Onde os defeitos moram</h2>
+  <p>Regra: desconto acima de R$ 100.</p>
+<pre><code>Testar 50 e 200?  Pouco útil — mesma classe.
+
+Testar as BORDAS:
+   99,99  → sem desconto
+  100,00  → sem desconto   ← o caso que pega o bug
+  100,01  → com desconto</code></pre>
+  <div class="destaque">
+    <p>O erro clássico é <code>&gt;</code> onde devia ser <code>&gt;=</code>. Ele só aparece no valor exato.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Teste o caminho do erro</h2>
+<pre><code>test('lança erro quando o carrinho está vazio', () =&gt; {
+  expect(() =&gt; calcularTotal([])).toThrow('Carrinho vazio');
+});
+
+test('ignora item com preço negativo', () =&gt; {
+  expect(calcularTotal([{ preco: -10 }, { preco: 50 }])).toBe(50);
+});</code></pre>
+  <p>Testar só o caminho feliz dá a <strong>sensação</strong> de cobertura, não a cobertura.</p>
+</section>
+
+<section class="slide">
+  <h2>Cobertura: o número que engana</h2>
+<pre><code>function dividir(a, b) {
+  return a / b;      // e se b for 0?
+}
+
+test('divide', () =&gt; {
+  expect(dividir(10, 2)).toBe(5);
+});
+
+// Cobertura: 100%  ✓
+// Defeito:   presente  ✗</code></pre>
+  <div class="destaque">
+    <p>
+      Cobertura mede <strong>linhas executadas</strong>, não casos pensados.
+      Serve para achar o que não foi testado — não para provar qualidade.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>O teste instável</h2>
+<pre><code>// falha às vezes — e ninguém sabe por quê
+test('mostra a saudação', async () =&gt; {
+  renderizar();
+  await esperar(100);              // ← aposta no tempo
+  expect(tela.texto).toBe('Bom dia');  // ← e à tarde?
+});</code></pre>
+  <p class="pergunta">Um teste que falha sem motivo é pior que nenhum teste.</p>
+  <div class="destaque">
+    <p>Ele ensina a equipe a ignorar o vermelho — e aí o vermelho de verdade também passa batido.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>O que não automatizar</h2>
+  <ul>
+    <li>Código que muda todo dia — o teste vira manutenção pura.</li>
+    <li>Protótipo descartável.</li>
+    <li>Aparência visual: "está bonito?" é pergunta humana.</li>
+    <li>Usabilidade.</li>
+  </ul>
+  <div class="destaque">
+    <p>Automatize o que é <strong>repetitivo, objetivo e caro de errar</strong>.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Resumo</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Princípio</th><th>Em uma frase</th></tr></thead>
+    <tbody>
+      <tr><td>Pirâmide</td><td>Muitos de unidade, poucos de ponta a ponta</td></tr>
+      <tr><td>Estrutura</td><td>Arranjo, ação, asserção</td></tr>
+      <tr><td>Nome</td><td>Descreve o comportamento esperado</td></tr>
+      <tr><td>Bordas</td><td>É onde os defeitos se escondem</td></tr>
+      <tr><td>Cobertura</td><td>Indica lacunas, não qualidade</td></tr>
+      <tr><td>Instabilidade</td><td>Destrói a confiança na suíte</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Para a próxima aula</h2>
+  <ul>
+    <li>Fazer a <em>Atividade — Plano de testes</em>.</li>
+    <li>Escolher uma função do seu projeto e escrever três testes: caminho feliz, borda e erro.</li>
+  </ul>
+  <div class="destaque">
+    <p>
+      <strong>Pense nisto:</strong> seu sistema calcula a média de uma lista.
+      Quais casos você testaria antes de confiar nessa função?
+    </p>
+  </div>
+</section>
+
+<nav class="nav">
+  <button id="ant">← Anterior</button>
+  <span class="contador" id="contador">1 / 13</span>
+  <button id="prox">Próximo →</button>
+</nav>
+
+<script src="../slides.js"></script>
+
+</body>
+</html>

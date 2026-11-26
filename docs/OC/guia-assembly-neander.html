@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de programação em Assembly Neander</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 263; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Organização de Computadores</span>
+  <h1>Guia de programação em Assembly Neander</h1>
+  <p class="meta">Convenções, padrões de construção e erros frequentes · Prof. Dr. Eduardo Wenzel Brião · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  Programar em Neander é um exercício de tradução: você parte de uma ideia
+  escrita em linguagem de alto nível e precisa expressá-la com onze instruções e
+  um único registrador. Este guia reúne as convenções adotadas na disciplina e
+  os padrões que resolvem a maioria dos exercícios.
+</p>
+
+<h2>1. O que o Neander oferece</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Recurso</th><th>Descrição</th></tr></thead>
+  <tbody>
+    <tr><td>Largura</td><td>8 bits para dados e endereços</td></tr>
+    <tr><td>Memória</td><td>256 posições (<code>00h</code> a <code>FFh</code>)</td></tr>
+    <tr><td><code>AC</code></td><td>Acumulador — o <em>único</em> registrador de trabalho</td></tr>
+    <tr><td><code>PC</code></td><td>Apontador de programa</td></tr>
+    <tr><td><code>N</code>, <code>Z</code></td><td>Códigos de condição: negativo e zero</td></tr>
+    <tr><td>Números</td><td>Complemento de dois, faixa de −128 a +127</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>1.1 Conjunto de instruções</h3>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Código</th><th>Instrução</th><th>Efeito</th></tr></thead>
+  <tbody>
+    <tr><td><code>0000</code></td><td><code>NOP</code></td><td>nenhuma operação</td></tr>
+    <tr><td><code>0001</code></td><td><code>STA end</code></td><td><code>MEM(end) ← AC</code></td></tr>
+    <tr><td><code>0010</code></td><td><code>LDA end</code></td><td><code>AC ← MEM(end)</code></td></tr>
+    <tr><td><code>0011</code></td><td><code>ADD end</code></td><td><code>AC ← AC + MEM(end)</code></td></tr>
+    <tr><td><code>0100</code></td><td><code>OR end</code></td><td><code>AC ← AC OR MEM(end)</code></td></tr>
+    <tr><td><code>0101</code></td><td><code>AND end</code></td><td><code>AC ← AC AND MEM(end)</code></td></tr>
+    <tr><td><code>0110</code></td><td><code>NOT</code></td><td><code>AC ← NOT AC</code></td></tr>
+    <tr><td><code>1000</code></td><td><code>JMP end</code></td><td><code>PC ← end</code></td></tr>
+    <tr><td><code>1001</code></td><td><code>JN end</code></td><td>se <code>N=1</code>, <code>PC ← end</code></td></tr>
+    <tr><td><code>1010</code></td><td><code>JZ end</code></td><td>se <code>Z=1</code>, <code>PC ← end</code></td></tr>
+    <tr><td><code>1111</code></td><td><code>HLT</code></td><td>encerra a execução</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">O que o Neander NÃO tem</span>
+  <p>
+    Não há instrução de subtração, de multiplicação, de comparação, nem desvio
+    condicional para "maior que". Tudo isso precisa ser <strong>construído</strong>
+    a partir do que existe. É esse o exercício.
+  </p>
+</div>
+
+<h2>2. Convenções da disciplina</h2>
+
+<p>
+  Trabalhos entregues sem estas convenções são devolvidos para ajuste. Não é
+  preciosismo: código de máquina sem disciplina de escrita fica ilegível em
+  poucas linhas, inclusive para quem o escreveu.
+</p>
+
+<h3>2.1 Separe programa e dados</h3>
+
+<p>
+  Por convenção, o programa começa em <code>00h</code> e as variáveis ficam a
+  partir de <code>80h</code>. Isso evita o erro mais destrutivo da disciplina:
+  sobrescrever uma instrução com um dado.
+</p>
+
+<pre><code>00h  ┌─────────────────┐
+     │  código         │
+     │  ...            │
+     ├─────────────────┤
+80h  │  variáveis      │
+     │  constantes     │
+FFh  └─────────────────┘</code></pre>
+
+<h3>2.2 Comente o <em>porquê</em>, não o <em>quê</em></h3>
+
+<p>Um comentário que repete a instrução não acrescenta nada:</p>
+
+<pre><code>LDA 80h   ; carrega o conteúdo de 80h no acumulador    ← inútil
+LDA 80h   ; AC = x                                      ← útil</code></pre>
+
+<p>
+  A convenção da disciplina é anotar <strong>o estado das variáveis</strong>, já
+  que o acumulador muda a cada linha e fica difícil acompanhar de cabeça:
+</p>
+
+<pre><code>INICIO:
+    LDA  80h    ; AC = x
+    ADD  81h    ; AC = x + y
+    STA  82h    ; z = x + y
+    HLT</code></pre>
+
+<h3>2.3 Use rótulos, não endereços fixos</h3>
+
+<p>
+  Escrever <code>JMP 0Ch</code> obriga a recalcular tudo quando você insere uma
+  instrução no meio. Com rótulos, o montador recalcula por você:
+</p>
+
+<pre><code>; ruim — quebra a cada edição
+    JN  0Ch
+
+; bom — sobrevive a mudanças
+    JN  NEGATIVO</code></pre>
+
+<h3>2.4 Declare as constantes que precisar</h3>
+
+<p>
+  O Neander não aceita operandos imediatos: não existe "some 1". É preciso ter o
+  valor 1 em algum lugar da memória e somar <em>aquela posição</em>.
+</p>
+
+<pre><code>; para incrementar x, reserve antes:
+UM:   DB 1          ; constante 1 na memória
+
+    LDA  X
+    ADD  UM         ; AC = x + 1
+    STA  X</code></pre>
+
+<h2>3. Padrões que resolvem quase tudo</h2>
+
+<h3>3.1 Subtração</h3>
+
+<p>
+  Não há <code>SUB</code>. Para calcular <code>x − y</code>, use complemento de
+  dois: inverta <code>y</code>, some 1, e some a <code>x</code>.
+</p>
+
+<pre><code>; z = x − y
+    LDA  Y
+    NOT             ; AC = ~y
+    ADD  UM         ; AC = −y   (complemento de dois)
+    ADD  X          ; AC = x − y
+    STA  Z</code></pre>
+
+<h3>3.2 Condicional simples</h3>
+
+<pre><code>; if (x == 0) z = 1; else z = 4;
+
+    LDA  X
+    JZ   EH_ZERO    ; Z=1 quando AC é zero
+
+    LDA  QUATRO     ; caminho do else
+    STA  Z
+    JMP  FIM
+
+EH_ZERO:
+    LDA  UM
+    STA  Z
+
+FIM:
+    HLT</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Repare no <code>JMP FIM</code></span>
+  <p>
+    Sem ele, a execução "cairia" do caminho do <code>else</code> direto para o
+    do <code>if</code>, executando os dois. É o erro mais comum em provas.
+  </p>
+</div>
+
+<h3>3.3 Laço <code>while</code></h3>
+
+<pre><code>; while (x > 0) { x = x − 1; }
+
+TESTE:
+    LDA  X
+    JZ   FIM        ; x == 0 → sai
+    JN   FIM        ; x &lt; 0  → sai (proteção)
+
+    LDA  X
+    NOT
+    ADD  UM
+    NOT             ; truque: AC = x − 1
+    STA  X
+    JMP  TESTE      ; volta a testar
+
+FIM:
+    HLT</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Por que decrementar assim</span>
+  <p>
+    Para subtrair 1 sem uma constante <code>−1</code> na memória, aplica-se
+    <code>NOT</code>, soma-se 1 e aplica-se <code>NOT</code> de novo. O resultado
+    é <code>x − 1</code>. Alternativa mais legível: guardar a constante
+    <code>−1</code> (<code>FFh</code>) e usar <code>ADD MENOS_UM</code>.
+  </p>
+</div>
+
+<h3>3.4 Comparar dois valores</h3>
+
+<p>
+  Como não há instrução de comparação, subtraia e examine os códigos de
+  condição:
+</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Para testar</th><th>Calcule</th><th>Condição</th></tr></thead>
+  <tbody>
+    <tr><td><code>x == y</code></td><td><code>x − y</code></td><td><code>Z = 1</code></td></tr>
+    <tr><td><code>x &lt; y</code></td><td><code>x − y</code></td><td><code>N = 1</code></td></tr>
+    <tr><td><code>x &gt; y</code></td><td><code>x − y</code></td><td><code>N = 0</code> e <code>Z = 0</code></td></tr>
+    <tr><td><code>x &gt;= y</code></td><td><code>x − y</code></td><td><code>N = 0</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Erros frequentes</h2>
+
+<div class="atencao">
+  <span class="rotulo">Os cinco que mais aparecem</span>
+  <ol>
+    <li><strong>Esquecer o <code>HLT</code>.</strong> Sem ele, o processador continua executando o que houver na memória adiante — normalmente lixo interpretado como instrução.</li>
+    <li><strong>Sobrescrever o programa.</strong> Declarar uma variável em <code>05h</code> quando o código vai até <code>12h</code> corrompe a própria instrução.</li>
+    <li><strong>Supor que <code>N</code> e <code>Z</code> persistem.</strong> Eles são atualizados a cada operação da ULA. Faça o teste <em>imediatamente</em> antes do desvio.</li>
+    <li><strong>Testar antes de carregar.</strong> <code>JZ</code> consulta o estado do acumulador; é preciso ter feito um <code>LDA</code> antes.</li>
+    <li><strong>Laço infinito por esquecer de atualizar a variável de controle.</strong> Se o <code>while</code> testa <code>x</code>, alguma instrução dentro do laço precisa alterar <code>x</code>.</li>
+  </ol>
+</div>
+
+<h2>5. Lista de verificação antes de entregar</h2>
+
+<ul>
+  <li>O programa termina com <code>HLT</code> em todos os caminhos possíveis?</li>
+  <li>As variáveis estão fora da área de código?</li>
+  <li>Todas as constantes usadas foram declaradas na memória?</li>
+  <li>Cada <code>if/else</code> tem o <code>JMP</code> que impede a execução dos dois ramos?</li>
+  <li>Todo laço altera, em seu corpo, a variável testada na condição?</li>
+  <li>Os comentários indicam o estado das variáveis, não a tradução da instrução?</li>
+  <li>Você testou no simulador com pelo menos dois conjuntos de valores, incluindo um caso de borda (zero ou negativo)?</li>
+</ul>
+
+<footer>
+  Organização de Computadores · IFRS — Campus Rio Grande<br>
+  Material de apoio da Unidade 2. Simulador indicado na página da disciplina.
+  Bibliografia: WEBER, <em>Fundamentos de arquitetura de computadores</em>, 4. ed.
+</footer>
+
+</body>
+</html>

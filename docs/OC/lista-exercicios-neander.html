@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de exercícios — Assembly Neander</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 263; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Organização de Computadores</span>
+  <h1>Lista de exercícios — Assembly Neander</h1>
+  <p class="meta">Dez exercícios progressivos com gabarito comentado · Unidade 2 · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  Os exercícios estão em ordem crescente de dificuldade e se apoiam uns nos
+  outros. Resolva no papel antes de ir ao simulador: o objetivo é raciocinar
+  sobre o modelo da máquina, não acertar por tentativa e erro.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Como usar o gabarito</span>
+  <p>
+    Cada exercício traz a resolução recolhida. Abra apenas depois de ter uma
+    resposta sua — mesmo errada. Comparar a sua solução com a do gabarito ensina
+    bem mais do que ler a resposta pronta, e quase sempre há mais de um caminho
+    correto.
+  </p>
+</div>
+
+<p><strong>Convenção usada em toda a lista:</strong> programa a partir de <code>00h</code>, variáveis a partir de <code>80h</code>.</p>
+
+<h2>Parte 1 — Operações diretas</h2>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>1. Soma de duas variáveis</h3>
+  <p>Escreva <code>z = x + y</code>, com <code>x</code> em <code>80h</code>, <code>y</code> em <code>81h</code> e <code>z</code> em <code>82h</code>.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    LDA  80h     ; AC = x
+    ADD  81h     ; AC = x + y
+    STA  82h     ; z = x + y
+    HLT</code></pre>
+    <p>Três instruções. Todo programa Neander é uma variação disto: carregar, operar, guardar.</p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>2. Incremento</h3>
+  <p>Some 1 à variável <code>x</code> (<code>80h</code>), guardando o resultado nela mesma.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    LDA  80h     ; AC = x
+    ADD  90h     ; AC = x + 1
+    STA  80h     ; x = x + 1
+    HLT
+
+; dados
+80h: x          (valor inicial)
+90h: 1          (constante)</code></pre>
+    <p>
+      O ponto do exercício é perceber que <strong>não existe operando
+      imediato</strong>: a constante 1 precisa estar na memória.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>3. Subtração</h3>
+  <p>Calcule <code>z = x − y</code>.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    LDA  81h     ; AC = y
+    NOT          ; AC = ~y
+    ADD  90h     ; AC = −y     (complemento de dois)
+    ADD  80h     ; AC = x − y
+    STA  82h     ; z = x − y
+    HLT
+
+90h: 1</code></pre>
+    <p>Subtrair é somar o negativo. Esta sequência de quatro linhas reaparece em quase todos os exercícios seguintes.</p>
+  </details>
+</div>
+
+<h2>Parte 2 — Decisões</h2>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>4. Valor absoluto</h3>
+  <p>Se <code>x</code> for negativo, troque seu sinal. Se não, deixe como está.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    LDA  80h     ; AC = x
+    JN   INVERTE ; desvia se x &lt; 0
+    JMP  FIM     ; x já é positivo
+
+INVERTE:
+    LDA  80h
+    NOT
+    ADD  90h     ; AC = −x
+    STA  80h
+
+FIM:
+    HLT
+
+90h: 1</code></pre>
+    <p>
+      O <code>JN</code> lê o código de condição deixado pelo <code>LDA</code>.
+      Carregar um valor também atualiza <code>N</code> e <code>Z</code> — não só
+      as operações aritméticas.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>5. Maior de dois números</h3>
+  <p>Coloque em <code>z</code> o maior entre <code>x</code> e <code>y</code>.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    ; calcula x − y para descobrir quem é maior
+    LDA  81h
+    NOT
+    ADD  90h     ; AC = −y
+    ADD  80h     ; AC = x − y
+    JN   Y_MAIOR ; x − y &lt; 0  →  y é maior
+
+    LDA  80h     ; x é maior (ou são iguais)
+    STA  82h
+    JMP  FIM
+
+Y_MAIOR:
+    LDA  81h
+    STA  82h
+
+FIM:
+    HLT
+
+90h: 1</code></pre>
+    <p>
+      Quando são iguais, <code>x − y = 0</code>, <code>N = 0</code> e o programa
+      copia <code>x</code> — resultado correto, já que os dois valem o mesmo.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>6. Contar se é par</h3>
+  <p>Determine se <code>x</code> é par. Grave 1 em <code>z</code> se for, 0 se não for.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    LDA  80h     ; AC = x
+    AND  91h     ; isola o bit menos significativo
+    JZ   PAR     ; bit 0 == 0  →  número par
+
+    LDA  92h     ; ímpar
+    STA  82h
+    JMP  FIM
+
+PAR:
+    LDA  90h
+    STA  82h
+
+FIM:
+    HLT
+
+90h: 1          ; constante 1
+91h: 1          ; máscara 00000001
+92h: 0          ; constante 0</code></pre>
+    <p>
+      Um número é par quando seu bit menos significativo é 0. O <code>AND</code>
+      com a máscara <code>00000001</code> zera todos os outros bits, restando
+      apenas aquele. É mais barato que qualquer divisão.
+    </p>
+  </details>
+</div>
+
+<h2>Parte 3 — Repetição e acumuladores</h2>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>7. Somatório de 1 até N</h3>
+  <p>Calcule <code>1 + 2 + … + n</code>, com <code>n</code> em <code>80h</code> e o resultado em <code>82h</code>.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    ; soma = 0 ; i = n
+    LDA  92h
+    STA  82h     ; soma = 0
+    LDA  80h
+    STA  81h     ; i = n
+
+LACO:
+    LDA  81h     ; AC = i
+    JZ   FIM     ; i == 0  →  termina
+
+    ADD  82h     ; AC = i + soma
+    STA  82h     ; soma = soma + i
+
+    LDA  81h     ; decrementa i
+    NOT
+    ADD  90h
+    NOT
+    STA  81h
+    JMP  LACO
+
+FIM:
+    HLT
+
+80h: n
+81h: i
+82h: soma
+90h: 1
+92h: 0</code></pre>
+    <p>
+      Este é o padrão <strong>acumulador</strong>: uma variável que guarda o
+      resultado parcial e é atualizada a cada volta. Note que o acumulador do
+      programa (<code>82h</code>) é diferente do acumulador do processador
+      (<code>AC</code>) — nomes iguais, papéis distintos.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">avançado</span>
+  <h3>8. Multiplicação por somas sucessivas</h3>
+  <p>O Neander não multiplica. Calcule <code>z = x × y</code> somando <code>x</code> a si mesmo <code>y</code> vezes.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    LDA  92h
+    STA  82h     ; z = 0
+    LDA  81h
+    STA  83h     ; contador = y
+
+LACO:
+    LDA  83h
+    JZ   FIM     ; contador == 0  →  termina
+
+    LDA  82h
+    ADD  80h     ; z = z + x
+    STA  82h
+
+    LDA  83h     ; contador = contador − 1
+    NOT
+    ADD  90h
+    NOT
+    STA  83h
+    JMP  LACO
+
+FIM:
+    HLT
+
+80h: x   81h: y   82h: z   83h: contador
+90h: 1   92h: 0</code></pre>
+    <p>
+      Funciona para <code>y ≥ 0</code>. Para <code>y</code> negativo seria
+      preciso tratar o sinal à parte — pense em como faria.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">avançado</span>
+  <h3>9. Contar bits em 1</h3>
+  <p>Conte quantos bits iguais a 1 existem em <code>x</code>.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    ; estratégia: testar o bit menos significativo e
+    ; dividir x por 2 (deslocar à direita) oito vezes.
+    ; Como o Neander não desloca, somamos x com ele mesmo
+    ; para deslocar à ESQUERDA e testamos o bit de sinal.
+
+    LDA  92h
+    STA  82h     ; cont = 0
+    LDA  80h
+    STA  83h     ; aux = x
+    LDA  98h
+    STA  84h     ; voltas = 8
+
+LACO:
+    LDA  84h
+    JZ   FIM
+
+    LDA  83h
+    JN   TEM_UM  ; bit mais significativo é 1
+    JMP  SEGUE
+
+TEM_UM:
+    LDA  82h
+    ADD  90h
+    STA  82h     ; cont = cont + 1
+
+SEGUE:
+    LDA  83h
+    ADD  83h     ; aux = aux + aux  (desloca à esquerda)
+    STA  83h
+
+    LDA  84h     ; voltas = voltas − 1
+    NOT
+    ADD  90h
+    NOT
+    STA  84h
+    JMP  LACO
+
+FIM:
+    HLT
+
+80h: x   82h: cont   83h: aux   84h: voltas
+90h: 1   92h: 0      98h: 8</code></pre>
+    <p>
+      O truque central: <strong>somar um número a ele mesmo equivale a deslocá-lo
+      um bit à esquerda</strong>. Assim, a cada volta um bit diferente ocupa a
+      posição de sinal e pode ser testado com <code>JN</code>.
+    </p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">desafio</span>
+  <h3>10. Divisão inteira</h3>
+  <p>Calcule <code>q = x ÷ y</code> (divisão inteira) e <code>r = x mod y</code>, com <code>x, y &gt; 0</code>.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+<pre><code>    ; subtrai y de x repetidamente, contando as subtrações
+    LDA  92h
+    STA  82h     ; q = 0
+    LDA  80h
+    STA  83h     ; resto = x
+
+LACO:
+    ; calcula resto − y
+    LDA  81h
+    NOT
+    ADD  90h     ; AC = −y
+    ADD  83h     ; AC = resto − y
+    JN   FIM     ; resto &lt; y  →  terminou
+
+    STA  83h     ; resto = resto − y
+    LDA  82h
+    ADD  90h
+    STA  82h     ; q = q + 1
+    JMP  LACO
+
+FIM:
+    LDA  83h
+    STA  84h     ; r = resto
+    HLT
+
+80h: x   81h: y   82h: q   83h: resto   84h: r
+90h: 1   92h: 0</code></pre>
+    <p>
+      Divisão é subtração repetida, assim como multiplicação é soma repetida.
+      Observe que o quociente é incrementado <em>depois</em> de confirmar que a
+      subtração era válida — inverter essa ordem produz um resultado a mais.
+    </p>
+    <p>
+      <strong>Caso de borda:</strong> com <code>y = 0</code> o programa entra em
+      laço infinito. Um tratamento robusto testaria <code>y</code> antes de
+      começar.
+    </p>
+  </details>
+</div>
+
+<h2>Como entregar</h2>
+
+<ul>
+  <li>Resolva no simulador e confira com pelo menos dois conjuntos de valores.</li>
+  <li>Inclua ao menos um caso de borda: zero, negativo, ou o maior valor possível.</li>
+  <li>Siga as convenções do <em>Guia de programação em Assembly Neander</em>.</li>
+  <li>Entregue o arquivo do simulador e um documento com os comentários de cada programa.</li>
+</ul>
+
+<footer>
+  Organização de Computadores · IFRS — Campus Rio Grande<br>
+  Unidade 2 — Arquitetura Hipotética Neander.
+</footer>
+
+</body>
+</html>

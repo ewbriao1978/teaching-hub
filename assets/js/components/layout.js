@@ -13,6 +13,7 @@
 import { site } from "../../../data/site.js";
 import { icon } from "../core/icons.js";
 import { esc, escUrl, qs, qsa, render } from "../core/dom.js";
+import { nivelAtual, proximoNivel } from "../core/escala.js";
 
 /** Nome do arquivo HTML atual (ex.: "biblioteca.html"). */
 function currentPage() {
@@ -59,6 +60,15 @@ function headerMarkup() {
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="icon-btn escala-btn" id="escala-toggle"
+                aria-label="Aumentar o tamanho do texto"
+                title="Tamanho do texto">
+          ${icon("a-large-small", { size: 18 })}
+          <span class="escala-btn__rotulo" id="escala-rotulo">${esc(
+            nivelAtual().rotulo
+          )}</span>
+        </button>
+
         <button type="button" class="icon-btn nav-toggle" id="nav-toggle"
                 aria-controls="site-nav" aria-expanded="false"
                 aria-label="Abrir menu de navegação">
@@ -169,6 +179,26 @@ function initNavToggle() {
 }
 
 /**
+ * Botão de tamanho do texto: percorre os níveis a cada clique e anuncia a
+ * mudança a quem usa leitor de tela.
+ */
+function initEscala() {
+  const button = qs("#escala-toggle");
+  const rotulo = qs("#escala-rotulo");
+  if (!button) return;
+
+  button.addEventListener("click", () => {
+    const nivel = proximoNivel();
+    if (rotulo) rotulo.textContent = nivel.rotulo;
+    button.setAttribute(
+      "aria-label",
+      `Tamanho do texto: ${nivel.rotulo}. Clique para alterar.`
+    );
+    // `role="status"` no rótulo faz o leitor de tela anunciar o novo valor.
+  });
+}
+
+/**
  * Renderiza cabeçalho e rodapé e ativa seus comportamentos.
  * Chamado por `assets/js/main.js` em todas as páginas.
  */
@@ -177,4 +207,5 @@ export function mountLayout() {
   render(qs("#site-footer"), footerMarkup());
 
   initNavToggle();
+  initEscala();
 }

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides — Sistemas de numeração e representação de dados</title>
+<link rel="stylesheet" href="../slides.css">
+<style>:root { --h: 263; }</style>
+</head>
+<body>
+
+<section class="slide slide--capa ativo">
+  <span class="rotulo">Organização de Computadores · Unidade 1</span>
+  <h1>Sistemas de numeração e representação de dados</h1>
+  <p class="autor">Prof. Dr. Eduardo Wenzel Brião<br>IFRS — Campus Rio Grande</p>
+</section>
+
+<section class="slide">
+  <h2>Uma pergunta para começar</h2>
+  <p class="pergunta">Os bits <code>11111111</code> valem 255 ou valem −1?</p>
+  <div class="destaque">
+    <p>
+      Os dois. Depende da <strong>convenção de leitura</strong> que o programa
+      adota. O hardware guarda apenas oito sinais elétricos — ele não sabe o que
+      você quis dizer com eles.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Por que binário?</h2>
+  <ul>
+    <li>Um circuito distingue <strong>dois</strong> estados com segurança: há tensão ou não há.</li>
+    <li>Distinguir dez níveis seria possível — e frágil. Ruído confundiria 3 com 4.</li>
+    <li>É uma decisão de <strong>engenharia</strong>, não de matemática.</li>
+  </ul>
+  <div class="destaque">
+    <p>Preço a pagar: mais dígitos. <code>200</code> em decimal ocupa 3; em binário, 8.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Valor posicional</h2>
+  <p>Em qualquer base, cada dígito vale pelo lugar que ocupa.</p>
+<pre><code>253 = 2×10² + 5×10¹ + 3×10⁰
+
+11111101 = 128 + 64 + 32 + 16 + 8 + 4 + 0 + 1
+         = 253</code></pre>
+  <div class="destaque">
+    <p>
+      <strong>Decore as potências:</strong> 1, 2, 4, 8, 16, 32, 64, 128.<br>
+      Converter vira soma mental.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Hexadecimal: binário abreviado</h2>
+  <p>Cada dígito hex equivale a <strong>exatamente 4 bits</strong>.</p>
+<pre><code>1100 1000
+  C    8     →  C8h</code></pre>
+  <ul>
+    <li>Endereços do Neander: de <code>00h</code> a <code>FFh</code>.</li>
+    <li>Dois dígitos em vez de oito — menos erro de transcrição.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>E os negativos?</h2>
+  <p>A ideia ingênua: reservar um bit para o sinal.</p>
+  <ul>
+    <li>Funciona, mas cria <strong>dois zeros</strong>: <code>00000000</code> e <code>10000000</code>.</li>
+    <li>E exige um circuito subtrator separado.</li>
+  </ul>
+  <p class="pergunta">Existe representação melhor?</p>
+</section>
+
+<section class="slide">
+  <h2>Complemento de dois</h2>
+  <p>Para obter o negativo: <strong>inverta todos os bits e some 1</strong>.</p>
+<pre><code>  5  =  00000101
+        11111010   ← inverte
+ −5  =  11111011   ← soma 1</code></pre>
+  <div class="destaque">
+    <p>O procedimento é seu próprio inverso: aplicado a −5, devolve 5.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A grande vantagem</h2>
+  <p><strong>Subtrair = somar o negativo.</strong> Uma ULA só, sem circuito subtrator.</p>
+<pre><code>12 − 5  =  12 + (−5)
+
+   00001100
+ + 11111011
+ ──────────
+  100000111
+  ↑ descartado (só temos 8 bits)
+
+  00000111 = 7  ✓</code></pre>
+</section>
+
+<section class="slide">
+  <h2>A faixa de 8 bits</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Binário</th><th>Sem sinal</th><th>Complemento de 2</th></tr></thead>
+    <tbody>
+      <tr><td><code>00000000</code></td><td>0</td><td>0</td></tr>
+      <tr><td><code>01111111</code></td><td>127</td><td>127</td></tr>
+      <tr><td><code>10000000</code></td><td>128</td><td>−128</td></tr>
+      <tr><td><code>11111111</code></td><td>255</td><td>−1</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>De <strong>−128 a +127</strong>. A assimetria existe porque o zero ocupa um lugar do lado positivo.</p>
+</section>
+
+<section class="slide">
+  <h2>Overflow</h2>
+<pre><code>   01111111   (127)
+ + 00000001   (1)
+ ──────────
+   10000000   = −128</code></pre>
+  <div class="destaque">
+    <p>
+      <strong>127 + 1 = −128.</strong> Não é defeito do simulador: é o
+      comportamento de qualquer processador com largura fixa.
+    </p>
+  </div>
+  <p>Pista: somar dois números de mesmo sinal e obter sinal oposto = overflow.</p>
+</section>
+
+<section class="slide">
+  <h2>Os códigos de condição</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Código</th><th>Vale 1 quando</th></tr></thead>
+    <tbody>
+      <tr><td><code>N</code></td><td>o bit mais significativo do <code>AC</code> é 1</td></tr>
+      <tr><td><code>Z</code></td><td>todos os bits do <code>AC</code> são 0</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>São a base de <strong>toda decisão</strong> em assembly: <code>JN</code> e <code>JZ</code> consultam esses bits.</p>
+</section>
+
+<section class="slide">
+  <h2>Comparar sem comparar</h2>
+  <p>O Neander não tem instrução de comparação. Então:</p>
+<pre><code>para testar  x > y
+calcule      x − y
+observe      N = 0  e  Z = 0</code></pre>
+  <div class="destaque">
+    <p>Este raciocínio reaparece em <strong>todos</strong> os exercícios da Unidade 2.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Para a próxima aula</h2>
+  <ul>
+    <li>Ler a apostila <em>Representação de dados e aritmética binária</em>.</li>
+    <li>Resolver os exercícios 1 a 3 da lista.</li>
+    <li>Instalar o simulador do Neander (link na página da disciplina).</li>
+  </ul>
+  <div class="destaque">
+    <p>
+      <strong>Pense nisto:</strong> se oito bits vão de −128 a 127, como um
+      programa representa 1.000.000? E 3,14?
+    </p>
+  </div>
+</section>
+
+<nav class="nav">
+  <button id="ant" aria-label="Slide anterior">← Anterior</button>
+  <span class="contador" id="contador">1 / 13</span>
+  <button id="prox" aria-label="Próximo slide">Próximo →</button>
+</nav>
+
+<script src="../slides.js"></script>
+
+</body>
+</html>

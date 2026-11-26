@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório — Autenticação e controle de sessão</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 161; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Desenvolvimento de Aplicativos Web I</span>
+  <h1>Laboratório — Autenticação e controle de sessão</h1>
+  <p class="meta">Roteiro prático · Duração estimada: 2 aulas · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  Ao final deste laboratório você terá uma área privada que só abre para quem se
+  autenticou, com senhas guardadas de forma segura. O roteiro é incremental:
+  cada etapa roda e pode ser testada antes de seguir para a próxima.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Antes de começar</span>
+  <p>
+    Você precisa de uma aplicação com servidor HTTP funcionando e acesso a banco
+    de dados — o estado da Entrega 1 do projeto. Trabalhe num branch separado
+    para poder voltar atrás.
+  </p>
+</div>
+
+<h2>Etapa 1 — A tabela de usuários</h2>
+
+<p>Crie a tabela. Atenção ao tamanho do campo de senha:</p>
+
+<pre><code>CREATE TABLE usuarios (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  nome       VARCHAR(120)  NOT NULL,
+  email      VARCHAR(160)  NOT NULL UNIQUE,
+  senha_hash VARCHAR(255)  NOT NULL,
+  criado_em  TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Dois detalhes que costumam dar problema depois</span>
+  <ul>
+    <li>
+      O campo chama-se <code>senha_hash</code>, não <code>senha</code>. O nome
+      lembra que ali <strong>nunca</strong> entra texto puro.
+    </li>
+    <li>
+      <code>VARCHAR(255)</code>: um hash bcrypt tem 60 caracteres, mas outros
+      algoritmos são maiores. Campo curto trunca o hash silenciosamente — e a
+      verificação passa a falhar sempre, sem erro aparente.
+    </li>
+  </ul>
+</div>
+
+<h2>Etapa 2 — Cadastro com hash</h2>
+
+<p>Instale a biblioteca de hash:</p>
+
+<pre><code>npm install bcrypt</code></pre>
+
+<p>E implemente o cadastro:</p>
+
+<pre><code>const bcrypt = require('bcrypt');
+
+app.post('/cadastro', async (req, res, next) => {
+  try {
+    const { nome, email, senha } = req.body;
+
+    // validação no servidor — não confie no formulário
+    if (!nome || !email || !senha) {
+      return res.status(400).json({ erro: 'Preencha todos os campos' });
+    }
+    if (senha.length &lt; 8) {
+      return res.status(400).json({ erro: 'A senha deve ter ao menos 8 caracteres' });
+    }
+
+    // 10 é o "custo": quanto maior, mais lento de calcular — e de atacar
+    const hash = await bcrypt.hash(senha, 10);
+
+    await db.query(
+      'INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)',
+      [nome, email, hash]
+    );
+
+    res.status(201).json({ mensagem: 'Usuário criado' });
+  } catch (e) { next(e); }
+});</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Por que bcrypt e não SHA-256</span>
+  <p>
+    SHA-256 foi feito para ser <em>rápido</em> — e isso é péssimo para senhas:
+    uma placa de vídeo testa bilhões de combinações por segundo. O bcrypt foi
+    desenhado para ser <strong>deliberadamente lento</strong> e ainda embute um
+    <em>salt</em> aleatório, de modo que duas pessoas com a mesma senha produzem
+    hashes diferentes.
+  </p>
+</div>
+
+<h3>Teste desta etapa</h3>
+<p>Cadastre um usuário e consulte a tabela. Você deve ver algo assim:</p>
+<pre><code>$2b$10$N9qo8uLOickgx2ZMRZoMye...</code></pre>
+<p>Se aparecer a senha legível, pare e corrija antes de continuar.</p>
+
+<h2>Etapa 3 — Login</h2>
+
+<pre><code>app.post('/login', async (req, res, next) => {
+  try {
+    const { email, senha } = req.body;
+
+    const [linhas] = await db.query(
+      'SELECT id, nome, senha_hash FROM usuarios WHERE email = ?',
+      [email]
+    );
+    const usuario = linhas[0];
+
+    // mensagem idêntica nos dois casos — veja a nota abaixo
+    if (!usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
+      return res.status(401).json({ erro: 'E-mail ou senha inválidos' });
+    }
+
+    req.session.usuario = { id: usuario.id, nome: usuario.nome };
+    res.json({ mensagem: 'Autenticado', nome: usuario.nome });
+  } catch (e) { next(e); }
+});</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Por que a mensagem é a mesma</span>
+  <p>
+    Responder "e-mail não encontrado" em um caso e "senha incorreta" no outro
+    entrega ao atacante a informação de quais e-mails existem no sistema. A
+    mensagem única fecha essa porta.
+  </p>
+</div>
+
+<p>
+  Note também que a consulta <strong>não</strong> traz a senha para comparar em
+  JavaScript. Quem compara é o <code>bcrypt.compare</code>, que refaz o hash do
+  que foi digitado usando o mesmo salt.
+</p>
+
+<h2>Etapa 4 — Proteger rotas</h2>
+
+<pre><code>function exigirLogin(req, res, next) {
+  if (!req.session.usuario) {
+    return res.status(401).json({ erro: 'Faça login para continuar' });
+  }
+  next();
+}
+
+// aplica só onde é necessário
+app.get('/painel', exigirLogin, (req, res) => {
+  res.json({ mensagem: `Bem-vindo, ${req.session.usuario.nome}` });
+});</code></pre>
+
+<h3>Teste decisivo</h3>
+<ol>
+  <li>Sem fazer login, acesse <code>/painel</code> digitando a URL. Deve responder <code>401</code>.</li>
+  <li>Faça login e acesse de novo. Deve funcionar.</li>
+</ol>
+
+<div class="nota">
+  <span class="rotulo">Esconder o link não é proteger</span>
+  <p>
+    Remover o botão do menu para quem não está logado melhora a experiência, mas
+    não impede ninguém de digitar o endereço. <strong>A verificação precisa
+    acontecer no servidor, a cada requisição.</strong>
+  </p>
+</div>
+
+<h2>Etapa 5 — Logout</h2>
+
+<pre><code>app.post('/logout', (req, res, next) => {
+  req.session.destroy((erro) => {
+    if (erro) return next(erro);
+    res.clearCookie('connect.sid');
+    res.json({ mensagem: 'Sessão encerrada' });
+  });
+});</code></pre>
+
+<p>
+  Apagar apenas <code>req.session.usuario</code> não basta: a sessão continua
+  existindo no servidor. <code>destroy</code> a remove de fato.
+</p>
+
+<h2>Entrega</h2>
+
+<p>Um documento curto com:</p>
+<ol>
+  <li>print da tabela <code>usuarios</code> mostrando dois registros com hashes <strong>diferentes</strong> para a mesma senha;</li>
+  <li>print da resposta <code>401</code> ao acessar a rota privada sem login;</li>
+  <li>print da mesma rota funcionando após o login;</li>
+  <li>resposta em um parágrafo: <em>por que duas pessoas com a senha "123456" têm hashes diferentes no banco?</em></li>
+</ol>
+
+<details class="gabarito">
+  <summary>Conferir a resposta da questão 4 (depois de responder)</summary>
+  <p>
+    Porque o bcrypt gera um <strong>salt aleatório</strong> para cada senha e o
+    embute no próprio hash. Isso impede o ataque por tabela pré-calculada
+    (<em>rainbow table</em>): mesmo que o atacante tenha o hash de "123456" para
+    um salt, ele não serve para nenhum outro registro. É também por isso que não
+    existe função "desfazer o hash" — a verificação refaz o cálculo com o mesmo
+    salt e compara os resultados.
+  </p>
+</details>
+
+<h2>Se quiser ir além</h2>
+<ul>
+  <li>Troque sessão por <strong>JWT</strong> e compare: o que muda quando o servidor deixa de guardar estado?</li>
+  <li>Acrescente um campo <code>perfil</code> e crie um middleware <code>exigirAdmin</code>.</li>
+  <li>Implemente limite de tentativas de login por e-mail.</li>
+</ul>
+
+<footer>
+  Desenvolvimento de Aplicativos Web I · IFRS — Campus Rio Grande<br>
+  Laboratório da unidade de sessão e integração com SGBDs.
+</footer>
+
+</body>
+</html>

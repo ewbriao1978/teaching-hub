@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roteiro do projeto incremental da disciplina</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 161; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Desenvolvimento de Aplicativos Web I</span>
+  <h1>Roteiro do projeto incremental</h1>
+  <p class="meta">Três entregas ao longo do semestre · Em duplas · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  O projeto da disciplina não é entregue de uma vez. Ele cresce em três etapas,
+  cada uma apoiada no conteúdo visto até ali. A ideia é que vocês sintam, na
+  prática, por que cada camada existe — e não apenas sigam um tutorial.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Escolha do tema</span>
+  <p>
+    A dupla escolhe o domínio da aplicação: biblioteca, oficina mecânica,
+    clínica, loja, o que for. O requisito é ter <strong>pelo menos duas
+    entidades relacionadas</strong> — algo como "cliente tem muitos pedidos".
+    Temas muito simples (uma única tabela) limitam o que se pode avaliar.
+  </p>
+</div>
+
+<h2>Entrega 1 — Servidor e requisições</h2>
+<p><strong>Peso 20% · Conteúdo: arquitetura da web, HTTP, servidor</strong></p>
+
+<p>
+  Nesta etapa não há banco de dados. O objetivo é entender o que acontece entre
+  o navegador e o servidor.
+</p>
+
+<h3>Requisitos</h3>
+<ol>
+  <li>Servidor HTTP respondendo em pelo menos quatro rotas.</li>
+  <li>Uso correto dos verbos: <code>GET</code> para leitura, <code>POST</code> para criação.</li>
+  <li>Respostas com o <strong>código de status adequado</strong> — não basta devolver 200 sempre.</li>
+  <li>Uma rota que receba dados de formulário e os ecoe de volta.</li>
+  <li>Tratamento de rota inexistente com <code>404</code>.</li>
+</ol>
+
+<h3>O que será avaliado</h3>
+<div class="rolagem">
+<table>
+  <thead><tr><th>Item</th><th>Espera-se</th></tr></thead>
+  <tbody>
+    <tr><td>Verbos HTTP</td><td>Cada rota usa o verbo semanticamente correto</td></tr>
+    <tr><td>Status</td><td><code>200</code>, <code>201</code>, <code>400</code> e <code>404</code> usados com critério</td></tr>
+    <tr><td>Organização</td><td>Rotas separadas do arquivo principal</td></tr>
+    <tr><td>Relatório</td><td>Explicação de uma requisição do início ao fim</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Erro recorrente nesta etapa</span>
+  <p>
+    Devolver <code>200 OK</code> com uma mensagem de erro no corpo. Se a
+    requisição falhou, o <strong>status</strong> precisa dizer isso — é ele que
+    o navegador, o <code>fetch</code> e qualquer cliente automatizado leem.
+  </p>
+</div>
+
+<h2>Entrega 2 — Persistência e sessão</h2>
+<p><strong>Peso 40% · Conteúdo: integração com SGBD, dados de sessão</strong></p>
+
+<h3>Requisitos</h3>
+<ol>
+  <li>Duas entidades relacionadas, modeladas no banco.</li>
+  <li>CRUD completo da entidade principal.</li>
+  <li>Pelo menos uma consulta que <strong>junte as duas entidades</strong>.</li>
+  <li>Validação dos dados antes de gravar.</li>
+  <li>Controle de sessão: uma área que só é acessível após autenticação.</li>
+</ol>
+
+<h3>Sobre a modelagem</h3>
+<p>
+  Entreguem o diagrama do banco — pode ser desenhado à mão e fotografado. O que
+  importa é mostrar as chaves e a cardinalidade das relações. Um modelo mal
+  resolvido aqui compromete toda a etapa 3.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Sobre validação</span>
+  <p>
+    Validar no formulário do navegador <strong>não é validação</strong> — é
+    conveniência para o usuário. Qualquer pessoa envia uma requisição direta
+    sem passar pelo formulário. A validação que conta é a do servidor.
+  </p>
+</div>
+
+<h2>Entrega 3 — Framework e organização</h2>
+<p><strong>Peso 40% · Conteúdo: noções de web frameworks, arquitetura em camadas</strong></p>
+
+<h3>Requisitos</h3>
+<ol>
+  <li>Aplicação reorganizada em camadas: rotas, lógica e acesso a dados separados.</li>
+  <li>Uso de um framework ou ORM, à escolha da dupla.</li>
+  <li>Tratamento centralizado de erros.</li>
+  <li>Pelo menos uma rota que devolva <strong>JSON</strong>, consumível por outra aplicação.</li>
+  <li>Arquivo de configuração com variáveis de ambiente — <strong>sem senhas no código</strong>.</li>
+</ol>
+
+<div class="atencao">
+  <span class="rotulo">Requisito eliminatório</span>
+  <p>
+    Credenciais de banco de dados versionadas junto com o código zeram o item de
+    configuração. Use um arquivo de ambiente e inclua-o no
+    <code>.gitignore</code>, versionando apenas um exemplo sem valores reais.
+    Isto não é formalidade: é o erro de segurança mais comum em projetos web.
+  </p>
+</div>
+
+<h3>Relatório final</h3>
+<p>De 3 a 5 páginas, contendo:</p>
+<ul>
+  <li>o que mudou da etapa 2 para a 3, e <strong>por que</strong> a reorganização ajudou;</li>
+  <li>o diagrama final do banco;</li>
+  <li>as rotas disponíveis, com verbo, caminho e status possíveis;</li>
+  <li>como executar o projeto a partir do zero, em uma máquina limpa;</li>
+  <li>limitações conhecidas.</li>
+</ul>
+
+<h2>Calendário sugerido</h2>
+<div class="rolagem">
+<table>
+  <thead><tr><th>Etapa</th><th>Momento</th><th>Peso</th></tr></thead>
+  <tbody>
+    <tr><td>Definição do tema e das entidades</td><td>semana 3</td><td>—</td></tr>
+    <tr><td>Entrega 1 — servidor e rotas</td><td>semana 6</td><td>20%</td></tr>
+    <tr><td>Entrega 2 — banco e sessão</td><td>semana 11</td><td>40%</td></tr>
+    <tr><td>Entrega 3 — framework e camadas</td><td>semana 16</td><td>40%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Orientações gerais</h2>
+<ul>
+  <li>Trabalho em <strong>duplas</strong>; ambos devem saber explicar qualquer parte.</li>
+  <li>Versionem desde a primeira etapa. O histórico de commits é consultado na avaliação.</li>
+  <li>Bibliotecas externas são permitidas, <strong>desde que vocês saibam explicar o que elas fazem</strong>.</li>
+  <li>Código gerado por ferramentas de IA é permitido com a mesma condição: se não souberem explicar, não usem.</li>
+  <li>Entregas que não executam não são avaliadas quanto à corretude. Testem numa máquina diferente da de desenvolvimento.</li>
+</ul>
+
+<footer>
+  Desenvolvimento de Aplicativos Web I · IFRS — Campus Rio Grande<br>
+  Projeto avaliativo do semestre. Ver também o <em>Checklist de revisão</em>.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides — Sistemas de apoio à decisão e business intelligence</title>
+<link rel="stylesheet" href="../slides.css">
+<style>:root { --h: 56; }</style>
+</head>
+<body>
+
+<section class="slide slide--capa ativo">
+  <span class="rotulo">Tópicos em Análise de Sistemas</span>
+  <h1>Apoio à decisão e business intelligence</h1>
+  <p class="autor">Prof. Dr. Eduardo Wenzel Brião · IFRS — Campus Rio Grande</p>
+</section>
+
+<section class="slide">
+  <h2>Uma queixa real</h2>
+  <p class="pergunta">"Tenho todos os dados e não consigo decidir nada."</p>
+  <div class="destaque">
+    <p>
+      O problema raramente é falta de dado. É dado espalhado, sem histórico e
+      sem conseguir ser cruzado no tempo em que a decisão precisa sair.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Dado, informação, conhecimento</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Nível</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td>Dado</td><td><code>2026-11-26, loja 3, título 8841, 2 un, R$ 94,00</code></td></tr>
+      <tr><td>Informação</td><td>"A loja 3 vendeu 180 unidades desse título em novembro"</td></tr>
+      <tr><td>Conhecimento</td><td>"Esse título vende no litoral e encalha na serra"</td></tr>
+      <tr><td>Decisão</td><td>"Remanejar o estoque da serra para o litoral"</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>BI é a máquina que transforma a primeira linha na última.</p>
+</section>
+
+<section class="slide">
+  <h2>Por que não consultar o banco do sistema</h2>
+  <ul>
+    <li>Consulta pesada <strong>degrada a operação</strong> — o caixa trava.</li>
+    <li>Sistema operacional guarda o <strong>estado atual</strong>, não a série histórica.</li>
+    <li>Cada loja tem o seu banco: não há como comparar.</li>
+    <li>Modelo normalizado exige muitas junções para agregar.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Dois mundos diferentes</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th></th><th>Operacional (OLTP)</th><th>Analítico (OLAP)</th></tr></thead>
+    <tbody>
+      <tr><td>Pergunta</td><td>"Qual o pedido 4312?"</td><td>"Como vendemos nos últimos 24 meses?"</td></tr>
+      <tr><td>Linhas lidas</td><td>Poucas</td><td>Milhões</td></tr>
+      <tr><td>Modelo</td><td>Normalizado</td><td>Dimensional</td></tr>
+      <tr><td>Escrita</td><td>Constante</td><td>Em cargas</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>O caminho do dado</h2>
+<pre><code>  fontes          ETL            armazém        painel
+ ┌───────┐                      ┌────────┐    ┌────────┐
+ │ PDV   │──┐   extrair         │        │    │        │
+ ├───────┤  ├──▶ transformar ──▶│ modelo │───▶│ análise│
+ │ loja  │  │   carregar        │estrela │    │ decisão│
+ │virtual│──┘                   │        │    │        │
+ └───────┘                      └────────┘    └────────┘</code></pre>
+  <p>O <strong>T</strong> é onde mora o trabalho: padronizar, limpar, conciliar.</p>
+</section>
+
+<section class="slide">
+  <h2>O trabalho invisível do ETL</h2>
+  <ul>
+    <li>A loja 1 grava <code>"SP"</code>; a loja 2, <code>"São Paulo"</code>.</li>
+    <li>Uma usa data <code>DD/MM</code>; outra, <code>MM/DD</code>.</li>
+    <li>O mesmo título tem três ISBNs diferentes no cadastro.</li>
+    <li>Venda cancelada: entra ou não entra?</li>
+  </ul>
+  <div class="destaque">
+    <p>
+      Estima-se que <strong>60% a 80%</strong> do esforço de um projeto de BI
+      esteja aqui. Quem orça só o painel erra o projeto inteiro.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Esquema estrela</h2>
+<pre><code>   Tempo ──┐         ┌── Loja
+           │         │
+        ┌──▼─────────▼──┐
+        │  FATO_VENDA   │   ← o que se MEDE
+        │  quantidade   │
+        │  valor        │
+        └──┬─────────┬──┘
+           │         │
+  Título ──┘         └── Cliente
+                           ↑ o CONTEXTO da medida</code></pre>
+</section>
+
+<section class="slide">
+  <h2>Fato × dimensão</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th></th><th>Fato</th><th>Dimensão</th></tr></thead>
+    <tbody>
+      <tr><td>Contém</td><td>Números que se somam</td><td>Textos que descrevem</td></tr>
+      <tr><td>Responde</td><td>"Quanto?"</td><td>"Quando, onde, quem, o quê?"</td></tr>
+      <tr><td>Tamanho</td><td>Milhões de linhas</td><td>Centenas ou milhares</td></tr>
+      <tr><td>Cresce</td><td>Sempre</td><td>Devagar</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="destaque">
+    <p>Teste rápido: se faz sentido somar, é fato. Se faz sentido agrupar por, é dimensão.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A dimensão Tempo</h2>
+  <p>Parece desnecessária — a data já está no fato. Mas ela carrega:</p>
+<pre><code>data | dia_semana | mes | trimestre | feriado | volta_as_aulas
+-----+------------+-----+-----------+---------+---------------
+26/11|   terça    |  11 |     4     |   não   |      não</code></pre>
+  <div class="destaque">
+    <p>
+      Com ela, "vendas nos sábados que antecedem a volta às aulas" é um filtro.
+      Sem ela, é um problema.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Indicador que serve</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Ruim</th><th>Por quê</th></tr></thead>
+    <tbody>
+      <tr><td>"Total de vendas"</td><td>Não leva a nenhuma ação</td></tr>
+      <tr><td>"Satisfação do cliente"</td><td>Medida como? Em qual escala?</td></tr>
+      <tr><td>47 indicadores no painel</td><td>Ninguém olha para nenhum</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="destaque">
+    <p>
+      Um indicador útil responde a uma <strong>decisão específica</strong>. Se
+      ninguém faz nada diferente ao vê-lo, ele é decoração.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Os limites</h2>
+  <ul>
+    <li>Dado ruim na entrada → análise ruim na saída.</li>
+    <li>Correlação não é causa.</li>
+    <li>O painel organiza; quem decide é a pessoa.</li>
+    <li>Carga de madrugada não responde pergunta de tempo real.</li>
+  </ul>
+  <p class="pergunta">Dizer isso ao cliente é parte do trabalho.</p>
+</section>
+
+<section class="slide">
+  <h2>Para a próxima aula</h2>
+  <ul>
+    <li>Ler o <em>Estudo de caso — Livraria Marés</em>.</li>
+    <li>Traduzir as quatro decisões da direção em perguntas analíticas.</li>
+    <li>Esboçar o esquema estrela do caso.</li>
+  </ul>
+  <div class="destaque">
+    <p><strong>Pense nisto:</strong> que dado a Livraria Marés <em>não</em> coleta hoje e que seria decisivo para a compra de dezembro?</p>
+  </div>
+</section>
+
+<nav class="nav">
+  <button id="ant">← Anterior</button>
+  <span class="contador" id="contador">1 / 13</span>
+  <button id="prox">Próximo →</button>
+</nav>
+
+<script src="../slides.js"></script>
+
+</body>
+</html>

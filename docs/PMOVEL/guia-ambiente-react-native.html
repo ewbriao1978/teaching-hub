@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de configuração do ambiente — React Native com Expo</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 312; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Programação Móvel</span>
+  <h1>Configuração do ambiente — React Native com Expo</h1>
+  <p class="meta">Windows, Linux e macOS · Com solução dos problemas mais comuns · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  A primeira aula de uma disciplina de desenvolvimento móvel costuma ser
+  consumida por instalação. Este guia existe para que isso não aconteça: siga os
+  passos antes da aula e chegue com o ambiente pronto.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Por que Expo</span>
+  <p>
+    Desenvolver para Android "puro" exige Android Studio, SDK, emulador e
+    variáveis de ambiente — algo entre 8 e 15 GB e uma tarde de configuração.
+    O Expo permite rodar o aplicativo <strong>no seu próprio celular</strong>,
+    sem emulador. Começaremos assim; o empacotamento nativo vem na última
+    unidade.
+  </p>
+</div>
+
+<h2>1. Node.js</h2>
+
+<p>Verifique se já tem:</p>
+
+<pre><code>node --version</code></pre>
+
+<p>
+  Precisa ser <strong>18 ou superior</strong>. Se o comando não for reconhecido
+  ou a versão for menor, instale a LTS em <code>nodejs.org</code>.
+</p>
+
+<div class="atencao">
+  <span class="rotulo">Linux — evite o apt</span>
+  <p>
+    O Node dos repositórios costuma estar desatualizado. Prefira o
+    <strong>nvm</strong>, que também facilita trocar de versão:
+  </p>
+<pre><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+# feche e reabra o terminal
+nvm install --lts
+node --version</code></pre>
+</div>
+
+<h2>2. Criar o primeiro projeto</h2>
+
+<pre><code>npx create-expo-app@latest meu-primeiro-app
+cd meu-primeiro-app
+npx expo start</code></pre>
+
+<p>
+  Um QR Code aparece no terminal. Guarde essa tela — é por ali que o aplicativo
+  chega ao celular.
+</p>
+
+<h2>3. Rodar no celular</h2>
+
+<ol>
+  <li>Instale o <strong>Expo Go</strong> (Play Store ou App Store).</li>
+  <li>Conecte o celular <strong>na mesma rede Wi-Fi</strong> do computador.</li>
+  <li>Android: leia o QR Code pelo próprio Expo Go. iPhone: leia pela câmera.</li>
+  <li>O aplicativo abre em alguns segundos.</li>
+</ol>
+
+<div class="nota">
+  <span class="rotulo">Recarregamento automático</span>
+  <p>
+    Edite <code>App.js</code>, salve, e a tela do celular atualiza sozinha. É o
+    ciclo de trabalho da disciplina inteira: editar, salvar, olhar o celular.
+  </p>
+</div>
+
+<h2>4. Quando não funciona</h2>
+
+<h3>O QR Code não conecta</h3>
+<p>É o problema mais comum, e quase sempre é rede.</p>
+<ul>
+  <li>Computador e celular estão na <strong>mesma</strong> rede? Rede de visitantes costuma isolar os aparelhos.</li>
+  <li>No IFRS, a rede institucional pode bloquear essa comunicação. Solução: use o <strong>roteamento por túnel</strong>:</li>
+</ul>
+<pre><code>npx expo start --tunnel</code></pre>
+<p>Fica mais lento, mas atravessa restrições de rede.</p>
+
+<h3>Firewall do Windows</h3>
+<p>
+  Na primeira execução, o Windows pergunta se permite o Node na rede. Se você
+  clicou em "Cancelar", o acesso fica bloqueado. Vá em
+  <em>Firewall → Permitir um aplicativo</em> e libere o Node para redes
+  privadas.
+</p>
+
+<h3>Erro de versão do Expo Go</h3>
+<p>
+  Mensagem do tipo "project is incompatible with this version of Expo Go":
+  atualize o aplicativo na loja ou alinhe o SDK do projeto:
+</p>
+<pre><code>npx expo install --fix</code></pre>
+
+<h3>Algo quebrou depois de instalar um pacote</h3>
+<p>A sequência que resolve a maioria dos casos:</p>
+<pre><code>rm -rf node_modules package-lock.json   # Windows: exclua as duas pelo Explorer
+npm install
+npx expo start --clear</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Instale pacotes com <code>expo install</code></span>
+  <p>
+    Use <code>npx expo install nome-do-pacote</code> em vez de
+    <code>npm install</code> para bibliotecas que acessam recursos do aparelho.
+    O <code>expo install</code> escolhe a versão compatível com o SDK do
+    projeto; o <code>npm install</code> traz a mais recente, que frequentemente
+    não é compatível.
+  </p>
+</div>
+
+<h2>5. Editor</h2>
+
+<p>VS Code com duas extensões:</p>
+<ul>
+  <li><strong>ES7+ React/Redux snippets</strong> — digitar <code>rnfe</code> gera o esqueleto de um componente.</li>
+  <li><strong>Prettier</strong> — formatação automática ao salvar; evita discussões de estilo no trabalho em dupla.</li>
+</ul>
+
+<h2>6. Emulador (opcional)</h2>
+
+<p>
+  Só é necessário se você não tiver celular disponível ou quiser testar telas
+  diferentes. Instale o Android Studio, abra <em>Device Manager</em>, crie um
+  dispositivo e deixe-o rodando. Depois, no terminal do Expo, pressione
+  <code>a</code>.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Requisitos do emulador</span>
+  <p>
+    8 GB de RAM é o mínimo realista, e a virtualização precisa estar habilitada
+    na BIOS. Em máquinas modestas, o celular físico é mais rápido e menos
+    frustrante.
+  </p>
+</div>
+
+<h2>7. Confirme que está tudo pronto</h2>
+
+<ol>
+  <li><code>node --version</code> responde 18 ou mais.</li>
+  <li>O projeto de teste foi criado sem erro.</li>
+  <li><code>npx expo start</code> exibe o QR Code.</li>
+  <li>O aplicativo abriu no celular pelo Expo Go.</li>
+  <li>Alterar o texto de <code>App.js</code> atualiza a tela automaticamente.</li>
+</ol>
+
+<p>
+  Cumpridos os cinco, você está pronto. Se algum falhar, traga o <strong>texto
+  completo do erro</strong> — não um print cortado; a mensagem costuma dizer
+  exatamente o que falta.
+</p>
+
+<footer>
+  Programação Móvel · IFRS — Campus Rio Grande<br>
+  Unidade 1 — Fundamentos de plataformas móveis.
+</footer>
+
+</body>
+</html>

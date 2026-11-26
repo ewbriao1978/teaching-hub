@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atividade — Plano de testes e verificação de requisitos</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 56; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Tópicos em Análise de Sistemas</span>
+  <h1>Atividade — Plano de testes e verificação de requisitos</h1>
+  <p class="meta">Em duplas · Avaliada por rubrica</p>
+</header>
+
+<h2>Contexto</h2>
+
+<p>
+  Uma equipe recebeu os requisitos abaixo para um sistema de reservas de salas.
+  Eles chegaram como estão — não foram revisados.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Requisitos recebidos</span>
+  <ol>
+    <li>O sistema deve permitir reservar salas.</li>
+    <li>O sistema deve ser rápido.</li>
+    <li>Uma sala não pode ser reservada por duas pessoas ao mesmo tempo.</li>
+    <li>O usuário deve poder cancelar sua reserva com antecedência.</li>
+    <li>O sistema deve ser amigável.</li>
+    <li>Reservas devem ter no mínimo 30 minutos e no máximo 4 horas.</li>
+    <li>Apenas servidores podem reservar o auditório.</li>
+    <li>O sistema deve enviar confirmação.</li>
+  </ol>
+</div>
+
+<h2>Parte 1 — Verificação dos requisitos (40%)</h2>
+
+<p>Para cada um dos oito requisitos, preencha:</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>#</th><th>Verificável?</th><th>Problema identificado</th><th>Reescrita</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>…</td><td>…</td><td>…</td></tr>
+    <tr><td>…</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Um requisito é <strong>verificável</strong> quando existe um teste capaz de decidir, sem discussão, se ele foi atendido.</p>
+
+<div class="nota">
+  <span class="rotulo">Exemplo resolvido — requisito 2</span>
+  <p><strong>Verificável?</strong> Não.</p>
+  <p><strong>Problema:</strong> "rápido" não tem número, não diz qual operação nem sob qual carga.</p>
+  <p>
+    <strong>Reescrita:</strong> "A busca por salas disponíveis deve responder em
+    menos de 2 segundos com 500 reservas cadastradas e 50 usuários simultâneos."
+  </p>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Atenção aos requisitos que parecem bons</span>
+  <p>
+    Nem só os óbvios (2 e 5) têm problema. Leia o 4 com cuidado: <em>quanta</em>
+    antecedência? E o 3: "ao mesmo tempo" inclui reservas que se sobrepõem
+    parcialmente? E o 8: confirmação por qual meio, em quanto tempo?
+  </p>
+</div>
+
+<h2>Parte 2 — Casos de teste (40%)</h2>
+
+<p>
+  Escolha <strong>três</strong> requisitos já reescritos e, para cada um,
+  produza os casos de teste usando partição de equivalência e análise de
+  valores-limite.
+</p>
+
+<h3>Formato</h3>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>ID</th><th>Requisito</th><th>Entrada</th><th>Resultado esperado</th><th>Tipo</th></tr></thead>
+  <tbody>
+    <tr><td>CT-01</td><td>R6</td><td>duração = 29 min</td><td>rejeita</td><td>limite</td></tr>
+    <tr><td>CT-02</td><td>R6</td><td>duração = 30 min</td><td>aceita</td><td>limite</td></tr>
+    <tr><td>CT-03</td><td>R6</td><td>duração = 2 h</td><td>aceita</td><td>equivalência</td></tr>
+    <tr><td>CT-04</td><td>R6</td><td>duração = 4 h</td><td>aceita</td><td>limite</td></tr>
+    <tr><td>CT-05</td><td>R6</td><td>duração = 4 h 1 min</td><td>rejeita</td><td>limite</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Para cada requisito escolhido, inclua no mínimo:</p>
+<ul>
+  <li>dois casos de <strong>valor-limite</strong>;</li>
+  <li>um caso de <strong>partição válida</strong>;</li>
+  <li>um caso de <strong>entrada inválida</strong>;</li>
+  <li>um caso de <strong>caminho de erro</strong>, quando aplicável.</li>
+</ul>
+
+<div class="nota">
+  <span class="rotulo">O requisito 3 merece atenção especial</span>
+  <p>
+    Sobreposição de horários tem mais casos do que parece. Sala reservada das
+    14h às 16h — o que acontece com um pedido das 15h às 17h? E das 13h às 15h?
+    E das 15h às 15h30? E das 16h às 18h? Desenhe as faixas numa linha do tempo
+    antes de escrever os casos.
+  </p>
+</div>
+
+<h2>Parte 3 — Estratégia (20%)</h2>
+
+<p>Em até uma página, responda:</p>
+
+<ol>
+  <li>Quais dos seus casos seriam <strong>automatizados</strong> e quais ficariam manuais? Justifique.</li>
+  <li>Em que nível da pirâmide cada grupo de testes ficaria?</li>
+  <li>Qual requisito você considera o de <strong>maior risco</strong>, e por quê?</li>
+  <li>Que informação está faltando e precisaria ser perguntada ao cliente antes de desenvolver?</li>
+</ol>
+
+<h2>Rubrica</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Critério</th><th>Peso</th><th>Insuficiente</th><th>Adequado</th><th>Muito bom</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Verificação</td><td>40%</td>
+      <td>Identifica só os problemas óbvios</td>
+      <td>Avalia os oito e reescreve com critério testável</td>
+      <td>Encontra ambiguidades sutis e aponta conflitos entre requisitos</td>
+    </tr>
+    <tr>
+      <td>Casos de teste</td><td>40%</td>
+      <td>Só caminho feliz</td>
+      <td>Limites e partições cobertos</td>
+      <td>Inclui casos que revelam ambiguidade do requisito original</td>
+    </tr>
+    <tr>
+      <td>Estratégia</td><td>20%</td>
+      <td>Responde genericamente</td>
+      <td>Justifica automação e nível</td>
+      <td>Avalia risco com argumento próprio e levanta boas perguntas ao cliente</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Entrega</h2>
+
+<ul>
+  <li>Documento único, em PDF.</li>
+  <li>As três partes identificadas.</li>
+  <li>Nome da dupla na primeira página.</li>
+</ul>
+
+<div class="nota">
+  <span class="rotulo">O que esta atividade treina</span>
+  <p>
+    Grande parte do trabalho de análise acontece <strong>antes</strong> de
+    existir código: ler um requisito e perceber que ele não está pronto. Um
+    requisito ambíguo que chega à implementação vira retrabalho — e, na tabela
+    de custo que vimos, retrabalho descoberto em produção custa cem vezes mais.
+  </p>
+</div>
+
+<footer>
+  Tópicos em Análise de Sistemas · IFRS — Campus Rio Grande<br>
+  Unidades de verificação e validação e de testes automatizados.
+</footer>
+
+</body>
+</html>

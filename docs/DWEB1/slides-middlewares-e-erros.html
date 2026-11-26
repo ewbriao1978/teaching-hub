@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides — O ciclo da requisição: middlewares e tratamento de erros</title>
+<link rel="stylesheet" href="../slides.css">
+<style>:root { --h: 161; }</style>
+</head>
+<body>
+
+<section class="slide slide--capa ativo">
+  <span class="rotulo">Desenvolvimento de Aplicativos Web I</span>
+  <h1>O ciclo da requisição</h1>
+  <p class="autor">Middlewares e tratamento de erros<br>Prof. Dr. Eduardo Wenzel Brião · IFRS — Campus Rio Grande</p>
+</section>
+
+<section class="slide">
+  <h2>O problema</h2>
+  <p>Você precisa, em todas as rotas privadas:</p>
+  <ul>
+    <li>verificar se o usuário está autenticado;</li>
+    <li>registrar a requisição no log;</li>
+    <li>converter o corpo JSON em objeto;</li>
+    <li>capturar erros e responder decentemente.</li>
+  </ul>
+  <p class="pergunta">Copiar esse bloco em cada rota?</p>
+</section>
+
+<section class="slide">
+  <h2>A requisição como uma esteira</h2>
+  <p>A requisição entra por uma ponta e percorre etapas até virar resposta.</p>
+<pre><code>  requisição
+      │
+      ▼
+ ┌─────────┐   ┌─────────┐   ┌─────────┐
+ │  log    │ → │  auth   │ → │  rota   │
+ └─────────┘   └─────────┘   └─────────┘
+                                  │
+                                  ▼
+                              resposta</code></pre>
+  <p>Cada caixa é um <strong>middleware</strong>: uma função que recebe a requisição, faz algo e decide se passa adiante.</p>
+</section>
+
+<section class="slide">
+  <h2>A assinatura</h2>
+<pre><code>function meuMiddleware(req, res, next) {
+  // faz alguma coisa...
+  next();   // ← passa para a próxima etapa
+}</code></pre>
+  <div class="destaque">
+    <p>
+      <strong><code>next()</code> é o ponto central.</strong> Chamou, a requisição
+      segue. Não chamou, ela para ali — e é isso que permite bloquear um acesso
+      não autorizado.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Exemplo: registrar requisições</h2>
+<pre><code>app.use((req, res, next) => {
+  const inicio = Date.now();
+
+  res.on('finish', () => {
+    const ms = Date.now() - inicio;
+    console.log(`${req.method} ${req.url} → ${res.statusCode} (${ms}ms)`);
+  });
+
+  next();
+});</code></pre>
+  <p>Registrado uma vez, vale para <strong>todas</strong> as rotas.</p>
+</section>
+
+<section class="slide">
+  <h2>Exemplo: barrar acesso</h2>
+<pre><code>function exigirLogin(req, res, next) {
+  if (!req.session.usuario) {
+    return res.status(401).json({ erro: 'Não autenticado' });
+  }
+  next();                       // autenticado: segue
+}
+
+app.get('/perfil', exigirLogin, (req, res) => {
+  res.json(req.session.usuario);
+});</code></pre>
+  <div class="destaque">
+    <p>Repare no <code>return</code>: sem ele, o código continuaria e tentaria responder duas vezes.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A ordem importa</h2>
+<pre><code>app.use(logger);        // 1º — registra tudo, inclusive falhas
+app.use(express.json());// 2º — interpreta o corpo
+app.use(exigirLogin);   // 3º — só então verifica sessão</code></pre>
+  <div class="destaque">
+    <p>
+      Inverter 2 e 3 faria a verificação de sessão rodar antes de o corpo da
+      requisição estar disponível. <strong>Middleware é sequência, não
+      conjunto.</strong>
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tratamento de erros</h2>
+  <p>Um middleware com <strong>quatro</strong> parâmetros é tratador de erro:</p>
+<pre><code>app.use((erro, req, res, next) => {
+  console.error(erro);
+
+  const status = erro.status || 500;
+  res.status(status).json({
+    erro: status === 500 ? 'Erro interno' : erro.message
+  });
+});</code></pre>
+  <p>Registre-o <strong>por último</strong>, depois de todas as rotas.</p>
+</section>
+
+<section class="slide">
+  <h2>Por que não expor o erro real</h2>
+<pre><code>// ruim
+res.status(500).json({ erro: erro.message });
+// → "ER_NO_SUCH_TABLE: Table 'loja.usuarios' doesn't exist"</code></pre>
+  <div class="destaque">
+    <p>
+      A mensagem revela o nome do banco e da tabela. Para o usuário, não
+      significa nada; para quem procura brechas, é informação útil.
+      <strong>Registre o detalhe no log, devolva o genérico.</strong>
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Erros em código assíncrono</h2>
+<pre><code>// NÃO funciona: o erro escapa do tratador
+app.get('/itens', async (req, res) => {
+  const itens = await buscarItens();   // se falhar, ninguém captura
+  res.json(itens);
+});
+
+// funciona
+app.get('/itens', async (req, res, next) => {
+  try {
+    res.json(await buscarItens());
+  } catch (e) { next(e); }   // ← encaminha ao tratador
+});</code></pre>
+</section>
+
+<section class="slide">
+  <h2>Resumo</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Conceito</th><th>Em uma frase</th></tr></thead>
+    <tbody>
+      <tr><td>Middleware</td><td>Função que processa a requisição e decide se ela segue</td></tr>
+      <tr><td><code>next()</code></td><td>Passa adiante; sem ele a requisição para</td></tr>
+      <tr><td>Ordem</td><td>Define o que roda antes do quê — não é detalhe</td></tr>
+      <tr><td>Tratador de erro</td><td>Quatro parâmetros, registrado por último</td></tr>
+      <tr><td>Assíncrono</td><td>Precisa de <code>try/catch</code> com <code>next(e)</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Para a próxima aula</h2>
+  <ul>
+    <li>Acrescente ao seu projeto um middleware de log e um tratador central de erros.</li>
+    <li>Teste: provoque um erro de propósito e confira que o usuário vê a mensagem genérica, e o log, a específica.</li>
+    <li>Leia o <em>Checklist de revisão</em>, seção 2.</li>
+  </ul>
+  <div class="destaque">
+    <p><strong>Pense nisto:</strong> como você testaria que o middleware de autenticação realmente bloqueia, sem usar o navegador?</p>
+  </div>
+</section>
+
+<nav class="nav">
+  <button id="ant">← Anterior</button>
+  <span class="contador" id="contador">1 / 12</span>
+  <button id="prox">Próximo →</button>
+</nav>
+
+<script src="../slides.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo comentado — schema, migração e seed com Prisma</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 161; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Desenvolvimento de Aplicativos Web I</span>
+  <h1>Schema, migração e seed com Prisma</h1>
+  <p class="meta">Exemplo comentado linha a linha · Unidade de integração com SGBDs</p>
+</header>
+
+<p>
+  Este exemplo mostra o ciclo completo: descrever o modelo, gerar o banco a
+  partir dele e povoá-lo com dados iniciais. O domínio é uma biblioteca — duas
+  entidades e uma relação, o mínimo exigido no projeto da disciplina.
+</p>
+
+<h2>1. O problema que o ORM resolve</h2>
+
+<p>Sem ORM, cada consulta é uma string:</p>
+
+<pre><code>const sql = 'SELECT * FROM emprestimos e ' +
+            'JOIN livros l ON l.id = e.livro_id ' +
+            'WHERE e.usuario_id = ?';</code></pre>
+
+<p>
+  Funciona. Mas o editor não sabe que <code>e.livro_id</code> existe, um erro de
+  digitação só aparece em tempo de execução, e manter isso sincronizado com a
+  estrutura real do banco é trabalho manual.
+</p>
+
+<div class="nota">
+  <span class="rotulo">A ideia central</span>
+  <p>
+    Com o Prisma, você descreve o modelo <strong>uma vez</strong>. Dele saem o
+    script de criação do banco e um cliente que conhece seus campos — erros de
+    nome aparecem enquanto você escreve, não em produção.
+  </p>
+</div>
+
+<h2>2. O schema</h2>
+
+<p>Arquivo <code>prisma/schema.prisma</code>:</p>
+
+<pre><code>// Onde os modelos serão gerados
+generator client {
+  provider = "prisma-client-js"
+}
+
+// De onde vem a conexão — nunca escreva a URL aqui
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String   @db.VarChar(120)
+  email     String   @unique @db.VarChar(160)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  // lado "um" da relação: um usuário tem vários empréstimos
+  emprestimos Emprestimo[]
+
+  @@map("usuarios")
+}
+
+model Livro {
+  id       Int    @id @default(autoincrement())
+  titulo   String @db.VarChar(200)
+  autor    String @db.VarChar(160)
+  isbn     String @unique @db.VarChar(20)
+  exemplares Int  @default(1)
+
+  emprestimos Emprestimo[]
+
+  @@map("livros")
+}
+
+model Emprestimo {
+  id         Int       @id @default(autoincrement())
+  dataRetira DateTime  @default(now()) @map("data_retirada")
+  dataDevol  DateTime? @map("data_devolucao")   // ? = pode ser nulo
+
+  // lado "muitos": cada empréstimo pertence a um usuário e a um livro
+  usuarioId  Int     @map("usuario_id")
+  usuario    Usuario @relation(fields: [usuarioId], references: [id])
+
+  livroId    Int     @map("livro_id")
+  livro      Livro   @relation(fields: [livroId], references: [id])
+
+  @@map("emprestimos")
+}</code></pre>
+
+<h3>Lendo o schema</h3>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Anotação</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>@id</code></td><td>Marca a chave primária</td></tr>
+    <tr><td><code>@default(autoincrement())</code></td><td>O banco gera o valor</td></tr>
+    <tr><td><code>@unique</code></td><td>Cria índice único — impede duplicatas</td></tr>
+    <tr><td><code>@map("...")</code></td><td>Nome real da coluna no banco</td></tr>
+    <tr><td><code>@@map("...")</code></td><td>Nome real da tabela</td></tr>
+    <tr><td><code>DateTime?</code></td><td>O <code>?</code> permite nulo</td></tr>
+    <tr><td><code>@relation</code></td><td>Declara a chave estrangeira</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">Por que usar <code>@map</code></span>
+  <p>
+    No código, nomes em <code>camelCase</code> (<code>dataRetira</code>); no
+    banco, <code>snake_case</code> (<code>data_retirada</code>). Cada ambiente
+    segue sua convenção sem que você precise escolher um só para os dois.
+  </p>
+</div>
+
+<h3>O campo que carrega a regra de negócio</h3>
+
+<p>
+  Repare em <code>dataDevol DateTime?</code>. O <code>?</code> não é detalhe
+  técnico: ele expressa que <strong>um empréstimo em aberto é aquele cuja data
+  de devolução é nula</strong>. A consulta de "livros emprestados agora" nasce
+  dessa decisão de modelagem.
+</p>
+
+<h2>3. A migração</h2>
+
+<p>Com o schema pronto, gere o banco:</p>
+
+<pre><code>npx prisma migrate dev --name criar_biblioteca</code></pre>
+
+<p>O comando faz três coisas:</p>
+<ol>
+  <li>compara o schema com o estado atual do banco;</li>
+  <li>gera um arquivo SQL em <code>prisma/migrations/</code>;</li>
+  <li>aplica o SQL e regenera o cliente.</li>
+</ol>
+
+<p>O SQL gerado fica versionado, e é legível:</p>
+
+<pre><code>CREATE TABLE `emprestimos` (
+  `id` INTEGER NOT NULL AUTO_INCREMENT,
+  `data_retirada` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `data_devolucao` DATETIME(3) NULL,
+  `usuario_id` INTEGER NOT NULL,
+  `livro_id` INTEGER NOT NULL,
+  PRIMARY KEY (`id`)
+);
+
+ALTER TABLE `emprestimos`
+  ADD CONSTRAINT `emprestimos_usuario_id_fkey`
+  FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`);</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">A pasta de migrações é código</span>
+  <p>
+    Ela vai para o repositório. É o histórico de como o banco chegou ao estado
+    atual, e é o que permite a outra pessoa recriar o banco do zero.
+    <strong>Nunca edite um arquivo de migração já aplicado</strong> — gere uma
+    nova migração com a correção.
+  </p>
+</div>
+
+<h2>4. O seed</h2>
+
+<p>
+  Banco vazio não serve para desenvolver nem para corrigir. O seed cria dados
+  iniciais previsíveis.
+</p>
+
+<p>Arquivo <code>prisma/seed.js</code>:</p>
+
+<pre><code>const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+async function main() {
+  // upsert: cria se não existir, atualiza se existir.
+  // Torna o seed repetível — rodar duas vezes não duplica nada.
+  const ana = await prisma.usuario.upsert({
+    where:  { email: 'ana@exemplo.test' },
+    update: {},
+    create: { nome: 'Ana Souza', email: 'ana@exemplo.test' },
+  });
+
+  const livro = await prisma.livro.upsert({
+    where:  { isbn: '9788575225400' },
+    update: {},
+    create: {
+      titulo: 'Aprendendo Node',
+      autor: 'Shelley Powers',
+      isbn: '9788575225400',
+      exemplares: 3,
+    },
+  });
+
+  // empréstimo em aberto: sem data de devolução
+  await prisma.emprestimo.create({
+    data: { usuarioId: ana.id, livroId: livro.id },
+  });
+
+  console.log('Seed concluído.');
+}
+
+main()
+  .catch((e) => { console.error(e); process.exit(1); })
+  .finally(() => prisma.$disconnect());</code></pre>
+
+<p>Registre o comando no <code>package.json</code>:</p>
+
+<pre><code>{
+  "prisma": { "seed": "node prisma/seed.js" }
+}</code></pre>
+
+<pre><code>npx prisma db seed</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Por que <code>upsert</code> e não <code>create</code></span>
+  <p>
+    Com <code>create</code>, rodar o seed duas vezes quebra por violação de
+    chave única. Com <code>upsert</code>, o seed é <strong>idempotente</strong>:
+    pode ser executado quantas vezes for preciso, e o resultado é sempre o
+    mesmo. Isso importa quando alguém está montando o ambiente e repete o passo.
+  </p>
+</div>
+
+<h3>Domínios de teste</h3>
+<p>
+  Os e-mails usam <code>.test</code>, um domínio reservado por norma justamente
+  para exemplos. Evita o constrangimento de o sistema enviar mensagens a um
+  endereço real durante um teste.
+</p>
+
+<h2>5. Consultando</h2>
+
+<p>Com o cliente gerado, a consulta do início do documento vira:</p>
+
+<pre><code>const emAberto = await prisma.emprestimo.findMany({
+  where: { dataDevol: null },          // a regra de negócio, explícita
+  include: { usuario: true, livro: true },
+  orderBy: { dataRetira: 'asc' },
+});
+
+emAberto.forEach((e) => {
+  console.log(`${e.livro.titulo} → ${e.usuario.nome}`);
+});</code></pre>
+
+<p>
+  Não há <code>JOIN</code> escrito à mão, e <code>e.livro.titulo</code> é
+  verificado pelo editor. Trocar <code>titulo</code> por <code>título</code>
+  acusa erro na hora, não em produção.
+</p>
+
+<h2>6. Ordem dos comandos</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>#</th><th>Comando</th><th>Quando</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>npm install prisma @prisma/client</code></td><td>uma vez</td></tr>
+    <tr><td>2</td><td><code>npx prisma init</code></td><td>uma vez</td></tr>
+    <tr><td>3</td><td>editar <code>schema.prisma</code></td><td>a cada mudança no modelo</td></tr>
+    <tr><td>4</td><td><code>npx prisma migrate dev --name ...</code></td><td>a cada mudança no modelo</td></tr>
+    <tr><td>5</td><td><code>npx prisma db seed</code></td><td>ao montar o ambiente</td></tr>
+    <tr><td>6</td><td><code>npx prisma studio</code></td><td>para inspecionar os dados</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Lembrete de segurança</span>
+  <p>
+    <code>DATABASE_URL</code> contém usuário e senha do banco. Ela mora no
+    arquivo <code>.env</code>, que vai no <code>.gitignore</code>. Versione
+    apenas um <code>.env.example</code> sem valores reais — é item do checklist
+    de correção.
+  </p>
+</div>
+
+<footer>
+  Desenvolvimento de Aplicativos Web I · IFRS — Campus Rio Grande<br>
+  Ver também as videoaulas de Prisma e o repositório <code>VIDEOPRISMA-two-tables</code>.
+</footer>
+
+</body>
+</html>

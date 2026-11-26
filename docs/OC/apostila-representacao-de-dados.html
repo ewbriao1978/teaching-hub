@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apostila — Representação de dados e aritmética binária</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 263; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Organização de Computadores</span>
+  <h1>Representação de dados e aritmética binária</h1>
+  <p class="meta">Material de apoio da Unidade 1 · Prof. Dr. Eduardo Wenzel Brião · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  Tudo o que um computador armazena — um número, uma letra, uma instrução — é uma
+  sequência de bits. O que muda é a <strong>convenção de leitura</strong>. Os mesmos
+  oito bits <code>11111111</code> valem 255 se os lermos como número sem sinal e
+  −1 se os lermos em complemento de dois. O hardware não sabe qual das duas
+  coisas você quis dizer: quem sabe é o programa.
+</p>
+
+<p>
+  Esta apostila trata dessa convenção. Ao final, você deve conseguir converter
+  entre bases, representar números negativos, somar em binário e reconhecer
+  quando uma soma estourou a capacidade do registrador.
+</p>
+
+<h2>1. Por que binário</h2>
+
+<p>
+  Um circuito digital distingue com segurança dois estados: há tensão ou não há.
+  Construir um componente que diferencie dez níveis distintos é possível, mas
+  frágil — ruído elétrico facilmente confunde 3 com 4. Com dois estados, a
+  margem de erro é enorme. É uma decisão de engenharia, não de matemática.
+</p>
+
+<p>
+  A contrapartida é que precisamos de mais dígitos. O número 200, que em decimal
+  ocupa 3 dígitos, em binário ocupa 8: <code>11001000</code>.
+</p>
+
+<h2>2. Bases numéricas</h2>
+
+<p>
+  Em qualquer base, o valor de um número é a soma de cada dígito multiplicado
+  pela base elevada à sua posição. Em decimal isso é tão automático que nem
+  percebemos:
+</p>
+
+<pre><code>253 = 2×10² + 5×10¹ + 3×10⁰
+    = 200  +  50  +   3</code></pre>
+
+<p>Em binário, a base é 2 e os dígitos só podem ser 0 ou 1:</p>
+
+<pre><code>11111101 = 1×2⁷ + 1×2⁶ + 1×2⁵ + 1×2⁴ + 1×2³ + 1×2² + 0×2¹ + 1×2⁰
+         = 128  +  64  +  32  +  16  +   8  +   4  +   0  +   1
+         = 253</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Atalho que vale decorar</span>
+  <p>
+    As potências de 2 até 8 bits: <strong>1, 2, 4, 8, 16, 32, 64, 128</strong>.
+    Converter um binário de 8 bits é somar as potências onde há 1. Com isso você
+    faz de cabeça o que a maioria faz na calculadora.
+  </p>
+</div>
+
+<h3>2.1 Hexadecimal: binário abreviado</h3>
+
+<p>
+  Escrever <code>11001000</code> toda vez é cansativo e propenso a erro. O
+  hexadecimal (base 16) resolve isso porque <strong>cada dígito hex equivale
+  exatamente a 4 bits</strong>. Basta separar o binário em grupos de quatro:
+</p>
+
+<pre><code>1100 1000
+  C    8     →  C8h  (ou 0xC8)</code></pre>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Hex</th><th>Binário</th><th>Decimal</th><th>Hex</th><th>Binário</th><th>Decimal</th></tr></thead>
+  <tbody>
+    <tr><td><code>0</code></td><td><code>0000</code></td><td>0</td><td><code>8</code></td><td><code>1000</code></td><td>8</td></tr>
+    <tr><td><code>1</code></td><td><code>0001</code></td><td>1</td><td><code>9</code></td><td><code>1001</code></td><td>9</td></tr>
+    <tr><td><code>2</code></td><td><code>0010</code></td><td>2</td><td><code>A</code></td><td><code>1010</code></td><td>10</td></tr>
+    <tr><td><code>3</code></td><td><code>0011</code></td><td>3</td><td><code>B</code></td><td><code>1011</code></td><td>11</td></tr>
+    <tr><td><code>4</code></td><td><code>0100</code></td><td>4</td><td><code>C</code></td><td><code>1100</code></td><td>12</td></tr>
+    <tr><td><code>5</code></td><td><code>0101</code></td><td>5</td><td><code>D</code></td><td><code>1101</code></td><td>13</td></tr>
+    <tr><td><code>6</code></td><td><code>0110</code></td><td>6</td><td><code>E</code></td><td><code>1110</code></td><td>14</td></tr>
+    <tr><td><code>7</code></td><td><code>0111</code></td><td>7</td><td><code>F</code></td><td><code>1111</code></td><td>15</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  É por isso que endereços de memória aparecem em hex nos simuladores: o Neander
+  tem 256 posições, que vão de <code>00h</code> a <code>FFh</code> — dois
+  dígitos, em vez de oito.
+</p>
+
+<h3>2.2 Convertendo decimal para binário</h3>
+
+<p>
+  O método das divisões sucessivas: divida por 2 anotando os restos, e leia os
+  restos <strong>de baixo para cima</strong>.
+</p>
+
+<pre><code>Converter 45 para binário
+
+45 ÷ 2 = 22  resto 1   ↑
+22 ÷ 2 = 11  resto 0   │
+11 ÷ 2 =  5  resto 1   │  leia nesta direção
+ 5 ÷ 2 =  2  resto 1   │
+ 2 ÷ 2 =  1  resto 0   │
+ 1 ÷ 2 =  0  resto 1   │
+
+45 = 101101₂
+
+Conferindo:  32 + 8 + 4 + 1 = 45  ✓</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Método alternativo, mais rápido</span>
+  <p>
+    Pergunte-se qual é a maior potência de 2 que cabe no número e vá subtraindo.
+    Para 45: cabe 32 (sobra 13), cabe 8 (sobra 5), cabe 4 (sobra 1), cabe 1
+    (sobra 0). Marque 1 nessas posições: <code>00101101</code>. Com prática, é
+    questão de segundos.
+  </p>
+</div>
+
+<h2>3. Números negativos: complemento de dois</h2>
+
+<p>
+  Até aqui só representamos números positivos. Como guardar −5? A solução
+  ingênua seria reservar um bit para o sinal — e ela funciona, mas cria dois
+  problemas: existiriam dois zeros (<code>00000000</code> e
+  <code>10000000</code>), e a subtração exigiria um circuito próprio.
+</p>
+
+<p>
+  O <strong>complemento de dois</strong> resolve os dois de uma vez. É a
+  representação que o Neander usa, e praticamente todo processador real também.
+</p>
+
+<h3>3.1 Como obter o negativo de um número</h3>
+
+<p>Dois passos: inverta todos os bits e some 1.</p>
+
+<pre><code>Representar −5 em 8 bits
+
+  5  =  00000101
+         ↓ inverte todos os bits
+        11111010
+         ↓ soma 1
+ −5  =  11111011</code></pre>
+
+<p>
+  O procedimento é o seu próprio inverso. Aplicando-o a <code>11111011</code>
+  você volta a <code>00000101</code> — experimente.
+</p>
+
+<h3>3.2 A grande vantagem</h3>
+
+<p>
+  Em complemento de dois, <strong>subtrair é somar o negativo</strong>. O
+  processador não precisa de um circuito subtrator: a mesma ULA que soma dá
+  conta.
+</p>
+
+<pre><code>Calcular 12 − 5, ou seja, 12 + (−5)
+
+   00001100   (12)
+ + 11111011   (−5)
+ ──────────
+  100000111
+  ↑
+  este bit "cai fora" dos 8 bits e é descartado
+
+Resultado:  00000111 = 7  ✓</code></pre>
+
+<h3>3.3 A faixa de valores</h3>
+
+<p>
+  Com 8 bits em complemento de dois, representamos de <strong>−128 a +127</strong>.
+  A assimetria não é erro: o zero ocupa um lugar do lado positivo.
+</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Binário</th><th>Sem sinal</th><th>Complemento de 2</th></tr></thead>
+  <tbody>
+    <tr><td><code>00000000</code></td><td>0</td><td>0</td></tr>
+    <tr><td><code>00000001</code></td><td>1</td><td>1</td></tr>
+    <tr><td><code>01111111</code></td><td>127</td><td>127</td></tr>
+    <tr><td><code>10000000</code></td><td>128</td><td>−128</td></tr>
+    <tr><td><code>11111110</code></td><td>254</td><td>−2</td></tr>
+    <tr><td><code>11111111</code></td><td>255</td><td>−1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">Regra prática</span>
+  <p>
+    Em complemento de dois, o <strong>bit mais à esquerda indica o sinal</strong>:
+    0 para positivo, 1 para negativo. É exatamente esse bit que o Neander copia
+    para o código de condição <code>N</code> depois de cada operação.
+  </p>
+</div>
+
+<h2>4. Overflow: quando o resultado não cabe</h2>
+
+<p>
+  Oito bits comportam 256 valores distintos. Se uma soma produz algo fora da
+  faixa, o resultado armazenado está errado — e o processador segue em frente
+  sem avisar.
+</p>
+
+<pre><code>   01111111   (127)
+ + 00000001   (1)
+ ──────────
+   10000000   que em complemento de dois vale −128
+
+127 + 1 = −128 ?!</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Atenção</span>
+  <p>
+    Isto não é um defeito do simulador: é o comportamento real de qualquer
+    processador com largura fixa. Detectar e tratar overflow é responsabilidade
+    de quem programa. O erro clássico: somar valores dentro da faixa e obter um
+    resultado de sinal trocado.
+  </p>
+</div>
+
+<p>
+  Há uma pista confiável: <strong>somar dois números de mesmo sinal e obter um
+  resultado de sinal oposto significa overflow</strong>. Somar números de sinais
+  diferentes nunca causa overflow.
+</p>
+
+<h2>5. Os códigos de condição N e Z</h2>
+
+<p>
+  O Neander tem dois flip-flops que guardam informação sobre a última operação
+  feita na ULA:
+</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Código</th><th>Significa</th><th>Fica em 1 quando</th></tr></thead>
+  <tbody>
+    <tr><td><code>N</code></td><td>Negativo</td><td>o bit mais significativo do acumulador é 1</td></tr>
+    <tr><td><code>Z</code></td><td>Zero</td><td>todos os bits do acumulador são 0</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Eles são a base de toda decisão em assembly. As instruções <code>JN</code>
+  (desvia se negativo) e <code>JZ</code> (desvia se zero) consultam esses bits —
+  e são o único jeito de construir um <code>if</code> ou um <code>while</code>
+  numa máquina que não tem nem um nem outro.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Comparar sem instrução de comparação</span>
+  <p>
+    O Neander não tem instrução de comparação. Para testar se
+    <code>x &gt; y</code>, calcula-se <code>x − y</code> e observa-se o sinal do
+    resultado: se <code>N = 0</code> e <code>Z = 0</code>, então
+    <code>x &gt; y</code>. Esse é o raciocínio que você vai repetir em todos os
+    exercícios da Unidade 2.
+  </p>
+</div>
+
+<h2>6. Exercícios de fixação</h2>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>Exercício 1 — Conversões</h3>
+  <p>Converta para binário de 8 bits e depois para hexadecimal:</p>
+  <ol><li>37</li><li>100</li><li>255</li></ol>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+    <pre><code>37  = 32+4+1        = 00100101 = 25h
+100 = 64+32+4       = 01100100 = 64h
+255 = todos os bits = 11111111 = FFh</code></pre>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">básico</span>
+  <h3>Exercício 2 — Complemento de dois</h3>
+  <p>Represente <code>−20</code> em 8 bits e confirme somando com <code>+20</code>.</p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+    <pre><code> 20 = 00010100
+      inverte → 11101011
+      soma 1  → 11101100   = −20
+
+Conferindo:
+   00010100   (20)
+ + 11101100   (−20)
+ ──────────
+  100000000 → descarta o nono bit → 00000000 = 0  ✓</code></pre>
+    <p>Somar um número ao seu negativo resultar em zero é a prova de que a representação está correta.</p>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">intermediário</span>
+  <h3>Exercício 3 — Detectar overflow</h3>
+  <p>Classifique cada soma de 8 bits em complemento de dois como válida ou com overflow:</p>
+  <ol>
+    <li><code>01100100</code> + <code>00110010</code></li>
+    <li><code>10000001</code> + <code>11111111</code></li>
+    <li><code>01111111</code> + <code>10000000</code></li>
+  </ol>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+    <pre><code>1) 100 + 50 = 150, fora da faixa [−128, 127]
+   01100100 + 00110010 = 10010110 (−106)
+   Dois positivos resultando negativo → OVERFLOW
+
+2) −127 + (−1) = −128, dentro da faixa
+   10000001 + 11111111 = 10000000 (−128)
+   VÁLIDO
+
+3) 127 + (−128) = −1, dentro da faixa
+   Sinais diferentes nunca causam overflow
+   VÁLIDO</code></pre>
+  </details>
+</div>
+
+<div class="exercicio">
+  <span class="nivel">avançado</span>
+  <h3>Exercício 4 — Raciocínio de máquina</h3>
+  <p>
+    O acumulador contém <code>11110110</code>. Diga o valor (a) como inteiro sem
+    sinal e (b) em complemento de dois. Em seguida, indique o estado dos códigos
+    <code>N</code> e <code>Z</code>.
+  </p>
+  <details class="gabarito">
+    <summary>Ver resolução</summary>
+    <pre><code>(a) sem sinal: 128+64+32+16+4+2 = 246
+
+(b) complemento de 2: o bit mais à esquerda é 1, logo é negativo.
+    inverte → 00001001
+    soma 1  → 00001010 = 10
+    portanto o valor é −10
+
+N = 1  (bit mais significativo é 1)
+Z = 0  (nem todos os bits são zero)</code></pre>
+    <p>
+      Note que os mesmos oito bits valem 246 ou −10. Nada no hardware distingue
+      os dois casos — quem decide é a interpretação do programa.
+    </p>
+  </details>
+</div>
+
+<h2>Para seguir adiante</h2>
+
+<ul>
+  <li>Os slides <em>Lógica Digital e Álgebra Booleana</em> mostram como as portas lógicas realizam fisicamente estas operações.</li>
+  <li>A videoaula <em>Introdução à Organização de Computadores</em> cobre o mesmo conteúdo em 25 minutos.</li>
+  <li>A Unidade 2 aplica tudo isto na arquitetura Neander, onde você verá os códigos N e Z em funcionamento.</li>
+</ul>
+
+<footer>
+  Organização de Computadores · IFRS — Campus Rio Grande<br>
+  Material de apoio da Unidade 1. Bibliografia: TANENBAUM &amp; AUSTIN,
+  <em>Organização estruturada de computadores</em>, 6. ed.; WEBER,
+  <em>Fundamentos de arquitetura de computadores</em>, 4. ed.
+</footer>
+
+</body>
+</html>

@@ -9,6 +9,7 @@ import { site } from "../../data/site.js";
 import { mountLayout } from "./components/layout.js";
 import { icon } from "./core/icons.js";
 import { qs } from "./core/dom.js";
+import { iniciarEscala } from "./core/escala.js";
 
 /**
  * @param {object}  [options]
@@ -16,6 +17,10 @@ import { qs } from "./core/dom.js";
  * @param {number}  [options.accentHue]  matiz de destaque da página
  */
 export function boot({ title, accentHue } = {}) {
+  // Aplica a preferência de tamanho de texto antes de montar o layout, para
+  // que a página não apareça num tamanho e salte para outro.
+  iniciarEscala();
+
   if (title) document.title = `${title} · ${site.name}`;
 
   // Páginas de disciplina e de categoria tingem a interface com a sua cor.

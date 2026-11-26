@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo de caso — BI numa rede de livrarias</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 56; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Tópicos em Análise de Sistemas</span>
+  <h1>Estudo de caso — Apoio à decisão numa rede de livrarias</h1>
+  <p class="meta">Caso que acompanha a unidade de BI e sistemas de apoio à decisão</p>
+</header>
+
+<div class="nota">
+  <span class="rotulo">Sobre este caso</span>
+  <p>
+    A Livraria Marés é fictícia, mas a situação não: o descompasso entre "ter os
+    dados" e "conseguir decidir com eles" é o problema mais comum nas empresas
+    que procuram BI. Vamos usá-lo ao longo de toda a unidade.
+  </p>
+</div>
+
+<h2>A empresa</h2>
+
+<p>
+  A Livraria Marés tem quatro lojas no litoral do Rio Grande do Sul e uma loja
+  virtual. Cerca de 40 funcionários, 18 mil títulos em catálogo, faturamento
+  fortemente sazonal — dezembro e os meses de volta às aulas concentram boa
+  parte do ano.
+</p>
+
+<h3>Sistemas existentes</h3>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Sistema</th><th>Guarda</th><th>Situação</th></tr></thead>
+  <tbody>
+    <tr><td>PDV das lojas</td><td>Vendas, trocas, formas de pagamento</td><td>Um banco por loja, sem integração</td></tr>
+    <tr><td>Loja virtual</td><td>Pedidos, carrinhos abandonados, visitas</td><td>Plataforma contratada, exporta CSV</td></tr>
+    <tr><td>Estoque</td><td>Entradas, saídas, inventário</td><td>Integrado só com as lojas físicas</td></tr>
+    <tr><td>Financeiro</td><td>Contas a pagar e receber</td><td>Planilhas</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>A queixa da direção</h2>
+
+<blockquote style="border-left:3px solid var(--destaque); padding-left:1rem; margin:1.5rem 0; color:var(--tinta-fraca);">
+  <p>
+    "Toda segunda-feira eu recebo cinco relatórios diferentes e levo a manhã
+    inteira juntando tudo numa planilha. Quando termino, a informação já é da
+    semana passada. E sempre que pergunto algo que não está no relatório — tipo
+    quais títulos vendem bem numa loja e encalham em outra — alguém precisa de
+    dois dias para responder."
+  </p>
+</blockquote>
+
+<p>
+  Note o que está sendo dito: <strong>não falta dado</strong>. Falta conseguir
+  cruzá-lo e obter resposta no tempo em que a decisão precisa ser tomada.
+</p>
+
+<h2>Decisões que a direção precisa tomar</h2>
+
+<ol>
+  <li><strong>Remanejar estoque</strong> entre lojas, em vez de pedir mais ao fornecedor.</li>
+  <li><strong>Definir a compra de dezembro</strong>, com três meses de antecedência.</li>
+  <li><strong>Decidir sobre a loja de Tramandaí</strong>, deficitária há dois trimestres.</li>
+  <li><strong>Escolher onde investir em divulgação</strong>: loja virtual ou físicas.</li>
+</ol>
+
+<div class="atencao">
+  <span class="rotulo">Exercício em aula — faça antes de prosseguir</span>
+  <p>
+    Para cada decisão acima, escreva: <em>que pergunta precisa ser respondida?</em>
+    e <em>que dado responde essa pergunta?</em> Guarde — vamos comparar com a
+    modelagem na próxima seção.
+  </p>
+</div>
+
+<h2>Operacional × analítico</h2>
+
+<p>
+  A primeira ideia costuma ser "fazer relatório direto do banco do PDV". Ela
+  falha por três motivos.
+</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Característica</th><th>Sistema operacional</th><th>Sistema analítico</th></tr></thead>
+  <tbody>
+    <tr><td>Serve para</td><td>Registrar a operação do dia</td><td>Analisar período e tendência</td></tr>
+    <tr><td>Consulta típica</td><td>Um pedido específico</td><td>Milhões de linhas agregadas</td></tr>
+    <tr><td>Modelagem</td><td>Normalizada, evita redundância</td><td>Desnormalizada, favorece leitura</td></tr>
+    <tr><td>Histórico</td><td>Estado atual</td><td>Série temporal completa</td></tr>
+    <tr><td>Carga</td><td>Muitas escritas pequenas</td><td>Poucas cargas grandes, muitas leituras</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Rodar consulta analítica sobre o banco operacional degrada o atendimento no
+  caixa. E não resolve: o banco do PDV descarta histórico e não conhece as
+  outras lojas.
+</p>
+
+<h2>Modelagem dimensional</h2>
+
+<p>
+  A resposta clássica é o <strong>esquema estrela</strong>: uma tabela de fatos
+  cercada por dimensões.
+</p>
+
+<pre><code>        ┌──────────┐    ┌──────────┐
+        │  Tempo   │    │   Loja   │
+        └────┬─────┘    └────┬─────┘
+             │               │
+             └──────┬────────┘
+                    │
+            ┌───────▼────────┐
+            │  FATO_VENDA    │
+            │  quantidade    │
+            │  valor         │
+            │  desconto      │
+            └───────┬────────┘
+                    │
+             ┌──────┴───────┐
+             │              │
+      ┌──────▼─────┐  ┌─────▼──────┐
+      │   Título   │  │  Cliente   │
+      └────────────┘  └────────────┘</code></pre>
+
+<h3>A tabela de fatos</h3>
+<p>
+  Guarda o que se <strong>mede</strong>: quantidade, valor, desconto. Uma linha
+  por item vendido. Cresce indefinidamente.
+</p>
+
+<h3>As dimensões</h3>
+<p>
+  Guardam o contexto — os "por quê" e "quando" da análise. A dimensão
+  <code>Tempo</code> parece dispensável, mas é a mais útil: ela traz dia da
+  semana, mês, trimestre, feriado, véspera de aula. Sem ela, "vendas nos sábados
+  de dezembro" vira uma consulta complicada.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Por que repetir dados nas dimensões</span>
+  <p>
+    Guardar o nome da categoria em toda linha é redundância deliberada. Em
+    sistema analítico, o objetivo não é economizar espaço: é evitar junções numa
+    consulta que varre milhões de linhas. É a inversão consciente do que se
+    ensina em modelagem operacional.
+  </p>
+</div>
+
+<h2>As perguntas, agora respondíveis</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Decisão</th><th>Pergunta</th><th>Como o modelo responde</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Remanejar estoque</td>
+      <td>Que títulos giram numa loja e encalham em outra?</td>
+      <td>Fato por <code>Título</code> × <code>Loja</code>, comparado ao estoque</td>
+    </tr>
+    <tr>
+      <td>Compra de dezembro</td>
+      <td>O que vendeu nos dezembros anteriores?</td>
+      <td>Fato filtrado por <code>Tempo.mes = 12</code>, agrupado por ano</td>
+    </tr>
+    <tr>
+      <td>Loja de Tramandaí</td>
+      <td>O prejuízo é sazonal ou tendência?</td>
+      <td>Série temporal por <code>Loja</code>, 24 meses</td>
+    </tr>
+    <tr>
+      <td>Divulgação</td>
+      <td>Qual canal converte melhor, por categoria?</td>
+      <td>Fato por <code>Loja</code> (incluindo a virtual) × <code>Título.categoria</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>O que o BI não resolve</h2>
+
+<div class="atencao">
+  <span class="rotulo">Limites que precisam ser ditos ao cliente</span>
+  <ul>
+    <li><strong>Dado ruim na entrada, análise ruim na saída.</strong> Se o PDV registra "cliente não informado" em 60% das vendas, nenhuma análise por cliente será confiável.</li>
+    <li><strong>Correlação não é causa.</strong> As vendas subiram junto com a campanha — e também com o início das férias.</li>
+    <li><strong>O painel não decide.</strong> Ele organiza a informação; a decisão continua sendo de quem responde por ela.</li>
+    <li><strong>Carga tem atraso.</strong> Um painel atualizado de madrugada não serve para decisão de caixa em tempo real — e tentar fazê-lo servir é onde muitos projetos se perdem.</li>
+  </ul>
+</div>
+
+<h2>Atividade</h2>
+
+<div class="exercicio">
+  <span class="nivel">em grupo</span>
+  <h3>Proposta de solução</h3>
+  <p>Em trios, produzam um documento de 3 a 5 páginas contendo:</p>
+  <ol>
+    <li>as quatro decisões traduzidas em <strong>perguntas analíticas</strong> precisas;</li>
+    <li>o esquema estrela proposto, com fatos e dimensões, e a justificativa de cada dimensão;</li>
+    <li>quais fontes alimentam cada parte do modelo, e o que falta nas fontes atuais;</li>
+    <li>a periodicidade de carga proposta, com justificativa;</li>
+    <li>três indicadores para o painel da direção, cada um com a decisão que apoia;</li>
+    <li><strong>as limitações</strong> da proposta — o que ela não vai responder.</li>
+  </ol>
+  <p>
+    O item 6 vale tanto quanto os demais. Proposta que promete responder tudo
+    é proposta que ninguém revisou com honestidade.
+  </p>
+</div>
+
+<footer>
+  Tópicos em Análise de Sistemas · IFRS — Campus Rio Grande<br>
+  Unidade de sistemas de apoio à decisão e business intelligence.
+</footer>
+
+</body>
+</html>

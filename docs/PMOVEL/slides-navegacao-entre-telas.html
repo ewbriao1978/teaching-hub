@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides — Navegação entre telas</title>
+<link rel="stylesheet" href="../slides.css">
+<style>:root { --h: 312; }</style>
+</head>
+<body>
+
+<section class="slide slide--capa ativo">
+  <span class="rotulo">Programação Móvel · Unidade 2</span>
+  <h1>Navegação entre telas</h1>
+  <p class="autor">Pilha, abas, menu lateral e passagem de dados<br>Prof. Dr. Eduardo Wenzel Brião · IFRS — Campus Rio Grande</p>
+</section>
+
+<section class="slide">
+  <h2>Não existe URL</h2>
+  <p>Na web, cada tela tem um endereço e o navegador cuida do histórico.</p>
+  <p class="pergunta">No celular, quem guarda por onde o usuário passou?</p>
+  <div class="destaque">
+    <p>Você. Ou melhor: uma biblioteca de navegação que você configura.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A metáfora da pilha</h2>
+<pre><code>   ┌─────────────┐  ← tela visível
+   │  Detalhes   │
+   ├─────────────┤
+   │  Lista      │
+   ├─────────────┤
+   │  Início     │
+   └─────────────┘</code></pre>
+  <ul>
+    <li><strong>Navegar</strong> empilha uma tela em cima.</li>
+    <li><strong>Voltar</strong> desempilha a do topo.</li>
+    <li>O botão físico "voltar" do Android faz isso automaticamente.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Configuração mínima</h2>
+<pre><code>npx expo install @react-navigation/native \
+  @react-navigation/native-stack \
+  react-native-screens react-native-safe-area-context</code></pre>
+<pre><code>const Stack = createNativeStackNavigator();
+
+export default function App() {
+  return (
+    &lt;NavigationContainer&gt;
+      &lt;Stack.Navigator&gt;
+        &lt;Stack.Screen name="Lista" component={TelaLista}
+                      options={{ title: 'Meus itens' }} /&gt;
+        &lt;Stack.Screen name="Detalhes" component={TelaDetalhes} /&gt;
+      &lt;/Stack.Navigator&gt;
+    &lt;/NavigationContainer&gt;
+  );
+}</code></pre>
+</section>
+
+<section class="slide">
+  <h2><code>name</code> × <code>title</code></h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Propriedade</th><th>Para quem</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>Para o <strong>código</strong>: é o identificador usado ao navegar</td></tr>
+      <tr><td><code>title</code></td><td>Para o <strong>usuário</strong>: é o texto no cabeçalho</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="destaque">
+    <p>Confundir os dois leva a tentar navegar para "Meus itens" e receber erro de rota inexistente.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Navegando</h2>
+<pre><code>function TelaLista({ navigation }) {
+  return (
+    &lt;Pressable onPress={() =&gt; navigation.navigate('Detalhes')}&gt;
+      &lt;Text&gt;Ver detalhes&lt;/Text&gt;
+    &lt;/Pressable&gt;
+  );
+}</code></pre>
+  <p>Toda tela registrada recebe <code>navigation</code> como prop, de graça.</p>
+</section>
+
+<section class="slide">
+  <h2>Levando dados junto</h2>
+<pre><code>// quem envia
+navigation.navigate('Detalhes', {
+  id: item.id,
+  titulo: item.titulo,
+});
+
+// quem recebe
+function TelaDetalhes({ route }) {
+  const { id, titulo } = route.params;
+  return &lt;Text&gt;{titulo}&lt;/Text&gt;;
+}</code></pre>
+  <div class="destaque">
+    <p>
+      <strong>Mande o mínimo.</strong> Passe o <code>id</code> e busque o resto
+      na tela de destino — parâmetros ficam no estado da navegação, e objetos
+      grandes pesam.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><code>navigate</code> × <code>push</code> × <code>goBack</code></h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Método</th><th>Comportamento</th></tr></thead>
+    <tbody>
+      <tr><td><code>navigate('X')</code></td><td>Vai para X; se X já estiver na pilha, <strong>volta</strong> para ela</td></tr>
+      <tr><td><code>push('X')</code></td><td>Empilha <strong>outra</strong> instância de X, mesmo repetida</td></tr>
+      <tr><td><code>goBack()</code></td><td>Desempilha a tela atual</td></tr>
+      <tr><td><code>popToTop()</code></td><td>Volta direto para a primeira tela</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><code>push</code> é o que permite navegar de produto em produto relacionado, sem fim.</p>
+</section>
+
+<section class="slide">
+  <h2>Outros padrões</h2>
+  <ul>
+    <li><strong>Abas</strong> (<code>Bottom Tabs</code>) — seções paralelas de mesma importância: Início, Busca, Perfil.</li>
+    <li><strong>Menu lateral</strong> (<code>Drawer</code>) — muitas seções, acesso ocasional.</li>
+  </ul>
+  <div class="destaque">
+    <p>
+      Combinam-se: cada aba costuma ter sua própria pilha, de modo que voltar
+      dentro de uma aba não afeta as outras.
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Erros frequentes</h2>
+  <ol>
+    <li><strong>Esquecer o <code>NavigationContainer</code></strong> — tudo falha com erro pouco claro.</li>
+    <li><strong>Usar <code>navigate</code> esperando empilhar</strong> — para repetir a mesma tela, use <code>push</code>.</li>
+    <li><strong>Passar objetos grandes por parâmetro</strong> — mande o identificador.</li>
+    <li><strong>Criar o componente de tela dentro do <code>render</code></strong> — ele é recriado a cada atualização e perde o estado.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Para a próxima aula</h2>
+  <ul>
+    <li>Estude <code>navigation_example_react_native</code> e, depois, <code>navigation_stack_send_data_example</code> — nessa ordem.</li>
+    <li>Acrescente ao seu aplicativo uma segunda tela com passagem de parâmetro.</li>
+    <li>Teste o botão físico de voltar no Android.</li>
+  </ul>
+  <div class="destaque">
+    <p><strong>Pense nisto:</strong> depois de salvar um cadastro, o usuário deve <em>voltar</em> ou <em>ir</em> para a lista? Qual método usar em cada caso?</p>
+  </div>
+</section>
+
+<nav class="nav">
+  <button id="ant">← Anterior</button>
+  <span class="contador" id="contador">1 / 11</span>
+  <button id="prox">Próximo →</button>
+</nav>
+
+<script src="../slides.js"></script>
+
+</body>
+</html>

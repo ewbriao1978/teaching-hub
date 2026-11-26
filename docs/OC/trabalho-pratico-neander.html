@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trabalho prático — Interpretador de expressões no Neander</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 263; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Organização de Computadores</span>
+  <h1>Trabalho prático — Calculadora de expressões no Neander</h1>
+  <p class="meta">Avaliação do bimestre · Em duplas · IFRS — Campus Rio Grande</p>
+</header>
+
+<h2>Objetivo</h2>
+
+<p>
+  Construir, em assembly Neander, um programa que avalie uma expressão
+  aritmética armazenada na memória. O trabalho reúne tudo o que foi visto na
+  disciplina: representação em complemento de dois, uso dos códigos de condição,
+  desvios, laços e organização da memória.
+</p>
+
+<p>
+  Mais do que fazer funcionar, o trabalho avalia se vocês conseguem
+  <strong>justificar as decisões</strong> tomadas diante das limitações da
+  máquina.
+</p>
+
+<h2>Descrição</h2>
+
+<p>
+  A memória contém uma sequência de operações a executar, no formato
+  <em>operando, operador, operando</em>, terminada por um marcador. O programa
+  deve percorrer essa sequência, calcular o resultado de cada operação e gravar
+  os resultados numa área de saída.
+</p>
+
+<h3>Formato da entrada</h3>
+
+<p>A partir de <code>A0h</code>, cada operação ocupa três posições:</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Posição</th><th>Conteúdo</th><th>Valores possíveis</th></tr></thead>
+  <tbody>
+    <tr><td><code>A0h</code></td><td>primeiro operando</td><td>−128 a 127</td></tr>
+    <tr><td><code>A1h</code></td><td>código do operador</td><td><code>1</code> soma · <code>2</code> subtração · <code>3</code> multiplicação</td></tr>
+    <tr><td><code>A2h</code></td><td>segundo operando</td><td>−128 a 127</td></tr>
+    <tr><td><code>A3h</code></td><td>início da próxima operação</td><td>…</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>O valor <code>0</code> na posição do operador marca o fim da lista.</p>
+
+<h3>Formato da saída</h3>
+
+<p>
+  Os resultados devem ser gravados a partir de <code>D0h</code>, um por posição,
+  na mesma ordem das operações de entrada.
+</p>
+
+<pre><code>Exemplo
+
+Entrada                      Saída
+A0h: 10                      D0h: 15      (10 + 5)
+A1h: 1    (soma)             D1h: 17      (20 − 3)
+A2h: 5                       D2h: 12      (4 × 3)
+A3h: 20
+A4h: 2    (subtração)
+A5h: 3
+A6h: 4
+A7h: 3    (multiplicação)
+A8h: 3
+A9h: 0    (fim)</code></pre>
+
+<h2>Requisitos</h2>
+
+<h3>Obrigatórios</h3>
+
+<ol>
+  <li>Processar corretamente as três operações.</li>
+  <li>Parar ao encontrar o marcador de fim.</li>
+  <li>Tratar operandos negativos em pelo menos uma operação.</li>
+  <li>Organizar o programa segundo as convenções da disciplina: código e dados separados, rótulos em vez de endereços fixos, comentários indicando o estado das variáveis.</li>
+</ol>
+
+<h3>Diferenciais</h3>
+
+<ul>
+  <li><strong>Detecção de overflow:</strong> gravar um valor convencionado quando o resultado não couber em 8 bits.</li>
+  <li><strong>Divisão inteira</strong> como quarta operação (código <code>4</code>).</li>
+  <li><strong>Proteção contra divisão por zero.</strong></li>
+</ul>
+
+<div class="atencao">
+  <span class="rotulo">A dificuldade real do trabalho</span>
+  <p>
+    O Neander não tem endereçamento indireto: não há como dizer "carregue o
+    conteúdo do endereço que está nesta variável". Percorrer uma lista exige
+    <strong>código automodificável</strong> — o programa altera o operando de uma
+    instrução antes de executá-la. Esta é a parte central do trabalho e deve ser
+    explicada no relatório.
+  </p>
+</div>
+
+<h3>Pista sobre código automodificável</h3>
+
+<p>
+  Instruções ficam na memória como dados. Se a instrução <code>LDA A0h</code>
+  está em <code>10h</code>, o operando <code>A0h</code> está em <code>11h</code>.
+  Somando 1 ao conteúdo de <code>11h</code>, a mesma instrução passa a ler
+  <code>A1h</code> na próxima execução.
+</p>
+
+<pre><code>PROXIMO:
+    LDA  11h     ; carrega o operando da instrução de leitura
+    ADD  UM
+    STA  11h     ; agora ela aponta para o endereço seguinte</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Por que isto importa</span>
+  <p>
+    Arquiteturas modernas oferecem modos de endereçamento indireto e indexado
+    justamente para evitar essa técnica, que é frágil e difícil de depurar. Ao
+    sentir a dificuldade aqui, vocês entendem <em>por que</em> o Ramses e o MIPS
+    acrescentam esses recursos — que é o assunto das próximas unidades.
+  </p>
+</div>
+
+<h2>Entrega</h2>
+
+<p>Dois arquivos:</p>
+
+<ol>
+  <li><strong>O programa</strong>, no formato do simulador, pronto para execução.</li>
+  <li><strong>Relatório</strong> de 2 a 4 páginas contendo:
+    <ul>
+      <li>o mapa de memória adotado (que endereço guarda o quê e por quê);</li>
+      <li>explicação da estratégia de percorrer a lista;</li>
+      <li>como cada operação foi implementada, com destaque para a multiplicação;</li>
+      <li>os casos de teste usados, com os valores de entrada e a saída obtida;</li>
+      <li>limitações conhecidas — o que o programa não trata.</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="nota">
+  <span class="rotulo">Sobre as limitações</span>
+  <p>
+    Declarar honestamente o que não funciona <strong>soma pontos</strong>.
+    Entregar um programa com falha conhecida e documentada vale mais do que
+    entregar um que aparenta funcionar e quebra no primeiro caso de borda.
+  </p>
+</div>
+
+<h2>Critérios de avaliação</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Critério</th><th>Peso</th><th>O que se espera</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Corretude</td><td>35%</td>
+      <td>O programa produz a saída correta para os casos obrigatórios, incluindo operandos negativos.</td>
+    </tr>
+    <tr>
+      <td>Percurso da lista</td><td>20%</td>
+      <td>A estratégia de avançar pela entrada funciona e está explicada no relatório.</td>
+    </tr>
+    <tr>
+      <td>Organização do código</td><td>15%</td>
+      <td>Convenções respeitadas: separação código/dados, rótulos, comentários úteis.</td>
+    </tr>
+    <tr>
+      <td>Relatório</td><td>20%</td>
+      <td>Mapa de memória, justificativa das decisões, casos de teste e limitações.</td>
+    </tr>
+    <tr>
+      <td>Diferenciais</td><td>10%</td>
+      <td>Overflow, divisão, proteção contra divisão por zero.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Como a corretude é verificada</h3>
+
+<p>O programa será executado com três conjuntos de valores:</p>
+
+<ol>
+  <li><strong>Básico</strong> — as três operações com operandos positivos pequenos.</li>
+  <li><strong>Com negativos</strong> — pelo menos um operando negativo em cada operação.</li>
+  <li><strong>De borda</strong> — zero como operando, e uma multiplicação cujo resultado se aproxime de 127.</li>
+</ol>
+
+<h2>Prazos e orientações</h2>
+
+<ul>
+  <li>Trabalho em <strong>duplas</strong>. Ambos devem saber explicar qualquer parte do código.</li>
+  <li>Dúvidas no horário de atendimento ou no fórum da disciplina.</li>
+  <li>Consultar material externo é permitido, <strong>desde que citado no relatório</strong>. Código copiado sem citação invalida a entrega.</li>
+  <li>Programas que não executam no simulador não são avaliados quanto à corretude — testem antes de entregar.</li>
+</ul>
+
+<footer>
+  Organização de Computadores · IFRS — Campus Rio Grande<br>
+  Avaliação do bimestre. Pré-requisitos de conteúdo: Unidades 1 e 2.
+</footer>
+
+</body>
+</html>

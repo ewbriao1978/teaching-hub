@@ -83,6 +83,49 @@
 }
 
 /* --------------------------------------------------------------------------
+   Controle de tamanho do texto
+   -------------------------------------------------------------------------- */
+/* Botão de largura automática: mostra o ícone e, quando há espaço, o nível
+   atual. Percorre Normal → Médio → Grande → Maior → Normal. */
+.escala-btn {
+  width: auto;
+  gap: var(--sp-2);
+  grid-auto-flow: column;
+  padding-inline: var(--sp-2);
+}
+
+.escala-btn__rotulo {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* O nível ativo fica evidente sem depender só do rótulo. */
+:root[data-escala="medio"] .escala-btn,
+:root[data-escala="grande"] .escala-btn,
+:root[data-escala="maior"] .escala-btn {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Em telas estreitas sobra pouco espaço no cabeçalho: fica só o ícone. */
+@media (max-width: 420px) {
+  .escala-btn__rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .escala-btn {
+    width: 36px;
+    padding-inline: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Hero (cabeçalho da página inicial)
    -------------------------------------------------------------------------- */
 .hero {
@@ -440,6 +483,21 @@
   font-family: var(--font-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* Selo de material anunciado e ainda não postado (`enabled: false`).
+   Matiz própria para não se confundir com o selo de demonstração. */
+.badge--soon {
+  --badge-h: 250;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Material pendente: o título não é link, então o item recebe um leve
+   esmaecimento para sinalizar que ainda não está disponível. */
+.resource--pending .resource__title > span:first-child {
+  color: var(--text-muted);
 }
 
 .tag {

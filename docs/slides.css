@@ -1,0 +1,116 @@
+/**
+ * slides.css — folha de estilo das apresentações em HTML.
+ *
+ * Um slide por tela, navegação por teclado ou toque (ver slides.js).
+ * A matiz é definida no próprio HTML: `:root { --h: 263 }`.
+ * Imprimir gera um slide por página.
+ */
+
+:root {
+  --tinta: oklch(24% 0.02 var(--h));
+  --fraca: oklch(48% 0.02 var(--h));
+  --fundo: oklch(99% 0.004 var(--h));
+  --caixa: oklch(96.5% 0.014 var(--h));
+  --borda: oklch(88% 0.025 var(--h));
+  --destaque: oklch(50% 0.16 var(--h));
+  --mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.slide {
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 2rem 6rem;
+  max-width: 56rem;
+  margin: 0 auto;
+}
+.slide.ativo { display: flex; }
+
+.slide h2 {
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  line-height: 1.15;
+  margin-bottom: 1.5rem;
+  color: var(--destaque);
+}
+.slide h3 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; }
+.slide p, .slide li { font-size: clamp(1rem, 2vw, 1.15rem); }
+.slide ul, .slide ol { padding-left: 1.5rem; margin: 1rem 0; }
+.slide li { margin: 0.6rem 0; }
+
+.slide--capa { text-align: center; align-items: center; }
+.slide--capa .rotulo {
+  font: 600 0.8rem/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--destaque);
+  margin-bottom: 1.5rem;
+}
+.slide--capa h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; margin-bottom: 1rem; }
+.slide--capa .autor { color: var(--fraca); }
+
+pre {
+  background: var(--caixa);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--destaque);
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  font: clamp(0.78rem, 1.5vw, 0.95rem)/1.6 var(--mono);
+  margin: 1.2rem 0;
+}
+code { font-family: var(--mono); }
+
+.destaque {
+  background: var(--caixa);
+  border-left: 3px solid var(--destaque);
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin: 1.2rem 0;
+}
+
+.pergunta {
+  font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.rolagem { overflow-x: auto; margin: 1.2rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { border: 1px solid var(--borda); padding: 0.45rem 0.7rem; text-align: left; }
+th { background: var(--caixa); }
+
+.nav {
+  position: fixed; inset: auto 0 0 0;
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+  padding: 0.75rem;
+  background: color-mix(in oklab, var(--fundo) 88%, transparent);
+  border-top: 1px solid var(--borda);
+  backdrop-filter: blur(6px);
+}
+.nav button {
+  font: inherit;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.nav button:hover { border-color: var(--destaque); color: var(--destaque); }
+.nav .contador { font: 0.9rem var(--mono); color: var(--fraca); min-width: 5rem; text-align: center; }
+
+@media print {
+  .slide { display: flex !important; min-height: auto; break-after: page; padding: 1.5rem 0; }
+  .nav { display: none; }
+}

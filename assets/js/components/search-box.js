@@ -10,7 +10,7 @@
 
 import { icon } from "../core/icons.js";
 import { esc, escUrl, qs } from "../core/dom.js";
-import { typeInfo } from "../core/taxonomy.js";
+import { typeInfo, isPending } from "../core/taxonomy.js";
 import { search } from "../core/search.js";
 
 /**
@@ -52,13 +52,13 @@ function suggestionMarkup(entry, selected, optionId) {
   const info = typeInfo(entry.type);
   const meta = [info.label, entry.origin?.label].filter(Boolean).join(" · ");
 
-  // Material demonstrativo não tem link próprio: a sugestão leva à página de
-  // origem (a disciplina ou a categoria onde ele está cadastrado).
+  // Material pendente (demonstrativo ou ainda não postado) não tem link
+  // próprio: a sugestão leva à página de origem — a disciplina ou a categoria.
   return `
     <a class="search__option" role="option" id="${esc(optionId)}"
        aria-selected="${String(selected)}"
-       href="${escUrl(entry.demo ? entry.origin?.url || "#" : entry.url)}"${
-    /^https?:/i.test(entry.url) && !entry.demo
+       href="${escUrl(isPending(entry) ? entry.origin?.url || "#" : entry.url)}"${
+    /^https?:/i.test(entry.url) && !isPending(entry)
       ? ' target="_blank" rel="noopener noreferrer"'
       : ""
   }>

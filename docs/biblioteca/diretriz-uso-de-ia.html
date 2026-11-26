@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diretriz de uso de IA nas atividades</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 322; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Biblioteca técnica · Inteligência Artificial</span>
+  <h1>Uso de IA nas atividades</h1>
+  <p class="meta">Diretriz válida para todas as disciplinas · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  Ferramentas de IA generativa fazem parte do trabalho de quem desenvolve
+  software. Proibi-las seria ignorar a realidade da profissão. Usá-las sem
+  critério, por outro lado, impede o aprendizado que a disciplina existe para
+  promover.
+</p>
+
+<p>Esta diretriz define o que é permitido, o que é exigido e o que invalida uma entrega.</p>
+
+<h2>O princípio</h2>
+
+<div class="nota">
+  <span class="rotulo">A regra que resume todas as outras</span>
+  <p>
+    <strong>Você pode usar IA para produzir qualquer parte do trabalho, desde
+    que seja capaz de explicar, linha a linha, o que entregou — e desde que
+    declare o uso.</strong>
+  </p>
+  <p>
+    A avaliação não mede quem digitou o código. Mede se você entende o que
+    entregou e consegue sustentá-lo.
+  </p>
+</div>
+
+<h2>Permitido</h2>
+
+<ul>
+  <li>Pedir explicação de um conceito, de uma mensagem de erro ou de um trecho de código.</li>
+  <li>Gerar código e depois estudá-lo, adaptá-lo e testá-lo.</li>
+  <li>Pedir revisão do seu código, sugestões de melhoria ou de casos de teste.</li>
+  <li>Traduzir, resumir ou reescrever textos que você mesmo produziu.</li>
+  <li>Gerar dados de exemplo para testes.</li>
+  <li>Discutir alternativas de solução antes de decidir.</li>
+</ul>
+
+<h2>Exigido</h2>
+
+<h3>1. Declarar o uso</h3>
+
+<p>Toda entrega que usou IA inclui uma seção ao final do relatório:</p>
+
+<pre><code>## Uso de IA
+
+Ferramenta: [nome e versão, quando souber]
+
+Onde usei:
+- Geração da função de validação de CPF (src/validacao.js)
+- Explicação do erro de CORS que travou a integração
+- Revisão do texto da seção 3
+
+O que fiz com o resultado:
+- A função de CPF veio sem tratar entrada vazia; acrescentei
+  essa verificação e um teste para ela.
+- Reescrevi a consulta sugerida porque concatenava string em SQL.</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Não declarar é o que invalida</span>
+  <p>
+    Usar IA e declarar: permitido. Usar e não declarar: tratado como as demais
+    situações de desonestidade acadêmica previstas no regulamento. A diferença
+    entre as duas situações é uma seção de dez linhas no relatório.
+  </p>
+</div>
+
+<h3>2. Saber explicar</h3>
+
+<p>
+  Em qualquer momento da correção pode ser solicitado que você explique uma
+  parte do que entregou. Perguntas típicas:
+</p>
+
+<ul>
+  <li>Por que esta função usa <code>async</code>?</li>
+  <li>O que acontece se este parâmetro chegar nulo?</li>
+  <li>Por que este <code>JOIN</code> é <code>LEFT</code> e não <code>INNER</code>?</li>
+  <li>Como você testou isto?</li>
+</ul>
+
+<p>Não saber responder sobre o próprio código afeta a nota, independentemente de o código funcionar.</p>
+
+<h3>3. Testar o que a ferramenta produziu</h3>
+
+<p>
+  Código gerado por IA é plausível por construção — ele <em>parece</em> certo. Isso
+  é diferente de estar certo. Erros frequentes que já apareceram em entregas:
+</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Problema</th><th>Como aparece</th></tr></thead>
+  <tbody>
+    <tr><td>Biblioteca inexistente</td><td><code>npm install</code> falha com "package not found"</td></tr>
+    <tr><td>API desatualizada</td><td>Método removido em versão recente</td></tr>
+    <tr><td>Vulnerabilidade</td><td>Consulta SQL por concatenação de string</td></tr>
+    <tr><td>Caso de borda ignorado</td><td>Funciona no exemplo, quebra com lista vazia</td></tr>
+    <tr><td>Complexidade desnecessária</td><td>40 linhas para o que 5 resolveriam</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Não permitido</h2>
+
+<ul>
+  <li>Entregar texto ou código que você não compreende.</li>
+  <li>Usar IA em avaliação individual presencial, salvo indicação em contrário.</li>
+  <li>Gerar o relatório inteiro e entregá-lo sem revisão — normalmente é perceptível.</li>
+  <li>Inventar referências bibliográficas. <strong>Verifique se cada obra citada existe.</strong></li>
+</ul>
+
+<div class="atencao">
+  <span class="rotulo">Referências inventadas</span>
+  <p>
+    Modelos de linguagem produzem citações com autor, título, editora e ano
+    plausíveis para obras que não existem. É um dos erros mais fáceis de
+    detectar na correção, e dos mais graves — uma referência falsa compromete o
+    trabalho inteiro. Confira cada citação no catálogo da biblioteca ou no site
+    da editora.
+  </p>
+</div>
+
+<h2>Como usar bem</h2>
+
+<h3>Peça explicação, não só resposta</h3>
+<pre><code>fraco:  "escreve uma função que valida CPF"
+
+melhor: "explica o algoritmo de validação de CPF, depois mostra uma
+         implementação em JS comentada, e me diz quais casos de borda
+         eu deveria testar"</code></pre>
+
+<h3>Dê contexto</h3>
+<pre><code>fraco:  "meu código não funciona"
+
+melhor: "Node 20 com Express. Esta rota devolve 500 quando o corpo
+         vem vazio. Segue o código e o erro completo. O que está
+         acontecendo?"</code></pre>
+
+<h3>Peça para criticar o seu código</h3>
+<p>
+  Mais útil que gerar do zero: cole o que você escreveu e peça uma revisão com
+  foco em casos de borda e segurança. Você aprende sobre o <em>seu</em> código.
+</p>
+
+<div class="nota">
+  <span class="rotulo">O teste que vale a pena</span>
+  <p>
+    Depois de obter uma solução, feche a ferramenta e tente reescrevê-la do
+    zero. Se conseguir, você aprendeu. Se não conseguir, você copiou — e na
+    prova vai faltar o que não foi aprendido.
+  </p>
+</div>
+
+<h2>Por que esta diretriz existe</h2>
+
+<p>
+  A disciplina leva um semestre e a sua carreira leva décadas. As ferramentas
+  vão mudar várias vezes nesse período; o que não muda é a capacidade de ler um
+  sistema, entender o que ele faz e decidir se está certo.
+</p>
+
+<p>
+  Quem usa IA para <strong>acelerar</strong> o que já entende fica mais
+  produtivo. Quem usa para <strong>pular</strong> o que não entende acumula uma
+  lacuna que aparece na primeira situação em que a ferramenta erra — e ela erra.
+</p>
+
+<footer>
+  Biblioteca técnica · Teaching Hub · IFRS — Campus Rio Grande<br>
+  Diretriz transversal. Dúvidas sobre um caso específico: pergunte antes de entregar.
+</footer>
+
+</body>
+</html>

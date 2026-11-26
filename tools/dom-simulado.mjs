@@ -64,6 +64,7 @@ export function makeDom({ page, search = "", hash = "" }) {
      no HTML e portanto não contam como "ausentes". */
   const runtime = new Set([
     "theme-toggle", "nav-toggle", "site-nav",
+    "escala-toggle", "escala-rotulo",
     "home-search", "home-search-input", "home-search-panel",
     "page-search", "page-search-input", "page-search-panel",
     "disciplines-input", "library-input",

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traço de execução comentado — ciclo de instrução do Neander</title>
+<link rel="stylesheet" href="../material.css">
+<style>
+  :root { --h: 263; }
+  .traco td:first-child { white-space: nowrap; font-family: var(--mono); }
+  .traco td code { white-space: nowrap; }
+  .ciclo { font-family: var(--mono); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Organização de Computadores</span>
+  <h1>Traço de execução comentado</h1>
+  <p class="meta">Acompanhando o ciclo de instrução passo a passo · Unidade 2 · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  Quando um programa não faz o que deveria, a saída costuma ser olhar o código
+  de novo — e de novo, e de novo. É pouco eficaz. O método confiável é o
+  <strong>traço de execução</strong>: anotar o estado da máquina após cada
+  instrução e comparar com o que você esperava.
+</p>
+
+<p>
+  Este documento mostra o método aplicado a um programa pequeno, e depois usa a
+  mesma técnica para encontrar um defeito real.
+</p>
+
+<h2>1. O ciclo de instrução</h2>
+
+<p>
+  Antes de traçar, é preciso saber o que a máquina faz entre uma instrução e
+  outra. Todo processador repete o mesmo ciclo:
+</p>
+
+<pre class="ciclo"><code>┌─────────────────────────────────────────────┐
+│  BUSCA        REM ← PC                      │
+│               Read; PC ← PC + 1             │
+│               RI ← RDM                      │
+├─────────────────────────────────────────────┤
+│  DECODIFICA   examina o código em RI        │
+├─────────────────────────────────────────────┤
+│  EXECUTA      depende da instrução          │
+└─────────────────────────────────────────────┘
+          ↑                        │
+          └────────────────────────┘</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Detalhe que confunde muita gente</span>
+  <p>
+    O <code>PC</code> é incrementado <strong>durante a busca</strong>, antes de a
+    instrução ser executada. Por isso, quando um <code>JMP</code> é executado, o
+    <code>PC</code> já aponta para a instrução seguinte — e o desvio simplesmente
+    sobrescreve esse valor.
+  </p>
+</div>
+
+<h2>2. Traçando um programa correto</h2>
+
+<p>Programa: <code>z = x + y</code>, com <code>x = 10</code> e <code>y = 5</code>.</p>
+
+<pre><code>Endereço   Instrução      Comentário
+00h        LDA 80h        ; AC = x
+02h        ADD 81h        ; AC = x + y
+04h        STA 82h        ; z = AC
+06h        HLT
+
+80h: 10    81h: 5    82h: ?</code></pre>
+
+<p>
+  Cada instrução ocupa duas posições — uma para o código, outra para o operando.
+  Por isso os endereços avançam de dois em dois.
+</p>
+
+<div class="rolagem">
+<table class="traco">
+  <thead>
+    <tr><th>Passo</th><th>PC</th><th>Instrução</th><th>AC</th><th>N</th><th>Z</th><th>Memória alterada</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>inicial</td><td><code>00h</code></td><td>—</td><td><code>?</code></td><td>?</td><td>?</td><td>—</td></tr>
+    <tr><td>1</td><td><code>02h</code></td><td><code>LDA 80h</code></td><td><code>10</code></td><td>0</td><td>0</td><td>—</td></tr>
+    <tr><td>2</td><td><code>04h</code></td><td><code>ADD 81h</code></td><td><code>15</code></td><td>0</td><td>0</td><td>—</td></tr>
+    <tr><td>3</td><td><code>06h</code></td><td><code>STA 82h</code></td><td><code>15</code></td><td>0</td><td>0</td><td><code>82h = 15</code></td></tr>
+    <tr><td>4</td><td>—</td><td><code>HLT</code></td><td><code>15</code></td><td>0</td><td>0</td><td>—</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">Como ler esta tabela</span>
+  <p>
+    Cada linha mostra o estado <strong>depois</strong> da instrução indicada. O
+    <code>PC</code> já aponta para a próxima. Note que <code>STA</code> não
+    altera o acumulador nem os códigos de condição — ele apenas copia.
+  </p>
+</div>
+
+<h2>3. Encontrando um defeito com traço</h2>
+
+<p>
+  O programa a seguir deveria calcular o valor absoluto de <code>x</code>. Com
+  <code>x = −7</code>, o esperado é <code>7</code>. Mas ele devolve
+  <code>−7</code>.
+</p>
+
+<pre><code>Endereço   Instrução       Comentário do autor
+00h        LDA 80h         ; AC = x
+02h        JN  INVERTE     ; se negativo, troca o sinal
+04h        HLT
+
+06h  INVERTE:
+06h        NOT             ; AC = ~x
+08h        ADD 90h         ; AC = −x
+0Ah        HLT
+
+80h: −7    90h: 1</code></pre>
+
+<p>Vamos traçar com <code>x = −7</code>, que em binário é <code>11111001</code>:</p>
+
+<div class="rolagem">
+<table class="traco">
+  <thead>
+    <tr><th>Passo</th><th>PC</th><th>Instrução</th><th>AC</th><th>N</th><th>Z</th><th>Observação</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><code>02h</code></td><td><code>LDA 80h</code></td><td><code>−7</code></td><td>1</td><td>0</td><td>N = 1, como esperado</td></tr>
+    <tr><td>2</td><td><code>06h</code></td><td><code>JN INVERTE</code></td><td><code>−7</code></td><td>1</td><td>0</td><td>desviou corretamente</td></tr>
+    <tr><td>3</td><td><code>08h</code></td><td><code>NOT</code></td><td><code>6</code></td><td>0</td><td>0</td><td><code>~11111001 = 00000110</code></td></tr>
+    <tr><td>4</td><td><code>0Ah</code></td><td><code>ADD 90h</code></td><td><code>7</code></td><td>0</td><td>0</td><td>AC = 7 — correto!</td></tr>
+    <tr><td>5</td><td>—</td><td><code>HLT</code></td><td><code>7</code></td><td>0</td><td>0</td><td>parou</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">O defeito</span>
+  <p>
+    O cálculo está certo — o acumulador termina com <code>7</code>. O problema é
+    que <strong>o resultado nunca é gravado</strong>. Falta um
+    <code>STA 80h</code> antes do <code>HLT</code>. Ao consultar a memória depois
+    da execução, <code>80h</code> ainda contém <code>−7</code>.
+  </p>
+</div>
+
+<p>
+  Repare no que o traço revelou: o erro não estava na lógica de inversão, que
+  era o lugar "óbvio" para procurar. Estava na ausência de uma instrução de
+  escrita. Lendo o código, é fácil deslizar sobre essa falta; traçando o estado,
+  a discrepância aparece de imediato — AC correto, memória errada.
+</p>
+
+<h3>Versão corrigida</h3>
+
+<pre><code>00h        LDA 80h
+02h        JN  INVERTE
+04h        HLT
+
+06h  INVERTE:
+06h        NOT
+08h        ADD 90h
+0Ah        STA 80h       ; ← a instrução que faltava
+0Ch        HLT
+
+80h: −7    90h: 1</code></pre>
+
+<h2>4. Traçando um laço</h2>
+
+<p>
+  Em laços, não é preciso traçar todas as voltas. Trace <strong>a primeira, a
+  segunda e a última</strong>: isso revela tanto erros de inicialização quanto
+  erros de parada.
+</p>
+
+<p>Programa: somar 1 até <code>n</code>, com <code>n = 3</code>.</p>
+
+<div class="rolagem">
+<table class="traco">
+  <thead>
+    <tr><th>Volta</th><th>i (antes)</th><th>soma (antes)</th><th>soma (depois)</th><th>i (depois)</th><th>Z</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><code>3</code></td><td><code>0</code></td><td><code>3</code></td><td><code>2</code></td><td>0</td></tr>
+    <tr><td>2</td><td><code>2</code></td><td><code>3</code></td><td><code>5</code></td><td><code>1</code></td><td>0</td></tr>
+    <tr><td>3</td><td><code>1</code></td><td><code>5</code></td><td><code>6</code></td><td><code>0</code></td><td>0</td></tr>
+    <tr><td>4</td><td><code>0</code></td><td><code>6</code></td><td colspan="2">sai do laço</td><td>1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Resultado: <code>6</code>, que é <code>1 + 2 + 3</code>. A quarta linha é a
+  mais importante do traço — ela confirma que o laço <em>termina</em>. Um laço
+  cujo traço nunca chega a <code>Z = 1</code> é um laço infinito.
+</p>
+
+<h2>5. Roteiro para traçar seus programas</h2>
+
+<ol>
+  <li><strong>Antes de executar</strong>, escreva o resultado que você espera. Sem isso, você tende a aceitar como certo o que o simulador mostrar.</li>
+  <li>Monte a tabela com as colunas <code>PC</code>, <code>AC</code>, <code>N</code>, <code>Z</code> e memória alterada.</li>
+  <li>Avance <strong>uma instrução por vez</strong> no simulador, preenchendo uma linha por passo.</li>
+  <li>Pare na primeira linha que divergir do esperado — ali está o defeito, ou muito perto dele.</li>
+  <li>Em laços, trace a primeira, a segunda e a última volta.</li>
+  <li>Ao terminar, <strong>confira a memória</strong>, não só o acumulador. É onde mora o erro do exemplo da seção 3.</li>
+</ol>
+
+<div class="nota">
+  <span class="rotulo">Por que fazer no papel</span>
+  <p>
+    O simulador mostra o estado, mas não revela o que você <em>pensava</em> que
+    deveria acontecer. O traço escrito à mão torna explícita a sua expectativa —
+    e o defeito aparece justamente no ponto em que expectativa e realidade se
+    separam.
+  </p>
+</div>
+
+<footer>
+  Organização de Computadores · IFRS — Campus Rio Grande<br>
+  Material de apoio da Unidade 2. Ver também o <em>Guia de programação em
+  Assembly Neander</em> e a <em>Lista de exercícios</em>.
+</footer>
+
+</body>
+</html>

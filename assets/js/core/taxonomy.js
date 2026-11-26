@@ -78,6 +78,29 @@ export const TYPES = {
   link: { label: "Link", icon: "link", hue: 237 },
 };
 
+/**
+ * Um material pode estar publicado ou apenas anunciado. Dois campos opcionais
+ * de `data/` o deixam visível na página, porém **sem link**:
+ *
+ *   demo: true       → "Demonstrativo": exemplo de estrutura, não é material real.
+ *   enabled: false   → "Em breve": material real que ainda não foi postado.
+ *
+ * A diferença importa: `demo` descreve algo que nunca existirá como arquivo;
+ * `enabled: false` é uma promessa de publicação. Ausente, o item é clicável.
+ */
+
+/** true quando o material ainda não deve receber link. */
+export function isPending(resource) {
+  return Boolean(resource?.demo) || resource?.enabled === false;
+}
+
+/** Selo a exibir para um material pendente — null quando ele está publicado. */
+export function pendingBadge(resource) {
+  if (resource?.demo) return { label: "Demonstrativo", modifier: "demo" };
+  if (resource?.enabled === false) return { label: "Em breve", modifier: "soon" };
+  return null;
+}
+
 /** Tipo padrão quando o dado não informa (ou informa um tipo desconhecido). */
 const FALLBACK_TYPE = { label: "Link", icon: "link", hue: 237 };
 

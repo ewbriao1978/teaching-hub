@@ -1,0 +1,141 @@
+/**
+ * material.css — folha de estilo dos materiais didáticos em HTML.
+ *
+ * Usada pelos documentos de `docs/<DISCIPLINA>/`. Mantém a mesma lógica de cor
+ * do portal (OKLCH, tema claro) sem depender do CSS do site: cada material é
+ * um arquivo que o aluno pode baixar, abrir offline ou imprimir.
+ */
+
+:root {
+  --h: 263;                        /* matiz da disciplina; sobrescrita no HTML */
+  --tinta: oklch(26% 0.02 var(--h));
+  --tinta-fraca: oklch(46% 0.02 var(--h));
+  --fundo: oklch(99% 0.004 var(--h));
+  --caixa: oklch(97% 0.012 var(--h));
+  --borda: oklch(89% 0.02 var(--h));
+  --destaque: oklch(50% 0.16 var(--h));
+  --mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+  max-width: 54rem;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-wrap: pretty;
+}
+
+/* --- cabeçalho do material --- */
+.capa { border-bottom: 3px solid var(--destaque); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+.capa .disciplina {
+  font: 600 0.78rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--destaque);
+}
+.capa h1 { margin: 0.6rem 0 0.4rem; font-size: 1.85rem; line-height: 1.2; }
+.capa .meta { margin: 0; color: var(--tinta-fraca); font-size: 0.92rem; }
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--borda);
+  padding-bottom: 0.35rem;
+}
+h3 { margin: 1.75rem 0 0.5rem; font-size: 1.05rem; }
+
+p, li { text-wrap: pretty; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: 0.3rem 0; }
+
+code {
+  font: 0.88em var(--mono);
+  background: var(--caixa);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: 0.08em 0.32em;
+}
+
+pre {
+  background: var(--caixa);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--destaque);
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;          /* código largo rola dentro da caixa */
+  font: 0.85rem/1.55 var(--mono);
+}
+pre code { background: none; border: 0; padding: 0; font-size: 1em; }
+
+/* --- blocos didáticos --- */
+.nota, .atencao, .passo {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 6px;
+  background: var(--caixa);
+  border-left: 3px solid var(--destaque);
+}
+.atencao { border-left-color: oklch(55% 0.17 29); }
+.nota > :first-child, .atencao > :first-child, .passo > :first-child { margin-top: 0; }
+.nota > :last-child, .atencao > :last-child, .passo > :last-child { margin-bottom: 0; }
+.rotulo {
+  display: block;
+  font: 600 0.72rem/1 var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--destaque);
+  margin-bottom: 0.45rem;
+}
+.atencao .rotulo { color: oklch(48% 0.17 29); }
+
+/* --- tabelas --- */
+.rolagem { overflow-x: auto; margin: 1.25rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { border: 1px solid var(--borda); padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
+th { background: var(--caixa); font-weight: 600; }
+td code { white-space: nowrap; }
+
+/* --- exercícios --- */
+.exercicio {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #fff;
+}
+.exercicio h3 { margin-top: 0; }
+.exercicio .nivel {
+  float: right;
+  font: 600 0.7rem/1.6 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tinta-fraca);
+}
+details.gabarito { margin-top: 0.9rem; border-top: 1px dashed var(--borda); padding-top: 0.7rem; }
+details.gabarito summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--destaque);
+  font-size: 0.92rem;
+}
+details.gabarito[open] summary { margin-bottom: 0.6rem; }
+
+footer {
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borda);
+  color: var(--tinta-fraca);
+  font-size: 0.85rem;
+}
+
+@media print {
+  body { padding: 0; max-width: none; }
+  details.gabarito { break-inside: avoid; }
+  details.gabarito[open] summary { display: none; }
+  pre, .exercicio { break-inside: avoid; }
+}

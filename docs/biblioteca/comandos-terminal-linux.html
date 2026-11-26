@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folha de comandos essenciais do terminal</title>
+<link rel="stylesheet" href="../material.css">
+<style>
+  :root { --h: 63; }
+  .cmd td:first-child { white-space: nowrap; }
+  .cmd code { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Biblioteca técnica · Linux e Ubuntu</span>
+  <h1>Folha de comandos essenciais do terminal</h1>
+  <p class="meta">Referência de consulta rápida · Imprimível em 2 páginas</p>
+</header>
+
+<p>
+  Os comandos que aparecem no dia a dia das disciplinas. Não é um curso de
+  Linux: é a folha que você deixa aberta ao lado enquanto trabalha.
+</p>
+
+<h2>Navegação</h2>
+
+<div class="rolagem">
+<table class="cmd">
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>pwd</code></td><td>Mostra em que pasta você está</td></tr>
+    <tr><td><code>ls -la</code></td><td>Lista tudo, inclusive arquivos ocultos, com detalhes</td></tr>
+    <tr><td><code>cd pasta</code></td><td>Entra na pasta</td></tr>
+    <tr><td><code>cd ..</code></td><td>Sobe um nível</td></tr>
+    <tr><td><code>cd -</code></td><td>Volta à pasta anterior</td></tr>
+    <tr><td><code>cd</code></td><td>Vai para a sua pasta pessoal</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">Economize digitação</span>
+  <p>
+    <strong>Tab</strong> completa nomes de arquivo e de comando. Tab duas vezes
+    mostra as opções. Use sempre — além de rápido, evita erro de digitação em
+    nome de pasta.
+  </p>
+</div>
+
+<h2>Arquivos e pastas</h2>
+
+<div class="rolagem">
+<table class="cmd">
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>mkdir -p a/b/c</code></td><td>Cria a árvore inteira de pastas</td></tr>
+    <tr><td><code>touch arquivo</code></td><td>Cria arquivo vazio</td></tr>
+    <tr><td><code>cp origem destino</code></td><td>Copia</td></tr>
+    <tr><td><code>cp -r pasta destino</code></td><td>Copia pasta e conteúdo</td></tr>
+    <tr><td><code>mv origem destino</code></td><td>Move — e também é o comando de renomear</td></tr>
+    <tr><td><code>rm arquivo</code></td><td>Apaga</td></tr>
+    <tr><td><code>rm -r pasta</code></td><td>Apaga pasta e conteúdo</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Não existe lixeira</span>
+  <p>
+    <code>rm</code> apaga de vez. Não há como desfazer. Antes de um
+    <code>rm -r</code>, rode <code>ls</code> no mesmo caminho para ver o que
+    será removido.
+  </p>
+  <p>
+    E <strong>nunca</strong> digite <code>rm -rf /</code> ou
+    <code>rm -rf ~</code> — nem "para testar". O sistema obedece.
+  </p>
+</div>
+
+<h2>Ver conteúdo</h2>
+
+<div class="rolagem">
+<table class="cmd">
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>cat arquivo</code></td><td>Despeja o conteúdo inteiro</td></tr>
+    <tr><td><code>less arquivo</code></td><td>Abre paginado — <code>q</code> para sair, <code>/</code> para buscar</td></tr>
+    <tr><td><code>head -20 arquivo</code></td><td>Primeiras 20 linhas</td></tr>
+    <tr><td><code>tail -20 arquivo</code></td><td>Últimas 20 linhas</td></tr>
+    <tr><td><code>tail -f log</code></td><td>Acompanha o arquivo <strong>ao vivo</strong> — essencial para logs</td></tr>
+    <tr><td><code>wc -l arquivo</code></td><td>Conta linhas</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Buscar</h2>
+
+<div class="rolagem">
+<table class="cmd">
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>grep "texto" arquivo</code></td><td>Procura dentro do arquivo</td></tr>
+    <tr><td><code>grep -rn "texto" .</code></td><td>Procura em tudo, recursivo, mostrando a linha</td></tr>
+    <tr><td><code>grep -i "texto" a</code></td><td>Ignora maiúsculas</td></tr>
+    <tr><td><code>find . -name "*.js"</code></td><td>Procura arquivos por nome</td></tr>
+    <tr><td><code>find . -name "node_modules" -prune -o -name "*.js" -print</code></td><td>Idem, pulando <code>node_modules</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">O comando que mais economiza tempo</span>
+  <p>
+    <code>grep -rn "nomeDaFuncao" .</code> encontra todos os lugares onde algo é
+    usado no projeto. Vale mais que qualquer busca de editor quando você precisa
+    saber o impacto de uma mudança.
+  </p>
+</div>
+
+<h2>Encadear comandos</h2>
+
+<pre><code>comando1 | comando2      # a saída do primeiro vira entrada do segundo
+comando &gt; arquivo        # grava a saída (SUBSTITUI o arquivo)
+comando &gt;&gt; arquivo       # acrescenta ao final
+comando1 &amp;&amp; comando2     # roda o segundo só se o primeiro der certo</code></pre>
+
+<p>Combinando:</p>
+
+<pre><code># as 10 extensões mais comuns na pasta
+ls -R | grep -oE '\.[a-z]+$' | sort | uniq -c | sort -rn | head
+
+# quantos arquivos .js, sem contar dependências
+find . -name node_modules -prune -o -name "*.js" -print | wc -l</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Cuidado com <code>&gt;</code></span>
+  <p>
+    <code>comando &gt; arquivo.txt</code> <strong>apaga</strong> o conteúdo
+    anterior do arquivo antes de escrever. Para acrescentar, use
+    <code>&gt;&gt;</code>. Trocar um pelo outro é um erro comum e silencioso.
+  </p>
+</div>
+
+<h2>Processos e portas</h2>
+
+<div class="rolagem">
+<table class="cmd">
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>ps aux | grep node</code></td><td>Lista processos do Node</td></tr>
+    <tr><td><code>kill PID</code></td><td>Encerra o processo</td></tr>
+    <tr><td><code>kill -9 PID</code></td><td>Força o encerramento — último recurso</td></tr>
+    <tr><td><code>lsof -i :3000</code></td><td><strong>Quem está ocupando a porta 3000</strong></td></tr>
+    <tr><td><code>Ctrl + C</code></td><td>Interrompe o comando em execução</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">"Port 3000 already in use"</span>
+  <p>O erro mais frequente ao desenvolver. A solução em duas linhas:</p>
+<pre><code>lsof -i :3000          # descobre o PID
+kill -9 &lt;PID&gt;          # encerra</code></pre>
+</div>
+
+<h2>Permissões</h2>
+
+<pre><code>ls -l
+-rw-r--r--  1 eduardo eduardo  1234 nov 26 10:00 arquivo.txt
+ ↑└┬┘└┬┘└┬┘
+ │ │  │  └── outros:    leitura
+ │ │  └───── grupo:     leitura
+ │ └──────── dono:      leitura e escrita
+ └────────── tipo: - arquivo, d pasta, l atalho</code></pre>
+
+<div class="rolagem">
+<table class="cmd">
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>chmod +x script.sh</code></td><td>Torna executável</td></tr>
+    <tr><td><code>chmod 644 arquivo</code></td><td>Dono lê e escreve; demais só leem</td></tr>
+    <tr><td><code>chmod 755 pasta</code></td><td>Permissão usual de pasta</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Sobre <code>sudo</code></span>
+  <p>
+    <code>sudo</code> executa como administrador. Use apenas quando o comando
+    realmente exigir — instalar programa no sistema, por exemplo. Rodar o
+    projeto com <code>sudo</code> cria arquivos que depois você não consegue
+    editar sem <code>sudo</code> de novo. Nunca é a solução para "permissão
+    negada" no seu próprio projeto.
+  </p>
+</div>
+
+<h2>Atalhos do terminal</h2>
+
+<div class="rolagem">
+<table class="cmd">
+  <thead><tr><th>Atalho</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>Ctrl + C</code></td><td>Interrompe</td></tr>
+    <tr><td><code>Ctrl + L</code></td><td>Limpa a tela</td></tr>
+    <tr><td><code>Ctrl + R</code></td><td><strong>Busca no histórico</strong> — digite parte do comando</td></tr>
+    <tr><td><code>Ctrl + A</code> / <code>Ctrl + E</code></td><td>Início / fim da linha</td></tr>
+    <tr><td><code>↑</code> / <code>↓</code></td><td>Percorre comandos anteriores</td></tr>
+    <tr><td><code>!!</code></td><td>Repete o último comando (<code>sudo !!</code> é útil)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">Os três que mudam seu dia</span>
+  <p>
+    <strong>Tab</strong> (completar), <strong>Ctrl+R</strong> (buscar no
+    histórico) e <strong>Ctrl+C</strong> (interromper). Se você sair desta folha
+    usando só esses três, já valeu.
+  </p>
+</div>
+
+<footer>
+  Biblioteca técnica · Teaching Hub · IFRS — Campus Rio Grande<br>
+  Referência transversal às disciplinas.
+</footer>
+
+</body>
+</html>

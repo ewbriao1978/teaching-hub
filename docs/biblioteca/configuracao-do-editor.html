@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuração recomendada do editor</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 174; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Biblioteca técnica · Ferramentas de desenvolvimento</span>
+  <h1>Configuração recomendada do editor</h1>
+  <p class="meta">VS Code · Ajustes que poupam tempo e evitam discussão em trabalho de grupo</p>
+</header>
+
+<p>
+  Nenhum destes ajustes é obrigatório. Todos resolvem problemas que aparecem
+  com frequência nas entregas — especialmente os de formatação, que consomem
+  tempo de revisão sem acrescentar nada ao aprendizado.
+</p>
+
+<h2>Extensões</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Extensão</th><th>Por que instalar</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Prettier</strong></td><td>Formata ao salvar. Acaba com a divergência de estilo entre quem trabalha junto</td></tr>
+    <tr><td><strong>ESLint</strong></td><td>Aponta erro provável antes de executar</td></tr>
+    <tr><td><strong>EditorConfig</strong></td><td>Faz o editor respeitar as regras do projeto</td></tr>
+    <tr><td><strong>GitLens</strong></td><td>Mostra quem escreveu cada linha e quando</td></tr>
+    <tr><td><strong>Error Lens</strong></td><td>Exibe o erro na própria linha, sem passar o mouse</td></tr>
+    <tr><td><strong>REST Client</strong></td><td>Testa rotas a partir de um arquivo <code>.http</code> no repositório</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Por disciplina</h3>
+<ul>
+  <li><strong>Web:</strong> <em>Auto Rename Tag</em>, <em>Live Server</em>.</li>
+  <li><strong>Móvel:</strong> <em>ES7+ React/Redux snippets</em> — <code>rnfe</code> gera o esqueleto de um componente.</li>
+  <li><strong>Banco:</strong> <em>SQLTools</em>, com o driver do banco usado.</li>
+  <li><strong>Prisma:</strong> extensão oficial <em>Prisma</em>, para destaque e validação do schema.</li>
+</ul>
+
+<h2>Configurações</h2>
+
+<p>
+  <code>Ctrl + Shift + P</code> → "Preferences: Open User Settings (JSON)":
+</p>
+
+<pre><code>{
+  // --- formatação ---
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+
+  // --- deixa o problema visível ---
+  "editor.rulers": [80, 100],
+  "editor.renderWhitespace": "boundary",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+  // --- evita diferenças bobas entre sistemas ---
+  "files.eol": "\n",
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+
+  // --- legibilidade ---
+  "editor.fontSize": 14,
+  "editor.lineHeight": 1.6,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.guides.bracketPairs": "active",
+
+  // --- não poluir a busca ---
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.git": true
+  }
+}</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Os dois ajustes que mais importam</span>
+  <p>
+    <strong><code>files.eol: "\n"</code></strong> — o Windows usa um caractere
+    de fim de linha diferente do Linux e do macOS. Sem padronizar, o Git acusa
+    "todas as linhas mudaram" quando ninguém mudou nada. É a causa mais comum de
+    diff incompreensível em trabalho de grupo.
+  </p>
+  <p>
+    <strong><code>formatOnSave</code></strong> — elimina a revisão sobre
+    espaçamento e aspas. Sobra tempo para revisar o que importa.
+  </p>
+</div>
+
+<h2>Configuração por projeto</h2>
+
+<p>
+  Melhor que cada um ajustar o seu editor: versionar a configuração junto com o
+  projeto. Assim vale para a dupla inteira, inclusive para quem clonar depois.
+</p>
+
+<h3><code>.editorconfig</code></h3>
+<pre><code>root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false</code></pre>
+
+<h3><code>.vscode/extensions.json</code></h3>
+<pre><code>{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "editorconfig.editorconfig"
+  ]
+}</code></pre>
+
+<p>Quem abrir o projeto recebe a sugestão de instalar exatamente o que o time usa.</p>
+
+<h3><code>.prettierrc</code></h3>
+<pre><code>{
+  "semi": true,
+  "singleQuote": true,
+  "printWidth": 90,
+  "trailingComma": "es5"
+}</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Decidir uma vez, no começo</span>
+  <p>
+    Aspas simples ou duplas, ponto e vírgula ou não — qualquer escolha serve,
+    desde que seja <strong>uma só</strong> e esteja num arquivo versionado.
+    Dupla sem configuração comum produz commits em que metade do diff é
+    formatação, e a revisão fica impossível.
+  </p>
+</div>
+
+<h2>Atalhos que vale memorizar</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Atalho</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>Ctrl + P</code></td><td>Abre arquivo pelo nome</td></tr>
+    <tr><td><code>Ctrl + Shift + F</code></td><td>Busca em todo o projeto</td></tr>
+    <tr><td><code>F2</code></td><td><strong>Renomeia o símbolo em todos os arquivos</strong></td></tr>
+    <tr><td><code>F12</code></td><td>Vai até a definição</td></tr>
+    <tr><td><code>Alt + ↑ / ↓</code></td><td>Move a linha</td></tr>
+    <tr><td><code>Ctrl + D</code></td><td>Seleciona a próxima ocorrência — edição múltipla</td></tr>
+    <tr><td><code>Ctrl + /</code></td><td>Comenta ou descomenta</td></tr>
+    <tr><td><code>Ctrl + `</code></td><td>Abre o terminal integrado</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">F2 em vez de buscar e substituir</span>
+  <p>
+    <code>F2</code> renomeia entendendo a estrutura do código: troca a variável
+    certa e não encosta em textos que por acaso tenham o mesmo nome. Buscar e
+    substituir não distingue, e é fonte garantida de bug sutil.
+  </p>
+</div>
+
+<h2>Se o editor estiver lento</h2>
+<ul>
+  <li>Confira se <code>node_modules</code> está no <code>search.exclude</code>.</li>
+  <li>Desative extensões que você não usa — cada uma consome memória.</li>
+  <li>Evite abrir a pasta pessoal inteira; abra a pasta do projeto.</li>
+</ul>
+
+<footer>
+  Biblioteca técnica · Teaching Hub · IFRS — Campus Rio Grande<br>
+  As configurações por projeto valem para todas as disciplinas de desenvolvimento.
+</footer>
+
+</body>
+</html>

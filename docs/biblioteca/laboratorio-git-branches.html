@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roteiro de laboratório — fluxo com branches</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 41; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Biblioteca técnica · Git e GitHub</span>
+  <h1>Laboratório — fluxo de trabalho com branches</h1>
+  <p class="meta">Roteiro prático em dupla · Duração estimada: 1 aula</p>
+</header>
+
+<p>
+  Este laboratório simula o que acontece num trabalho em dupla: duas pessoas
+  mexendo no mesmo projeto ao mesmo tempo. Ao final, vocês terão provocado um
+  conflito de propósito e resolvido — que é a única forma de aprender a resolver.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Organização</span>
+  <p>
+    Em duplas. Uma pessoa cria o repositório e convida a outra como colaboradora
+    em <em>Settings → Collaborators</em>. As duas trabalham nas próprias
+    máquinas.
+  </p>
+</div>
+
+<h2>Etapa 1 — Repositório e primeiro commit</h2>
+
+<p><strong>Pessoa A:</strong></p>
+<pre><code>mkdir lab-git &amp;&amp; cd lab-git
+git init
+echo "# Laboratório de Git" &gt; README.md
+git add README.md
+git commit -m "Cria README do laboratório"
+
+# crie o repositório vazio no GitHub e então:
+git remote add origin git@github.com:USUARIO/lab-git.git
+git branch -M main
+git push -u origin main</code></pre>
+
+<p><strong>Pessoa B:</strong></p>
+<pre><code>git clone git@github.com:USUARIO/lab-git.git
+cd lab-git</code></pre>
+
+<h2>Etapa 2 — Cada uma em seu branch</h2>
+
+<div class="nota">
+  <span class="rotulo">Por que não trabalhar direto na main</span>
+  <p>
+    A <code>main</code> deve conter sempre uma versão que funciona. Trabalho em
+    andamento vive em branch separado. Assim, código quebrado nunca atrapalha
+    quem está em outra tarefa.
+  </p>
+</div>
+
+<p><strong>A</strong> cria o branch da sua tarefa:</p>
+<pre><code>git switch -c feat/lista-de-alunos
+
+cat &gt; alunos.js &lt;&lt;'FIM'
+const alunos = ['Ana', 'Bruno', 'Carla'];
+
+function listar() {
+  alunos.forEach((a) =&gt; console.log(a));
+}
+FIM
+
+git add alunos.js
+git commit -m "Adiciona listagem de alunos"
+git push -u origin feat/lista-de-alunos</code></pre>
+
+<p><strong>B</strong> faz o mesmo, em outro branch:</p>
+<pre><code>git switch -c feat/contador
+
+cat &gt; contador.js &lt;&lt;'FIM'
+function contar(lista) {
+  return lista.length;
+}
+FIM
+
+git add contador.js
+git commit -m "Adiciona função de contagem"
+git push -u origin feat/contador</code></pre>
+
+<h2>Etapa 3 — Integrar sem conflito</h2>
+
+<p>Pelo GitHub, <strong>A</strong> abre um Pull Request de <code>feat/lista-de-alunos</code> para <code>main</code>. <strong>B</strong> revisa e aprova. A funde.</p>
+
+<p>Depois, <strong>B</strong> atualiza sua cópia local:</p>
+<pre><code>git switch main
+git pull
+git switch feat/contador
+git merge main        # traz as novidades para o seu branch</code></pre>
+
+<div class="nota">
+  <span class="rotulo">O hábito que evita dor de cabeça</span>
+  <p>
+    Trazer a <code>main</code> para o seu branch com frequência faz os conflitos
+    aparecerem cedo e pequenos. Quem só integra no final enfrenta todos de uma
+    vez.
+  </p>
+</div>
+
+<h2>Etapa 4 — Provocar um conflito</h2>
+
+<p>Agora, de propósito: <strong>as duas</strong> editam a mesma linha do <code>README.md</code>.</p>
+
+<p><strong>A</strong>, na main:</p>
+<pre><code>git switch main
+echo "Projeto da disciplina de Git — turma da manhã" &gt; README.md
+git commit -am "Atualiza descrição do projeto"
+git push</code></pre>
+
+<p><strong>B</strong>, no seu branch, sem ter puxado:</p>
+<pre><code>git switch feat/contador
+echo "Projeto do laboratório — Git e GitHub" &gt; README.md
+git commit -am "Melhora descrição do README"
+git pull origin main</code></pre>
+
+<pre><code>CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+
+<h2>Etapa 5 — Resolver</h2>
+
+<p>Abra o arquivo. O Git marcou as duas versões:</p>
+
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Projeto do laboratório — Git e GitHub
+=======
+Projeto da disciplina de Git — turma da manhã
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</code></pre>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Marcador</th><th>Significa</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code></td><td>Começa a <strong>sua</strong> versão</td></tr>
+    <tr><td><code>=======</code></td><td>Separa as duas</td></tr>
+    <tr><td><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</code></td><td>Termina a versão <strong>que veio</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Resolver é editar o arquivo até ficar como deve ficar — e <strong>apagar as
+  três linhas de marcação</strong>. Você pode ficar com uma das versões, com as
+  duas, ou escrever uma terceira:
+</p>
+
+<pre><code>Projeto do laboratório de Git e GitHub — turma da manhã</code></pre>
+
+<pre><code>git add README.md
+git commit -m "Resolve conflito na descrição do README"
+git push</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">O erro que todo mundo comete uma vez</span>
+  <p>
+    Commitar com os marcadores <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> ainda no
+    arquivo. O código vai para o repositório quebrado. Antes de
+    <code>git add</code>, confira:
+  </p>
+<pre><code>grep -rn "&lt;&lt;&lt;&lt;&lt;&lt;&lt;" .</code></pre>
+</div>
+
+<h2>Etapa 6 — Desfazer</h2>
+
+<p>Situações comuns e o comando certo para cada uma:</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Situação</th><th>Comando</th></tr></thead>
+  <tbody>
+    <tr><td>Alterei e quero descartar (ainda sem add)</td><td><code>git restore arquivo</code></td></tr>
+    <tr><td>Dei <code>add</code> e me arrependi</td><td><code>git restore --staged arquivo</code></td></tr>
+    <tr><td>Commitei com mensagem errada</td><td><code>git commit --amend</code></td></tr>
+    <tr><td>Quero desfazer o último commit, mantendo as mudanças</td><td><code>git reset --soft HEAD~1</code></td></tr>
+    <tr><td>Commit já publicado e precisa ser revertido</td><td><code>git revert &lt;hash&gt;</code></td></tr>
+    <tr><td>Preciso trocar de branch no meio da tarefa</td><td><code>git stash</code> … <code>git stash pop</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">Nunca use <code>push --force</code> num branch compartilhado</span>
+  <p>
+    Ele reescreve o histórico no servidor e apaga o trabalho de quem já tinha
+    puxado. Para desfazer algo já publicado, use <code>git revert</code>, que
+    cria um commit novo revertendo o anterior — sem destruir o histórico.
+  </p>
+</div>
+
+<h2>Entrega</h2>
+
+<ol>
+  <li>Link do repositório.</li>
+  <li>Captura do grafo mostrando os dois branches e a fusão: <code>git log --oneline --graph --all</code></li>
+  <li>Captura do conflito antes de resolver.</li>
+  <li>Em um parágrafo: qual versão vocês escolheram no conflito e por quê.</li>
+</ol>
+
+<h2>Comandos que ficam</h2>
+
+<pre><code>git status                 # onde estou, o que mudou — use o tempo todo
+git log --oneline --graph  # o histórico visual
+git switch -c nome         # cria branch e vai para ele
+git switch nome            # troca de branch
+git pull                   # traz do servidor
+git push                   # envia para o servidor
+git diff                   # o que mudou e ainda não foi adicionado</code></pre>
+
+<footer>
+  Biblioteca técnica · Teaching Hub · IFRS — Campus Rio Grande<br>
+  Laboratório transversal às disciplinas de desenvolvimento.
+</footer>
+
+</body>
+</html>

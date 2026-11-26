@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo comentado — consumo de API com estados de carregamento</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 312; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Programação Móvel</span>
+  <h1>Consumo de API com estados de carregamento</h1>
+  <p class="meta">Exemplo comentado · Unidade 4 — Acesso a serviços web</p>
+</header>
+
+<p>
+  Buscar dados de uma API é fácil. O que separa um aplicativo tosco de um
+  aplicativo decente é o que acontece <strong>enquanto</strong> os dados não
+  chegam — e quando não chegam.
+</p>
+
+<h2>1. A versão ingênua</h2>
+
+<pre><code>function Lista() {
+  const [itens, setItens] = useState([]);
+
+  useEffect(() =&gt; {
+    fetch('https://api.exemplo.test/itens')
+      .then(r =&gt; r.json())
+      .then(setItens);
+  }, []);
+
+  return &lt;FlatList data={itens} renderItem={...} /&gt;;
+}</code></pre>
+
+<p>Funciona — quando tudo dá certo. O problema é tudo o mais:</p>
+
+<div class="atencao">
+  <span class="rotulo">O que esse código não trata</span>
+  <ul>
+    <li>Enquanto carrega, o usuário vê uma <strong>tela vazia</strong> e conclui que o aplicativo travou.</li>
+    <li>Se a rede falhar, a tela fica vazia <strong>para sempre</strong>, sem explicação.</li>
+    <li>Se a API responder uma lista vazia, é indistinguível de erro.</li>
+    <li>Se o usuário sair da tela antes da resposta, há atualização de estado em componente desmontado.</li>
+  </ul>
+</div>
+
+<h2>2. Os quatro estados</h2>
+
+<p>Toda busca de dados tem quatro desfechos possíveis, e cada um pede uma tela:</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Estado</th><th>O que mostrar</th></tr></thead>
+  <tbody>
+    <tr><td>Carregando</td><td>Indicador de progresso</td></tr>
+    <tr><td>Erro</td><td>Mensagem clara e um botão de tentar de novo</td></tr>
+    <tr><td>Vazio</td><td>Explicação de que não há nada — e, se couber, o que fazer</td></tr>
+    <tr><td>Sucesso</td><td>Os dados</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="nota">
+  <span class="rotulo">O estado "vazio" é o mais esquecido</span>
+  <p>
+    Uma lista vazia não é erro. Mostrar "Nenhum item cadastrado ainda" informa;
+    mostrar uma tela em branco deixa o usuário em dúvida se o aplicativo
+    quebrou.
+  </p>
+</div>
+
+<h2>3. A versão completa</h2>
+
+<pre><code>import { useEffect, useState, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, Pressable } from 'react-native';
+
+export default function Lista() {
+  const [itens, setItens] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState(null);
+
+  // useCallback para poder chamar também no botão "tentar de novo"
+  const carregar = useCallback(async (sinal) =&gt; {
+    try {
+      setCarregando(true);
+      setErro(null);
+
+      const resposta = await fetch('https://api.exemplo.test/itens', { signal: sinal });
+
+      // fetch NÃO rejeita em 404 ou 500 — é preciso checar
+      if (!resposta.ok) {
+        throw new Error(`Servidor respondeu ${resposta.status}`);
+      }
+
+      setItens(await resposta.json());
+    } catch (e) {
+      if (e.name !== 'AbortError') {      // cancelamento não é erro
+        setErro(e.message);
+      }
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  useEffect(() =&gt; {
+    const controlador = new AbortController();
+    carregar(controlador.signal);
+    return () =&gt; controlador.abort();     // cancela ao sair da tela
+  }, [carregar]);
+
+  // --- as quatro telas ---
+
+  if (carregando) {
+    return (
+      &lt;View style={estilos.centro}&gt;
+        &lt;ActivityIndicator size="large" /&gt;
+        &lt;Text style={estilos.aviso}&gt;Carregando…&lt;/Text&gt;
+      &lt;/View&gt;
+    );
+  }
+
+  if (erro) {
+    return (
+      &lt;View style={estilos.centro}&gt;
+        &lt;Text style={estilos.aviso}&gt;Não foi possível carregar.&lt;/Text&gt;
+        &lt;Text style={estilos.detalhe}&gt;{erro}&lt;/Text&gt;
+        &lt;Pressable onPress={() =&gt; carregar()} style={estilos.botao}&gt;
+          &lt;Text&gt;Tentar de novo&lt;/Text&gt;
+        &lt;/Pressable&gt;
+      &lt;/View&gt;
+    );
+  }
+
+  if (itens.length === 0) {
+    return (
+      &lt;View style={estilos.centro}&gt;
+        &lt;Text style={estilos.aviso}&gt;Nenhum item por aqui ainda.&lt;/Text&gt;
+      &lt;/View&gt;
+    );
+  }
+
+  return (
+    &lt;FlatList
+      data={itens}
+      keyExtractor={(item) =&gt; String(item.id)}
+      renderItem={({ item }) =&gt; (
+        &lt;View style={estilos.linha}&gt;
+          &lt;Text&gt;{item.titulo}&lt;/Text&gt;
+        &lt;/View&gt;
+      )}
+      refreshing={carregando}
+      onRefresh={() =&gt; carregar()}       // puxar para atualizar
+    /&gt;
+  );
+}</code></pre>
+
+<h2>4. Os três pontos que mais importam</h2>
+
+<h3>4.1 <code>fetch</code> não rejeita em erro HTTP</h3>
+
+<pre><code>// 404 e 500 NÃO caem no catch — fetch só rejeita em falha de rede
+if (!resposta.ok) throw new Error(`Servidor respondeu ${resposta.status}`);</code></pre>
+
+<p>
+  Sem essa verificação, o aplicativo tenta interpretar uma página de erro como
+  JSON e falha com uma mensagem confusa, bem longe da causa real.
+</p>
+
+<h3>4.2 Cancelar ao sair da tela</h3>
+
+<pre><code>const controlador = new AbortController();
+carregar(controlador.signal);
+return () =&gt; controlador.abort();</code></pre>
+
+<p>
+  Sem isso, o usuário que abre a tela e sai antes da resposta provoca uma
+  atualização de estado em componente já desmontado — vazamento de memória e
+  aviso no console.
+</p>
+
+<h3>4.3 <code>finally</code> para desligar o carregamento</h3>
+
+<pre><code>} finally {
+  setCarregando(false);   // roda tanto no sucesso quanto no erro
+}</code></pre>
+
+<p>
+  Se <code>setCarregando(false)</code> ficasse só no caminho de sucesso, uma
+  falha deixaria o indicador girando para sempre.
+</p>
+
+<h2>5. Exercício</h2>
+
+<div class="exercicio">
+  <span class="nivel">prático</span>
+  <h3>Adapte para a sua API</h3>
+  <p>
+    Pegue o repositório <code>DragonBallZReactNative2026</code>, que consome uma
+    API pública, e acrescente os quatro estados. Depois teste:
+  </p>
+  <ol>
+    <li><strong>Carregando:</strong> ative o modo avião antes de abrir a tela.</li>
+    <li><strong>Erro:</strong> troque a URL por um endereço inexistente.</li>
+    <li><strong>Vazio:</strong> force <code>setItens([])</code> após a resposta.</li>
+    <li><strong>Sucesso:</strong> o caminho normal.</li>
+  </ol>
+  <details class="gabarito">
+    <summary>Dica para testar o estado de carregamento com calma</summary>
+    <p>
+      Em rede boa, o indicador aparece por milissegundos. Para enxergá-lo,
+      acrescente uma pausa temporária antes do <code>fetch</code>:
+    </p>
+<pre><code>await new Promise(r =&gt; setTimeout(r, 2000));   // apagar depois do teste</code></pre>
+    <p>Não esqueça de remover antes de entregar.</p>
+  </details>
+</div>
+
+<footer>
+  Programação Móvel · IFRS — Campus Rio Grande<br>
+  Unidade 4 — Acesso a serviços web. Ver o repositório
+  <code>DragonBallZReactNative2026</code>.
+</footer>
+
+</body>
+</html>

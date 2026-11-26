@@ -81,8 +81,18 @@ const checaItem = (origem, item, exigeSecao) => {
   if (item.updated && !/^\d{4}-\d{2}-\d{2}$/.test(item.updated)) {
     erro(`data fora do formato AAAA-MM-DD em ${origem}/${item.title}`);
   }
-  if (!item.demo && !/^https?:\/\//.test(item.url)) {
-    erro(`item sem demo:true e sem URL real em ${origem}/${item.title}`);
+  // Item publicado precisa de destino real: ou uma URL http(s), ou um arquivo
+  // que exista no repositório (materiais em `docs/`, por exemplo). Itens com
+  // `demo: true` ou `enabled: false` são anunciados sem link — não têm destino
+  // a verificar.
+  const pendente = item.demo || item.enabled === false;
+  if (!pendente && !/^https?:\/\//.test(item.url)) {
+    const local = item.url && !/^(#|mailto:|data:)/.test(item.url);
+    if (!local) {
+      erro(`item sem demo:true e sem URL real em ${origem}/${item.title}`);
+    } else if (!fs.existsSync(path.join(ROOT, item.url))) {
+      erro(`arquivo local inexistente "${item.url}" em ${origem}/${item.title}`);
+    }
   }
   if (/^https?:\/\//.test(item.url)) urlsExternas.add(item.url);
 };

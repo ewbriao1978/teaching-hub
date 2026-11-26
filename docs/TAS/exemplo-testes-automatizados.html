@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo comentado — uma suíte de testes do zero</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 56; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Tópicos em Análise de Sistemas</span>
+  <h1>Uma suíte de testes do zero</h1>
+  <p class="meta">Exemplo comentado · Unidade de testes automatizados</p>
+</header>
+
+<p>
+  Vamos testar uma função de regra de negócio real — cálculo de desconto — e
+  acompanhar como os testes revelam defeitos que a leitura do código não revela.
+</p>
+
+<h2>1. O código a testar</h2>
+
+<pre><code>// desconto.js
+function calcularTotal(itens) {
+  const subtotal = itens.reduce((s, i) =&gt; s + i.preco * i.qtd, 0);
+
+  if (subtotal &gt; 100) {
+    return subtotal * 0.9;    // 10% acima de R$ 100
+  }
+  return subtotal;
+}
+
+module.exports = { calcularTotal };</code></pre>
+
+<p>Parece correto. Vamos descobrir.</p>
+
+<h2>2. O primeiro teste</h2>
+
+<pre><code>npm install --save-dev jest</code></pre>
+
+<pre><code>// desconto.test.js
+const { calcularTotal } = require('./desconto');
+
+test('soma itens sem desconto abaixo de R$ 100', () =&gt; {
+  // Arranjo
+  const itens = [{ preco: 30, qtd: 2 }];   // 60
+
+  // Ação
+  const total = calcularTotal(itens);
+
+  // Asserção
+  expect(total).toBe(60);
+});</code></pre>
+
+<pre><code>npx jest
+
+ PASS  ./desconto.test.js
+  ✓ soma itens sem desconto abaixo de R$ 100 (2 ms)</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Arranjo, ação, asserção</span>
+  <p>
+    Separar as três partes com linhas em branco não é estética: quando o teste
+    falha, você identifica em segundos se o problema é o dado de entrada, a
+    chamada ou a expectativa.
+  </p>
+</div>
+
+<h2>3. Os testes de borda — onde o defeito aparece</h2>
+
+<pre><code>test('não aplica desconto exatamente em R$ 100', () =&gt; {
+  expect(calcularTotal([{ preco: 100, qtd: 1 }])).toBe(100);
+});
+
+test('aplica desconto a partir de R$ 100,01', () =&gt; {
+  expect(calcularTotal([{ preco: 100.01, qtd: 1 }])).toBeCloseTo(90.009);
+});</code></pre>
+
+<p>Os dois passam. Mas agora a pergunta que importa:</p>
+
+<div class="atencao">
+  <span class="rotulo">A regra de negócio está certa?</span>
+  <p>
+    O código diz <code>&gt; 100</code>: em R$ 100 exatos <strong>não há</strong>
+    desconto. Mas o requisito dizia "desconto <em>a partir de</em> R$ 100", o
+    que significa <code>&gt;= 100</code>.
+  </p>
+  <p>
+    O teste passou porque foi escrito a partir do <strong>código</strong>, não
+    do <strong>requisito</strong>. Esse é o erro mais sutil de quem começa a
+    testar: o teste confirma o que o programa faz, em vez de verificar o que ele
+    deveria fazer.
+  </p>
+</div>
+
+<h3>A correção</h3>
+
+<pre><code>// o teste primeiro — e ele deve FALHAR
+test('aplica desconto exatamente em R$ 100', () =&gt; {
+  expect(calcularTotal([{ preco: 100, qtd: 1 }])).toBe(90);
+});</code></pre>
+
+<pre><code>  ✕ aplica desconto exatamente em R$ 100
+
+    Expected: 90
+    Received: 100</code></pre>
+
+<p>Agora sim, corrige-se o código:</p>
+
+<pre><code>if (subtotal &gt;= 100) {   // era &gt;</code></pre>
+
+<div class="nota">
+  <span class="rotulo">Por que vale ver o teste falhar</span>
+  <p>
+    Um teste que nunca falhou não provou nada — pode estar verificando a coisa
+    errada, ou nem estar rodando. Ver o vermelho antes do verde confirma que o
+    teste <em>é capaz</em> de detectar o problema.
+  </p>
+</div>
+
+<h2>4. Os casos que ninguém lembra</h2>
+
+<pre><code>test('carrinho vazio soma zero', () =&gt; {
+  expect(calcularTotal([])).toBe(0);
+});
+
+test('ignora quantidade zero', () =&gt; {
+  expect(calcularTotal([{ preco: 50, qtd: 0 }])).toBe(0);
+});
+
+test('rejeita preço negativo', () =&gt; {
+  expect(() =&gt; calcularTotal([{ preco: -10, qtd: 1 }]))
+    .toThrow('Preço inválido');
+});</code></pre>
+
+<p>O último falha: o código atual aceita preço negativo sem reclamar.</p>
+
+<pre><code>function calcularTotal(itens) {
+  for (const i of itens) {
+    if (i.preco &lt; 0) throw new Error('Preço inválido');
+  }
+  // ...
+}</code></pre>
+
+<h2>5. A armadilha dos centavos</h2>
+
+<pre><code>test('calcula desconto sobre valor quebrado', () =&gt; {
+  // 3 × 33,70 = 101,10 → com 10% = 90,99
+  expect(calcularTotal([{ preco: 33.70, qtd: 3 }])).toBe(90.99);
+});</code></pre>
+
+<pre><code>  ✕ Expected: 90.99
+    Received: 90.99000000000001</code></pre>
+
+<div class="atencao">
+  <span class="rotulo">Ponto flutuante não é decimal</span>
+  <p>
+    <code>0.1 + 0.2</code> não dá <code>0.3</code> em nenhuma linguagem que use
+    IEEE 754. Para dinheiro, há duas saídas: trabalhar em <strong>centavos
+    inteiros</strong>, ou comparar com tolerância:
+  </p>
+<pre><code>expect(total).toBeCloseTo(90.99, 2);   // 2 casas decimais</code></pre>
+  <p>
+    Em sistema financeiro real, a primeira opção é a correta. A segunda serve
+    para teste.
+  </p>
+</div>
+
+<h2>6. A suíte final</h2>
+
+<pre><code>describe('calcularTotal', () =&gt; {
+
+  describe('sem desconto', () =&gt; {
+    test('soma itens abaixo do limite', () =&gt; { /* … */ });
+    test('carrinho vazio soma zero',    () =&gt; { /* … */ });
+    test('ignora quantidade zero',      () =&gt; { /* … */ });
+  });
+
+  describe('com desconto', () =&gt; {
+    test('aplica exatamente no limite',  () =&gt; { /* … */ });
+    test('aplica acima do limite',       () =&gt; { /* … */ });
+    test('calcula sobre valor quebrado', () =&gt; { /* … */ });
+  });
+
+  describe('entradas inválidas', () =&gt; {
+    test('rejeita preço negativo', () =&gt; { /* … */ });
+  });
+
+});</code></pre>
+
+<p>
+  Agrupar com <code>describe</code> faz a saída do teste virar um relatório
+  legível do comportamento esperado:
+</p>
+
+<pre><code>  calcularTotal
+    sem desconto
+      ✓ soma itens abaixo do limite
+      ✓ carrinho vazio soma zero
+      ✓ ignora quantidade zero
+    com desconto
+      ✓ aplica exatamente no limite
+      ✓ aplica acima do limite
+      ✓ calcula sobre valor quebrado
+    entradas inválidas
+      ✓ rejeita preço negativo</code></pre>
+
+<h2>7. O que este exemplo mostrou</h2>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Teste</th><th>O que revelou</th></tr></thead>
+  <tbody>
+    <tr><td>Borda em R$ 100</td><td>Regra implementada ao contrário do requisito</td></tr>
+    <tr><td>Preço negativo</td><td>Ausência de validação de entrada</td></tr>
+    <tr><td>Valor quebrado</td><td>Limitação do ponto flutuante para dinheiro</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Três defeitos reais numa função de oito linhas que "parecia correta". É esse o
+  argumento a favor dos testes — não a cobertura, mas o que eles encontram.
+</p>
+
+<footer>
+  Tópicos em Análise de Sistemas · IFRS — Campus Rio Grande<br>
+  Unidade de testes automatizados. Ver o <em>Guia de verificação e validação</em>.
+</footer>
+
+</body>
+</html>

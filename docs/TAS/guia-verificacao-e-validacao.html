@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de verificação e validação</title>
+<link rel="stylesheet" href="../material.css">
+<style>:root { --h: 56; }</style>
+</head>
+<body>
+
+<header class="capa">
+  <span class="disciplina">Tópicos em Análise de Sistemas</span>
+  <h1>Verificação e validação</h1>
+  <p class="meta">Material de apoio · IFRS — Campus Rio Grande</p>
+</header>
+
+<p>
+  Duas perguntas diferentes, que soam iguais e são confundidas o tempo todo:
+</p>
+
+<div class="nota">
+  <span class="rotulo">A distinção que organiza tudo</span>
+  <ul>
+    <li><strong>Verificação:</strong> estamos construindo o produto <em>certo</em>… corretamente? <em>(Conformidade com a especificação.)</em></li>
+    <li><strong>Validação:</strong> estamos construindo o produto <em>certo</em>? <em>(Atendimento à necessidade real.)</em></li>
+  </ul>
+</div>
+
+<p>
+  Um sistema pode passar na verificação e falhar na validação: faz exatamente o
+  que foi especificado, e o que foi especificado não resolve o problema de
+  quem pediu. É a falha mais cara de todas, porque só aparece na entrega.
+</p>
+
+<h2>1. Por que a distinção importa</h2>
+
+<p>
+  Um exemplo concreto. O requisito diz: <em>"o sistema deve emitir relatório de
+  vendas mensais"</em>. A equipe implementa, testa, o relatório sai correto. A
+  verificação passou.
+</p>
+
+<p>
+  Na entrega, o gerente pergunta: <em>"e como comparo com o mesmo mês do ano
+  passado?"</em> Ninguém perguntou para que servia o relatório. A validação
+  falhou — e a correção agora custa dez vezes mais do que custaria na fase de
+  requisitos.
+</p>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Momento em que o defeito é encontrado</th><th>Custo relativo de corrigir</th></tr></thead>
+  <tbody>
+    <tr><td>Requisitos</td><td>1×</td></tr>
+    <tr><td>Projeto</td><td>5×</td></tr>
+    <tr><td>Codificação</td><td>10×</td></tr>
+    <tr><td>Teste</td><td>20×</td></tr>
+    <tr><td>Produção</td><td>100× ou mais</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Os números variam conforme o estudo, mas a ordem de grandeza é consistente na
+  literatura. A conclusão prática é sempre a mesma: <strong>antecipar a
+  descoberta do defeito é o que reduz custo</strong>.
+</p>
+
+<h2>2. Técnicas estáticas</h2>
+
+<p>Analisam o artefato <strong>sem executá-lo</strong>. Aplicam-se a requisitos, projeto e código.</p>
+
+<h3>2.1 Revisão por pares</h3>
+<p>Outra pessoa lê o que você escreveu. Simples e desproporcionalmente eficaz.</p>
+<ul>
+  <li>Revise <strong>no máximo 400 linhas</strong> por sessão; acima disso a atenção cai.</li>
+  <li>Sessões de até uma hora.</li>
+  <li>Revisa-se o <strong>artefato</strong>, não a pessoa.</li>
+</ul>
+
+<h3>2.2 Inspeção formal</h3>
+<p>Revisão com papéis definidos — moderador, autor, leitor, registrador — e checklist. Mais cara, reservada a partes críticas.</p>
+
+<h3>2.3 Análise estática automatizada</h3>
+<p>Ferramentas que examinam o código em busca de padrões problemáticos: variável não usada, condição sempre verdadeira, concatenação em consulta SQL.</p>
+
+<div class="nota">
+  <span class="rotulo">O que a ferramenta não vê</span>
+  <p>
+    Análise estática encontra <em>padrões suspeitos</em>, não erros de lógica de
+    negócio. Ela nunca vai apontar que a regra de desconto está invertida — isso
+    é trabalho de revisão humana e de teste.
+  </p>
+</div>
+
+<h2>3. Técnicas dinâmicas</h2>
+
+<p>Executam o sistema. É o que normalmente se chama de "testar".</p>
+
+<h3>3.1 A pirâmide de testes</h3>
+
+<pre><code>        ╱╲          E2E
+       ╱  ╲         poucos, lentos, frágeis
+      ╱────╲
+     ╱      ╲       Integração
+    ╱────────╲      alguns, médios
+   ╱          ╲
+  ╱────────────╲    Unidade
+ ╱______________╲   muitos, rápidos, estáveis</code></pre>
+
+<div class="rolagem">
+<table>
+  <thead><tr><th>Nível</th><th>O que verifica</th><th>Velocidade</th></tr></thead>
+  <tbody>
+    <tr><td>Unidade</td><td>Uma função isolada</td><td>milissegundos</td></tr>
+    <tr><td>Integração</td><td>Partes conversando — ex.: código e banco</td><td>segundos</td></tr>
+    <tr><td>Ponta a ponta</td><td>O fluxo completo, como o usuário faz</td><td>minutos</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="atencao">
+  <span class="rotulo">A pirâmide invertida</span>
+  <p>
+    Equipes que começam pelos testes de ponta a ponta acabam com uma suíte
+    lenta e instável, que falha por motivos alheios ao código — rede, tempo de
+    carregamento, dado mudado. O resultado previsível: ninguém confia mais na
+    suíte e todos ignoram os vermelhos.
+  </p>
+</div>
+
+<h3>3.2 Caixa-preta e caixa-branca</h3>
+<ul>
+  <li><strong>Caixa-preta:</strong> testa pela entrada e saída, sem olhar o código. Deriva dos requisitos.</li>
+  <li><strong>Caixa-branca:</strong> conhece a implementação e busca cobrir os caminhos internos.</li>
+</ul>
+
+<h3>3.3 Escolher casos de teste</h3>
+
+<p>Não se testa tudo — testa-se o que tem mais chance de falhar.</p>
+
+<p>
+  <strong>Partições de equivalência:</strong> se a idade válida vai de 18 a 65,
+  testar 30, 40 e 50 é redundante — pertencem à mesma classe. Um valor por
+  classe basta.
+</p>
+
+<p>
+  <strong>Análise de valores-limite:</strong> os defeitos concentram-se nas
+  bordas. Para a faixa 18–65, teste <strong>17, 18, 65 e 66</strong>. O erro
+  clássico é usar <code>&gt;</code> onde deveria ser <code>&gt;=</code> — e ele
+  só aparece exatamente na borda.
+</p>
+
+<h2>4. Validação: confirmar com quem pediu</h2>
+
+<p>Verificação se faz com documento e código. Validação se faz com <strong>pessoas</strong>.</p>
+
+<ul>
+  <li><strong>Protótipo</strong> antes de construir — barato de jogar fora.</li>
+  <li><strong>Critérios de aceitação</strong> escritos junto com o cliente, antes do desenvolvimento.</li>
+  <li><strong>Demonstração frequente</strong>: entregas curtas revelam desalinhamento cedo.</li>
+  <li><strong>Teste de aceitação</strong> conduzido por quem vai usar, não por quem desenvolveu.</li>
+</ul>
+
+<div class="nota">
+  <span class="rotulo">Critério de aceitação útil</span>
+  <p>
+    "O relatório deve ser rápido" não é critério — não dá para verificar.<br>
+    "O relatório de 12 meses deve abrir em menos de 3 segundos com 100 mil
+    registros" é critério: tem número, condição e é testável.
+  </p>
+</div>
+
+<h2>5. Lista de verificação</h2>
+
+<h3>Para requisitos</h3>
+<ul>
+  <li>Cada requisito é <strong>verificável</strong>? Existe um teste que decide se foi atendido?</li>
+  <li>Há ambiguidade? "Rápido", "amigável" e "robusto" precisam de número.</li>
+  <li>Requisitos conflitam entre si?</li>
+  <li>Para cada requisito, sabe-se <strong>quem</strong> o pediu e <strong>por quê</strong>?</li>
+</ul>
+
+<h3>Para código</h3>
+<ul>
+  <li>Os casos de borda estão testados — vazio, nulo, limite, negativo?</li>
+  <li>O caminho de erro é testado, ou só o caminho feliz?</li>
+  <li>Os testes rodam sem depender de ordem de execução?</li>
+  <li>Algum teste falha intermitentemente? Isso é defeito do teste, e corrói a confiança na suíte.</li>
+</ul>
+
+<h2>Para aprofundar</h2>
+<ul>
+  <li>KOSCIANSKI &amp; SOARES. <em>Qualidade de software</em>. Novatec — capítulos de V&amp;V.</li>
+  <li>PRESSMAN. <em>Engenharia de software</em>, 7. ed. — estratégias de teste.</li>
+  <li>SOMMERVILLE. <em>Engenharia de software</em>, 9. ed. — verificação e validação.</li>
+</ul>
+
+<footer>
+  Tópicos em Análise de Sistemas · IFRS — Campus Rio Grande<br>
+  Unidade de verificação e validação. Pré-requisito: Qualidade de Software.
+</footer>
+
+</body>
+</html>

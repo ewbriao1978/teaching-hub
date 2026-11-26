@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides — Componentes e estilização em React Native</title>
+<link rel="stylesheet" href="../slides.css">
+<style>:root { --h: 312; }</style>
+</head>
+<body>
+
+<section class="slide slide--capa ativo">
+  <span class="rotulo">Programação Móvel · Unidade 2</span>
+  <h1>Componentes e estilização</h1>
+  <p class="autor">Interfaces e interatividade em aplicativos móveis<br>Prof. Dr. Eduardo Wenzel Brião · IFRS — Campus Rio Grande</p>
+</section>
+
+<section class="slide">
+  <h2>Não é HTML</h2>
+  <p>Se você vem da web, a primeira tentação é escrever <code>&lt;div&gt;</code>.</p>
+<pre><code>&lt;div&gt;        →  &lt;View&gt;
+&lt;p&gt; &lt;span&gt;   →  &lt;Text&gt;
+&lt;img&gt;        →  &lt;Image&gt;
+&lt;input&gt;      →  &lt;TextInput&gt;
+&lt;button&gt;     →  &lt;Pressable&gt;</code></pre>
+  <div class="destaque">
+    <p>Esses componentes viram <strong>elementos nativos de verdade</strong> — não há navegador no meio.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A regra que pega todo mundo</h2>
+<pre><code>// errado — texto solto não existe
+&lt;View&gt;Olá turma&lt;/View&gt;
+
+// certo
+&lt;View&gt;
+  &lt;Text&gt;Olá turma&lt;/Text&gt;
+&lt;/View&gt;</code></pre>
+  <p class="pergunta">Todo texto vive dentro de <code>&lt;Text&gt;</code>. Sem exceção.</p>
+</section>
+
+<section class="slide">
+  <h2>Estilo é objeto, não arquivo</h2>
+<pre><code>import { StyleSheet, View, Text } from 'react-native';
+
+export default function App() {
+  return (
+    &lt;View style={styles.caixa}&gt;
+      &lt;Text style={styles.titulo}&gt;Olá&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  caixa:  { padding: 16, backgroundColor: '#fff' },
+  titulo: { fontSize: 20, fontWeight: '600' },
+});</code></pre>
+  <p>Sem CSS, sem cascata, sem seletores. Propriedades em <code>camelCase</code>.</p>
+</section>
+
+<section class="slide">
+  <h2>Sem unidade, sem herança</h2>
+  <ul>
+    <li><code>padding: 16</code> — não é px, é <em>densidade independente</em>. O sistema ajusta por tela.</li>
+    <li><strong>Estilo não é herdado.</strong> Definir <code>fontSize</code> na <code>View</code> não afeta os <code>Text</code> dentro dela.</li>
+  </ul>
+  <div class="destaque">
+    <p>A falta de herança incomoda no começo e evita surpresas depois: o que você vê no componente é o que vale.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Flexbox é o padrão</h2>
+  <p>Na web você ativa o flex. Aqui, <strong>toda <code>View</code> já é flex</strong>.</p>
+<pre><code>// diferença importante do padrão da web:
+flexDirection: 'column'   // ← padrão no React Native
+flexDirection: 'row'      // ← padrão no navegador</code></pre>
+  <p>Faz sentido: telas de celular são mais altas que largas.</p>
+</section>
+
+<section class="slide">
+  <h2>Centralizar</h2>
+<pre><code>const styles = StyleSheet.create({
+  container: {
+    flex: 1,                      // ocupa a tela toda
+    justifyContent: 'center',     // eixo principal (vertical)
+    alignItems: 'center',         // eixo cruzado (horizontal)
+  },
+});</code></pre>
+  <div class="destaque">
+    <p>
+      Com <code>flexDirection: 'row'</code> os dois trocam de eixo. Confundir
+      isso é a causa mais comum de "não consigo alinhar".
+    </p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Componente próprio</h2>
+<pre><code>function Cartao({ titulo, children }) {
+  return (
+    &lt;View style={styles.cartao}&gt;
+      &lt;Text style={styles.titulo}&gt;{titulo}&lt;/Text&gt;
+      {children}
+    &lt;/View&gt;
+  );
+}
+
+// uso
+&lt;Cartao titulo="Aula de hoje"&gt;
+  &lt;Text&gt;Componentes e estilização&lt;/Text&gt;
+&lt;/Cartao&gt;</code></pre>
+  <p>Uma função que devolve elementos. <code>props</code> entram, interface sai.</p>
+</section>
+
+<section class="slide">
+  <h2>Listas: nunca use <code>map</code></h2>
+<pre><code>// com 1000 itens, isto trava o aplicativo
+{itens.map(i =&gt; &lt;Item key={i.id} {...i} /&gt;)}
+
+// FlatList renderiza só o que está visível
+&lt;FlatList
+  data={itens}
+  keyExtractor={(item) =&gt; String(item.id)}
+  renderItem={({ item }) =&gt; &lt;Item {...item} /&gt;}
+/&gt;</code></pre>
+  <div class="destaque">
+    <p><strong>Por quê:</strong> <code>map</code> cria todos os elementos de uma vez. <code>FlatList</code> cria os visíveis e reaproveita conforme você rola.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Toque, não clique</h2>
+<pre><code>&lt;Pressable
+  onPress={() =&gt; setContador(c =&gt; c + 1)}
+  style={({ pressed }) =&gt; [
+    styles.botao,
+    pressed &amp;&amp; styles.botaoPressionado,   // retorno visual
+  ]}
+&gt;
+  &lt;Text&gt;Contar&lt;/Text&gt;
+&lt;/Pressable&gt;</code></pre>
+  <p>
+    Área de toque confortável: <strong>44 pontos</strong> de lado, no mínimo.
+    Dedo não é cursor.
+  </p>
+</section>
+
+<section class="slide">
+  <h2>Resumo</h2>
+  <div class="rolagem">
+  <table>
+    <thead><tr><th>Web</th><th>React Native</th></tr></thead>
+    <tbody>
+      <tr><td>CSS em arquivo</td><td>Objeto em <code>StyleSheet.create</code></td></tr>
+      <tr><td>Herança de estilo</td><td>Não existe</td></tr>
+      <tr><td><code>flex-direction: row</code></td><td><code>column</code> é o padrão</td></tr>
+      <tr><td>px, rem, %</td><td>Número sem unidade</td></tr>
+      <tr><td><code>map</code> para listas</td><td><code>FlatList</code></td></tr>
+      <tr><td>Clique</td><td>Toque, com área mínima</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Para a próxima aula</h2>
+  <ul>
+    <li>Faça a <em>Atividade — Tela de listagem</em>.</li>
+    <li>Explore o repositório <code>reactnative_flatlist_mycomponent</code>.</li>
+    <li>Teste seu layout em dois tamanhos de tela diferentes.</li>
+  </ul>
+  <div class="destaque">
+    <p><strong>Pense nisto:</strong> por que listas de redes sociais rolam suavemente com milhares de itens?</p>
+  </div>
+</section>
+
+<nav class="nav">
+  <button id="ant">← Anterior</button>
+  <span class="contador" id="contador">1 / 12</span>
+  <button id="prox">Próximo →</button>
+</nav>
+
+<script src="../slides.js"></script>
+
+</body>
+</html>
