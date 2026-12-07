@@ -20,9 +20,9 @@ export const site = {
 
   /** Texto de abertura da página inicial. */
   intro:
-    "Um ponto único de acesso às disciplinas, materiais didáticos, repositórios, " +
-    "videoaulas e documentação técnica usados em aula. Tudo organizado por " +
-    "disciplina e por tecnologia, com pesquisa global.",
+    "Um espaço centralizado para acessar disciplinas, materiais didáticos, "+ 
+    "videoaulas e documentação técnica, com organização e pesquisa por " + 
+    "disciplina e tecnologia." ,
 
   /**
    * Itens da navegação principal.

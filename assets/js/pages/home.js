@@ -53,7 +53,7 @@ render(
   )}</p>
 
     <h1 class="hero__title">
-      Materiais, código e documentação <em>em um só lugar</em>
+      Materiais de nossas aulas <em>em um só lugar</em>
     </h1>
 
     <p class="hero__lead">${esc(site.intro)}</p>
