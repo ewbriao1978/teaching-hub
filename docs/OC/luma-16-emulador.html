@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMA-16 · Emulador didático</title>
+<style>:root{--bg:#12141c;--panel:#1b1e2a;--panel2:#222638;--line:#2e3350;--txt:#e6e8f2;--dim:#8d93b3;--acc:#7c9cff;--ok:#3ddc84;--warn:#ffb84d;--err:#ff6370;--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--lh:20px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--acc);background:#2a2f48}button:disabled{opacity:.4;cursor:default}
+button.primary{background:#3d5afe;border-color:#3d5afe;color:#fff}button.primary:hover:not(:disabled){background:#5470ff}
+button.go{background:#1f7a46;border-color:#25a05a;color:#fff}button.stop{background:#8a5a14;border-color:#c48a2a;color:#fff}
+#examples{max-width:260px}select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:12px var(--mono)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0 8px 0 0;letter-spacing:.5px}header h1 span{color:var(--acc)}header h1 small{font-weight:400;color:var(--dim);font-size:12px;margin-left:6px}
+.sep{width:1px;height:24px;background:var(--line);margin:0 3px}.grow{flex:1}
+.speed{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,1fr) minmax(360px,660px);gap:8px;padding:8px}
+.col{min-height:0;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card>h2{margin:0;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);padding:6px 10px;background:var(--panel2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.card>h2 .grow{flex:1}.card>h2 button{padding:1px 8px;font-size:12px;text-transform:none;letter-spacing:0}
+/* editor */
+.editor{position:relative;flex:1;min-height:120px;display:flex;background:#0f111a;font:13px/var(--lh) var(--mono)}
+.gutter{width:54px;overflow:hidden;background:#151826;border-right:1px solid var(--line);user-select:none;flex:none}
+.gutter-in{padding:8px 0}.gl{height:var(--lh);display:flex;align-items:center;justify-content:flex-end;gap:5px;padding-right:6px;color:#5d6488;cursor:pointer}
+.gl:hover{color:var(--txt)}.gl i{width:9px;height:9px;border-radius:50%;flex:none}.gl.bp i{background:var(--err);box-shadow:0 0 6px var(--err)}.gl:hover:not(.bp) i{background:#ff637055}
+.gl.cur{color:var(--warn);font-weight:700}
+.code{position:relative;flex:1;overflow:hidden}
+.hl,.ta{position:absolute;inset:0;margin:0;padding:8px 10px;font:inherit;line-height:var(--lh);tab-size:4;white-space:pre}
+.hl{pointer-events:none;overflow:visible;min-width:100%;width:max-content}
+.ta{background:transparent;color:transparent;caret-color:#fff;border:0;outline:0;resize:none;overflow:auto;width:100%;height:100%}
+.ta::selection{background:#4a64c066}
+.ln{height:var(--lh);padding:0 10px;margin:0 -10px}.ln.cur{background:#ffd9602a;box-shadow:inset 3px 0 var(--warn)}.ln.bp{background:#ff637018}
+.ln.err{background:#ff63702a;box-shadow:inset 3px 0 var(--err)}.ln.warn{background:#ffb84d1c}
+.t-c{color:#6b7399;font-style:italic}.t-l{color:#ffb86c}.t-m{color:#8be9fd;font-weight:600}.t-d{color:#bd93f9}.t-r{color:#50fa7b}.t-n{color:#ff9bd5}.t-s{color:#f1fa8c}.t-k{color:#ffca85}.t-str{color:#f1fa8c}
+.probs{max-height:96px;overflow:auto;border-top:1px solid var(--line);font-size:13px}
+.probs div{padding:3px 10px;cursor:pointer;display:flex;gap:8px}.probs div:hover{background:var(--panel2)}.probs .e{color:var(--err)}.probs .w{color:var(--warn)}.probs .ok{color:var(--ok);cursor:default}
+.statusline{padding:4px 10px;font-size:12px;color:var(--dim);display:flex;gap:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+/* right column */
+.screenrow{display:flex;gap:10px;padding:10px;align-items:flex-start;flex-wrap:wrap}
+.screenwrap{position:relative;flex:none}
+#screen{display:block;width:384px;height:288px;image-rendering:pixelated;background:#000;border:3px solid #000;border-radius:6px;box-shadow:0 0 0 2px var(--line);outline:none}
+#screen:focus{box-shadow:0 0 0 2px var(--acc)}
+.screenhint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;opacity:.85}
+.pad{display:grid;grid-template-columns:repeat(3,38px);grid-auto-rows:38px;gap:4px}
+.pad button{padding:0;font-size:16px;touch-action:none;user-select:none}.pad button.on{background:var(--acc);color:#000}
+.pad .ab{display:flex;gap:6px;margin-top:6px;grid-column:1/-1}.pad .ab button{flex:1;width:auto}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.b-run{background:#1f7a46}.b-halt{background:#3b4166}.b-err{background:#8f2431}.b-wait{background:#7a5a14}.b-idle{background:#333a5c}
+.regs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px}
+.reg{background:#14172399;border:1px solid var(--line);border-radius:7px;padding:3px 8px;font:12px var(--mono)}.reg b{color:var(--acc);margin-right:4px}.reg small{color:var(--dim);display:block}
+.reg.chg{border-color:var(--warn);background:#ffd96022}
+.flags{display:flex;gap:6px;padding:0 10px 8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.lamp{width:34px;text-align:center;border-radius:6px;border:1px solid var(--line);font:700 12px var(--mono);padding:2px 0;color:#5d6488;background:#14172399}.lamp.on{background:#1f7a46;color:#fff;border-color:#25a05a}
+.regs2{padding:0 10px 8px;display:flex;gap:6px;flex-wrap:wrap}
+.console{font:12.5px var(--mono);background:#0b0d14;padding:6px 10px;margin:0;overflow:auto;flex:1;min-height:60px;white-space:pre-wrap;color:#cfe8cf}
+.conin{display:flex;border-top:1px solid var(--line)}.conin input{flex:1;background:#0f111a;border:0;padding:5px 10px;font:12.5px var(--mono);outline:none}.conin input:disabled{opacity:.5}.conin.ask input{box-shadow:inset 0 0 0 2px var(--warn)}
+/* tabs */
+.tabs{display:flex;background:var(--panel2);border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{padding:7px 13px;border:0;border-radius:0;background:none;color:var(--dim);border-bottom:2px solid transparent}.tab:hover{color:var(--txt)}.tab.on{color:var(--txt);border-bottom-color:var(--acc);background:var(--panel)}
+.pane{display:none;overflow:auto;flex:1;min-height:0;padding:10px}.pane.on{display:block}
+.bottom{flex:1;min-height:170px}
+.instbox{background:#14172399;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.instbox .asm{font:700 17px var(--mono);color:#8be9fd}.instbox .why{margin-top:6px}.instbox .meta{color:var(--dim);font-size:12px;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:3px 8px;border-bottom:1px solid #2a2f48;vertical-align:top}th{color:var(--dim);font-weight:600;position:sticky;top:-10px;background:var(--panel)}
+td.m{font-family:var(--mono)}td.mn{font:700 13px var(--mono);color:#8be9fd}
+.mem{font:12px var(--mono);border-collapse:collapse}.mem td,.mem th{padding:1px 6px;border:0}.mem td.a{color:var(--dim)}.mem td.v{cursor:default}
+.mem td.pc{background:var(--warn);color:#000}.mem td.sp{background:#7c9cff;color:#000}.mem td.rd{outline:1px solid #3ddc84}.mem td.wr{background:#ff8a1f;color:#000}.mem td.zero{color:#4a5073}
+.mem td.lab{color:#ffb86c}
+.memctl{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;font-size:13px}.memctl input[type=text]{width:80px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-family:var(--mono)}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid #fff4;vertical-align:middle;margin-right:6px}
+.refsearch{width:100%;padding:6px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;margin-bottom:8px}
+.help h3{margin:14px 0 4px;font-size:14px;color:var(--acc)}.help p,.help li{margin:3px 0}.help code,.pane code{font-family:var(--mono);background:#14172399;padding:0 4px;border-radius:4px;color:#ffca85}
+.help pre{background:#0f111a;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:12.5px var(--mono);overflow:auto}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2a2f48;border:1px solid var(--acc);padding:8px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}#toast.on{opacity:1}
+.drop{outline:3px dashed var(--acc);outline-offset:-6px}
+@media(max-width:980px){body{overflow:auto}main{grid-template-columns:1fr}.editor{min-height:340px}#screen{width:320px;height:240px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>LUMA<span>-16</span><small>emulador didático · IFRS</small></h1>
+  <select id="examples" title="Exemplos prontos"></select>
+  <div class="sep"></div>
+  <button id="btnAssemble" class="primary" title="F9 — traduz o assembly para código de máquina">⚙ Montar</button>
+  <button id="btnRun" class="go" title="F5">▶ Executar</button>
+  <button id="btnStep" title="F10 — executa uma única instrução">⏭ Passo</button>
+  <button id="btnReset" title="volta ao início do programa">⟲ Reiniciar</button>
+  <label class="speed">velocidade
+    <select id="speed" title="instruções por segundo"><option value="1">1 inst/s</option><option value="5">5 inst/s</option><option value="50">50 inst/s</option><option value="1000">1.000 inst/s</option><option value="0" selected>máxima</option></select></label>
+  <span class="grow"></span>
+  <label class="speed"><input type="checkbox" id="mute"> mudo</label>
+  <button id="btnOpen" title="abrir um arquivo .asm (ou arraste para o editor)">📂 Abrir</button>
+  <button id="btnSave" title="baixar como programa.asm">💾 Baixar</button>
+  <button id="btnCopy" title="copiar o código">📋 Copiar</button>
+  <input type="file" id="file" accept=".asm,.txt,text/plain" hidden>
+</header>
+<main>
+  <div class="col">
+    <section class="card" style="flex:1.25">
+      <h2>Programa <span id="dirty" style="color:var(--warn);text-transform:none;letter-spacing:0;font-weight:400"></span><span class="grow"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">clique no número da linha = ponto de parada</span></h2>
+      <div class="editor" id="editorBox"><div class="gutter" id="gutter"></div><div class="code"><div class="hl" id="hl"></div><textarea class="ta" id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
+      <div class="probs" id="probs"></div>
+      <div class="statusline"><span id="statline"></span><span>F9 montar · F5 executar · F10 passo</span></div>
+    </section>
+    <section class="card bottom" style="flex:1">
+      <div class="tabs">
+        <button class="tab" data-t="inst">Instrução</button><button class="tab" data-t="mem">Memória</button><button class="tab" data-t="list">Listagem</button><button class="tab" data-t="sym">Símbolos</button><button class="tab" data-t="ref">Referência</button><button class="tab" data-t="help">Ajuda</button>
+      </div>
+      <div class="pane" id="pane-inst"></div>
+      <div class="pane" id="pane-mem"></div>
+      <div class="pane" id="pane-list"><div id="listing"></div></div>
+      <div class="pane" id="pane-sym"><div id="symbols"></div></div>
+      <div class="pane" id="pane-ref"></div>
+      <div class="pane help" id="pane-help">
+        <h3>Como usar</h3>
+        <ol><li>Escolha um exemplo (ou escreva o seu) e clique em <b>Montar</b>: o montador traduz o texto em palavras de 16 bits e as coloca na memória.</li>
+        <li><b>Executar</b> roda o programa; <b>Passo</b> (F10) executa uma instrução por vez — veja a aba <b>Instrução</b> explicar o que vai acontecer e os registradores mudarem (em amarelo).</li>
+        <li>Clique no número de uma linha para pôr um <b>ponto de parada</b>; o programa pausa antes de executar essa linha.</li>
+        <li>Para jogar: clique na tela e use <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> (ou WASD), <kbd>Espaço</kbd> = A, <kbd>Enter</kbd> = B. No celular, use os botões ao lado da tela.</li>
+        <li>Para <code>SYS_LER_INT</code>, digite o número no campo do console e tecle Enter.</li></ol>
+        <h3>Esqueleto de um programa</h3>
+<pre>        .equ  VIDAS, 3          ; constante com nome
+inicio: LI    R7, vars          ; R7 = endereço da tabela de variáveis
+laco:   LDI   R0, COR_VERDE     ; R0 = argumento
+        SYS   SYS_CLS           ; chamada de sistema: limpa a tela
+        SYS   SYS_QUADRO        ; mostra o desenho e espera 1/30 s
+        JMP   laco
+vars:   .space 4                ; reserva 4 palavras</pre>
+        <h3>Regras da linguagem</h3>
+        <ul><li>Comentário começa com <code>;</code>. Rótulo termina com <code>:</code>. Números: <code>10</code>, <code>-5</code>, <code>0xFF</code>, <code>0b1010</code>, <code>'A'</code>.</li>
+        <li>Diretivas: <code>.org</code>, <code>.equ nome, valor</code>, <code>.word</code>, <code>.space n</code>, <code>.string "texto"</code>.</li>
+        <li><code>LDI</code> carrega só −128..127; para valores maiores ou endereços use <code>LI</code>.</li>
+        <li>Memória: <code>LD rd, [rs+deslocamento]</code> e <code>ST rs, [rb+deslocamento]</code> (deslocamento de −16 a 15).</li>
+        <li>Desvios condicionais olham os <b>flags</b> da última comparação/operação (<code>CMP</code>, <code>ADD</code>…): <code>CMPI R1, 10</code> / <code>BLT menor</code>.</li></ul>
+        <h3>Teclas</h3><p><kbd>F9</kbd> montar · <kbd>F5</kbd> executar · <kbd>F10</kbd> passo · <kbd>Esc</kbd> pausar · <kbd>Tab</kbd> no editor = 4 espaços.</p>
+        <p style="color:var(--dim)">Seu código é salvo automaticamente neste navegador. Use <b>Baixar</b>/<b>Copiar</b> para guardar uma cópia.</p>
+      </div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h2>Tela 64×48 · 16 cores <span class="grow"></span><span class="badge b-idle" id="badge">sem programa</span></h2>
+      <div class="screenrow">
+        <div class="screenwrap"><canvas id="screen" tabindex="0" aria-label="Tela do LUMA-16"></canvas><div class="screenhint">clique na tela para jogar com o teclado</div></div>
+        <div class="pad" id="pad"><span></span><button data-m="1" aria-label="cima">▲</button><span></span><button data-m="4" aria-label="esquerda">◀</button><button data-m="2" aria-label="baixo">▼</button><button data-m="8" aria-label="direita">▶</button><div class="ab"><button data-m="16">A</button><button data-m="32">B</button></div></div>
+      </div>
+    </section>
+    <section class="card"><h2>CPU</h2><div id="regs"></div></section>
+    <section class="card" style="flex:1;min-height:150px"><h2>Console <span class="grow"></span><button id="btnClear">limpar</button></h2><pre class="console" id="conout"></pre><div class="conin" id="coninWrap"><input id="conin" placeholder="entrada para SYS_LER_INT (Enter envia)" autocomplete="off" spellcheck="false"></div></section>
+  </div>
+</main>
+<div id="toast"></div>
+<script>/**
+ * LUMA-16 · 01-isa.js · CAMADA ISA (Instruction Set Architecture)
+ * ===============================================================
+ *
+ * Esta camada descreve **o que a LUMA-16 é**, sem nenhum código que a "rode":
+ * formatos de instrução, opcodes, condições de desvio, chamadas de sistema (SYS),
+ * paleta de cores, teclas e constantes da arquitetura. É a tradução, em JavaScript,
+ * do datasheet em PDF.
+ *
+ * Ela não depende de nenhuma outra camada. O montador, a CPU, o desmontador e a interface
+ * dependem dela. Por isso o datasheet fica em UM só lugar: para criar ou mudar uma
+ * instrução, comece pela tabela `OPCODE_LIST` abaixo.
+ *
+ * Os formatos de instrução (todas têm 16 bits):
+ *
+ *   R:  ooooo rrr sss 00000      registradores        (ADD R1, R2)
+ *   I:  ooooo rrr iiiiiiii       registrador + imm8   (LDI R1, 10)
+ *   M:  ooooo rrr sss fffff      memória: rs + off5   (LD R1, [R7+3])
+ *   B:  ooooo ccc dddddddd       desvio condicional   (BNE laco)
+ *   J:  ooooo ddddddddddd        salto / chamada      (JMP laco)
+ *   S:  ooooo 000 nnnnnnnn       chamada de sistema   (SYS SYS_PLOT)
+ *
+ *   o = opcode (5 bits)  r = rd  s = rs  c = condição  i/d/f/n = constantes e deslocamentos
+ */
+(function (global) {
+  'use strict';
+
+  const LUMA = (global.LUMA = global.LUMA || {});
+
+  // ------------------------------------------------------------------ constantes
+  /** Constantes fundamentais. Nenhum "número mágico" deve aparecer fora daqui. */
+  const Architecture = Object.freeze({
+    WORD_BITS: 16,
+    WORD_MASK: 0xFFFF,
+    /** Palavras de memória: endereços de 0x0000 a 0xFFFF (128 KiB). */
+    MEMORY_WORDS: 65536,
+    REGISTER_COUNT: 8,
+    SCREEN_WIDTH: 64,
+    SCREEN_HEIGHT: 48,
+    COLOR_COUNT: 16,
+    /** Duração de um quadro de animação (≈ 30 quadros por segundo). */
+    FRAME_MILLIS: 33,
+  });
+
+  // ------------------------------------------------------------------ bits
+  /**
+   * Pequenas operações com bits. O JavaScript guarda números em 32 bits (ou em ponto
+   * flutuante); a LUMA-16 só tem 16. Estas funções "cortam" ou "interpretam com sinal".
+   */
+  const Bits = Object.freeze({
+    /** Mantém só os 16 bits baixos (0..65535). */
+    u16: (v) => v & 0xFFFF,
+    /** Interpreta os 16 bits baixos em complemento de dois (−32768..32767). */
+    s16: (v) => (v << 16) >> 16,
+    /** Estende o sinal de um campo de `bits` bits. signExtend(0xFE, 8) === -2. */
+    signExtend: (v, bits) => (v << (32 - bits)) >> (32 - bits),
+    /** Extrai o campo de bits [hi..lo] (inclusive). */
+    field: (word, hi, lo) => (word >>> lo) & ((1 << (hi - lo + 1)) - 1),
+    /** "79FF" (4 dígitos, sem prefixo). */
+    hex4: (v) => (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0'),
+    /** "0x79FF". */
+    hex16: (v) => '0x' + (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0'),
+    /** Binário com largura fixa. */
+    bin: (v, width) => (v & ((1 << width) - 1)).toString(2).padStart(width, '0'),
+    /** 16 bits em grupos de 4: "0010 0001 0100 0000". */
+    bin16: (v) => (v & 0xFFFF).toString(2).padStart(16, '0').replace(/(.{4})(?=.)/g, '$1 '),
+  });
+
+  // ------------------------------------------------------------------ opcodes
+  /**
+   * Os formatos de operandos "como se escreve" a instrução em assembly:
+   *   NONE        RET            RD        PUSH R1
+   *   RD_RS       ADD R1, R2     RD_IMM    LDI R1, 10
+   *   RD_MEM      LD R1, [R7+3]  TARGET    JMP laco
+   *   SYS_NUMBER  SYS SYS_PLOT
+   * `imm` diz como o campo imediato é interpretado: 'signed' (−128..127),
+   * 'unsigned' (0..255) ou 'shift' (0..15).
+   * Marcadores usados em `text`: {rd} {rs} {imm} {addr} {target} {cond}.
+   */
+  function op(code, mnemonic, format, operands, flags, syntax, summary, text, imm) {
+    return Object.freeze({ code, mnemonic, format, operands, flags, syntax, summary, text, imm: imm || null });
+  }
+
+  /** O catálogo das 29 instruções. FONTE DA VERDADE da ISA. */
+  const OPCODE_LIST = Object.freeze([
+    op(0x00, 'NOP', 'R', 'NONE', '—', 'NOP', 'não faz nada',
+      'Não faz nada. Só avança para a próxima instrução.'),
+    op(0x01, 'MOV', 'R', 'RD_RS', '—', 'MOV rd, rs', 'rd ← rs',
+      'Copia {rs} para {rd}.'),
+    op(0x02, 'LDI', 'I', 'RD_IMM', '—', 'LDI rd, imm8', 'rd ← imm8 (com sinal, −128..127)',
+      'Carrega a constante {imm} em {rd} (constante de 8 bits com sinal: −128 a 127).', 'signed'),
+    op(0x03, 'LUI', 'I', 'RD_IMM', '—', 'LUI rd, imm8', 'rd ← (imm8 << 8) | (rd & 0xFF)',
+      'Troca o byte ALTO de {rd} por {imm}, mantendo o byte baixo. Junto com LDI forma constantes de 16 bits.', 'unsigned'),
+    op(0x04, 'ADD', 'R', 'RD_RS', 'Z N C V', 'ADD rd, rs', 'rd ← rd + rs',
+      'Soma {rs} em {rd}: {rd} ← {rd} + {rs}. Atualiza Z, N, C (vai-um) e V.'),
+    op(0x05, 'SUB', 'R', 'RD_RS', 'Z N C V', 'SUB rd, rs', 'rd ← rd − rs',
+      'Subtrai {rs} de {rd}: {rd} ← {rd} − {rs}. Atualiza Z, N, C (empresta-um) e V.'),
+    op(0x06, 'MUL', 'R', 'RD_RS', 'Z N', 'MUL rd, rs', 'rd ← rd × rs (16 bits baixos)',
+      'Multiplica: {rd} ← {rd} × {rs} (guarda só os 16 bits de baixo). Atualiza Z e N.'),
+    op(0x07, 'DIV', 'R', 'RD_RS', 'Z N', 'DIV rd, rs', 'rd ← rd ÷ rs (com sinal)',
+      'Divide com sinal: {rd} ← {rd} ÷ {rs}, truncando em direção a zero. Dividir por zero para a máquina.'),
+    op(0x08, 'MOD', 'R', 'RD_RS', 'Z N', 'MOD rd, rs', 'rd ← resto de rd ÷ rs',
+      'Resto da divisão com sinal: {rd} ← {rd} mod {rs}. Dividir por zero para a máquina.'),
+    op(0x09, 'AND', 'R', 'RD_RS', 'Z N', 'AND rd, rs', 'rd ← rd AND rs',
+      'E bit a bit: {rd} ← {rd} AND {rs}. Muito usado para testar bits com uma máscara.'),
+    op(0x0A, 'OR', 'R', 'RD_RS', 'Z N', 'OR rd, rs', 'rd ← rd OR rs',
+      'OU bit a bit: {rd} ← {rd} OR {rs}.'),
+    op(0x0B, 'XOR', 'R', 'RD_RS', 'Z N', 'XOR rd, rs', 'rd ← rd XOR rs',
+      'OU exclusivo bit a bit: {rd} ← {rd} XOR {rs}.'),
+    op(0x0C, 'NOT', 'R', 'RD_RS', 'Z N', 'NOT rd, rs', 'rd ← NOT rs',
+      'Inverte todos os bits de {rs} e guarda em {rd}.'),
+    op(0x0D, 'SHL', 'I', 'RD_IMM', 'Z N C', 'SHL rd, n', 'rd ← rd << n (n = 0..15)',
+      'Desloca {rd} para a esquerda {imm} bit(s): equivale a multiplicar por 2^{imm}.', 'shift'),
+    op(0x0E, 'SHR', 'I', 'RD_IMM', 'Z N C', 'SHR rd, n', 'rd ← rd >> n (lógico, n = 0..15)',
+      'Desloca {rd} para a direita {imm} bit(s), entrando zeros: divide por 2^{imm} (sem sinal).', 'shift'),
+    op(0x0F, 'ADDI', 'I', 'RD_IMM', 'Z N C V', 'ADDI rd, imm8', 'rd ← rd + imm8 (com sinal)',
+      'Soma a constante {imm} em {rd}: {rd} ← {rd} + {imm}. (INC e DEC são ADDI com +1 e −1.)', 'signed'),
+    op(0x10, 'CMP', 'R', 'RD_RS', 'Z N C V', 'CMP rd, rs', 'calcula rd − rs, só atualiza os flags',
+      'Compara {rd} com {rs}: calcula {rd} − {rs}, mas só atualiza os flags (o resultado é descartado).'),
+    op(0x11, 'CMPI', 'I', 'RD_IMM', 'Z N C V', 'CMPI rd, imm8', 'calcula rd − imm8, só atualiza os flags',
+      'Compara {rd} com a constante {imm}: só atualiza os flags.', 'signed'),
+    op(0x12, 'LD', 'M', 'RD_MEM', '—', 'LD rd, [rs+off]', 'rd ← MEM[rs + off]  (off = −16..15)',
+      'Lê da memória: {rd} ← MEM[{addr}].', 'signed'),
+    op(0x13, 'ST', 'M', 'RD_MEM', '—', 'ST rd, [rs+off]', 'MEM[rs + off] ← rd  (off = −16..15)',
+      'Escreve na memória: MEM[{addr}] ← {rd}.', 'signed'),
+    op(0x14, 'PUSH', 'R', 'RD', '—', 'PUSH rd', 'SP ← SP − 1; MEM[SP] ← rd',
+      'Empilha {rd}: SP ← SP − 1 e MEM[SP] ← {rd}.'),
+    op(0x15, 'POP', 'R', 'RD', '—', 'POP rd', 'rd ← MEM[SP]; SP ← SP + 1',
+      'Desempilha para {rd}: {rd} ← MEM[SP] e SP ← SP + 1.'),
+    op(0x16, 'Bcc', 'B', 'TARGET', '—', 'Bcc destino', 'se cc: PC ← PC + 1 + off8',
+      'Desvio condicional: se {cond}, salta para {target}; senão segue para a próxima instrução.', 'signed'),
+    op(0x17, 'JMP', 'J', 'TARGET', '—', 'JMP destino', 'PC ← PC + 1 + off11',
+      'Salta sempre para {target}.', 'signed'),
+    op(0x18, 'CALL', 'J', 'TARGET', '—', 'CALL destino', 'SP ← SP − 1; MEM[SP] ← PC; PC ← PC + 1 + off11',
+      'Chama a sub-rotina em {target}: empilha o endereço de retorno e salta.', 'signed'),
+    op(0x19, 'JR', 'R', 'RD', '—', 'JR rd', 'PC ← rd',
+      'Salta para o endereço que está em {rd} (alcança qualquer endereço).'),
+    op(0x1A, 'RET', 'R', 'NONE', '—', 'RET', 'PC ← MEM[SP]; SP ← SP + 1',
+      'Retorna de uma sub-rotina: desempilha o endereço de retorno para o PC.'),
+    op(0x1B, 'SYS', 'S', 'SYS_NUMBER', '—', 'SYS n', 'chama o serviço de sistema n',
+      'Pede ao sistema um serviço.', 'unsigned'),
+    op(0x1C, 'HLT', 'R', 'NONE', '—', 'HLT', 'para a máquina',
+      'Para a máquina.'),
+  ]);
+
+  const OPCODES = Object.freeze(Object.fromEntries(OPCODE_LIST.map((o) => [o.mnemonic, o])));
+  const OPCODE_BY_CODE = new Array(32).fill(null);
+  OPCODE_LIST.forEach((o) => { OPCODE_BY_CODE[o.code] = o; });
+
+  /** Códigos de opcode com nome, para a CPU (switch legível). */
+  const OP = Object.freeze(Object.fromEntries(OPCODE_LIST.map((o) => [o.mnemonic === 'Bcc' ? 'B' : o.mnemonic, o.code])));
+
+  // ------------------------------------------------------------------ condições
+  /** As 8 condições dos desvios condicionais (campo cc do formato B). */
+  const CONDITION_LIST = Object.freeze([
+    { code: 0, mnemonic: 'BEQ', flags: 'Z = 1', meaning: 'igual (Z = 1)', use: 'rd = rs (igual)' },
+    { code: 1, mnemonic: 'BNE', flags: 'Z = 0', meaning: 'diferente (Z = 0)', use: 'rd ≠ rs (diferente)' },
+    { code: 2, mnemonic: 'BLT', flags: 'N ≠ V', meaning: 'menor, com sinal (N ≠ V)', use: 'rd < rs, com sinal' },
+    { code: 3, mnemonic: 'BGE', flags: 'N = V', meaning: 'maior ou igual, com sinal (N = V)', use: 'rd ≥ rs, com sinal' },
+    { code: 4, mnemonic: 'BGT', flags: 'Z = 0 e N = V', meaning: 'maior, com sinal (Z = 0 e N = V)', use: 'rd > rs, com sinal' },
+    { code: 5, mnemonic: 'BLE', flags: 'Z = 1 ou N ≠ V', meaning: 'menor ou igual, com sinal (Z = 1 ou N ≠ V)', use: 'rd ≤ rs, com sinal' },
+    { code: 6, mnemonic: 'BLO', flags: 'C = 1', meaning: 'menor, sem sinal (C = 1)', use: 'rd < rs, sem sinal (lower)' },
+    { code: 7, mnemonic: 'BHS', flags: 'C = 0', meaning: 'maior ou igual, sem sinal (C = 0)', use: 'rd ≥ rs, sem sinal (higher or same)' },
+  ]);
+  const CONDITION_BY_MNEMONIC = Object.freeze(Object.fromEntries(CONDITION_LIST.map((c) => [c.mnemonic, c])));
+
+  /**
+   * Avalia uma condição olhando os flags. `f` é um objeto { z, n, c, v } de booleanos.
+   * @returns {boolean} true se o desvio deve ser tomado.
+   */
+  function testCondition(code, f) {
+    switch (code & 7) {
+      case 0: return f.z;
+      case 1: return !f.z;
+      case 2: return f.n !== f.v;
+      case 3: return f.n === f.v;
+      case 4: return !f.z && f.n === f.v;
+      case 5: return f.z || f.n !== f.v;
+      case 6: return f.c;
+      default: return !f.c;
+    }
+  }
+
+  // ------------------------------------------------------------------ chamadas de sistema
+  /** Tabela das chamadas de sistema. O símbolo para usar no assembly é `SYS_<nome>`. */
+  const SYSTEM_CALL_LIST = Object.freeze([
+    ['SAIR', 0, 'Encerra o programa.', '—', '—', 'Sistema'],
+    ['CLS', 1, 'Preenche a tela inteira com uma cor.', 'R0 = cor', '—', 'Vídeo'],
+    ['COR', 2, 'Escolhe a cor da caneta (usada por PLOT, LINHA, RETANGULO e PREENCHER).', 'R0 = cor', '—', 'Vídeo'],
+    ['PLOT', 3, 'Pinta um pixel com a cor da caneta.', 'R0 = x, R1 = y', '—', 'Vídeo'],
+    ['PIXEL', 4, 'Lê a cor de um pixel (fora da tela devolve 0).', 'R0 = x, R1 = y', 'R0 = cor', 'Vídeo'],
+    ['LINHA', 5, 'Desenha uma linha reta (inclui as duas pontas).', 'R0 = x0, R1 = y0, R2 = x1, R3 = y1', '—', 'Vídeo'],
+    ['RETANGULO', 6, 'Desenha o contorno de um retângulo.', 'R0 = x, R1 = y, R2 = largura, R3 = altura', '—', 'Vídeo'],
+    ['PREENCHER', 7, 'Desenha um retângulo cheio.', 'R0 = x, R1 = y, R2 = largura, R3 = altura', '—', 'Vídeo'],
+    ['QUADRO', 8, 'Mostra o desenho na tela e espera o próximo quadro (1/30 s).', '—', '—', 'Vídeo'],
+    ['PUTC', 10, 'Escreve um caractere no console (10 = nova linha).', 'R0 = caractere', '—', 'Console'],
+    ['PRINT_INT', 11, 'Escreve um inteiro com sinal no console.', 'R0 = valor', '—', 'Console'],
+    ['PRINT_STR', 12, 'Escreve uma string (terminada em 0) no console.', 'R0 = endereço', '—', 'Console'],
+    ['PRINT_HEX', 13, 'Escreve um valor em hexadecimal (4 dígitos).', 'R0 = valor', '—', 'Console'],
+    ['LER_TECLA', 16, 'Lê uma tecla da fila, sem esperar (0 se a fila estiver vazia).', '—', 'R0 = código', 'Entrada'],
+    ['ESPERAR_TECLA', 17, 'Espera uma tecla ser digitada.', '—', 'R0 = código', 'Entrada'],
+    ['JOYSTICK', 18, 'Lê os botões que estão pressionados agora (bits).', '—', 'R0 = botões', 'Entrada'],
+    ['LER_INT', 19, 'Lê um número digitado no console.', '—', 'R0 = número', 'Entrada'],
+    ['ALEATORIO', 20, 'Sorteia um número de 0 a n−1.', 'R0 = n', 'R0 = sorteio', 'Tempo e outros'],
+    ['ESPERAR', 21, 'Pausa por alguns milissegundos.', 'R0 = ms', '—', 'Tempo e outros'],
+    ['TEMPO', 22, 'Milissegundos desde o início (módulo 65536).', '—', 'R0 = ms', 'Tempo e outros'],
+    ['SOM', 23, 'Toca uma nota e continua o programa.', 'R0 = Hz, R1 = ms', '—', 'Tempo e outros'],
+  ].map(([name, number, description, inputs, outputs, group]) =>
+    Object.freeze({ name, number, symbol: 'SYS_' + name, description, inputs, outputs, group })));
+
+  const SYSTEM_CALL_BY_NUMBER = new Map(SYSTEM_CALL_LIST.map((c) => [c.number, c]));
+  const SYS = Object.freeze(Object.fromEntries(SYSTEM_CALL_LIST.map((c) => [c.name, c.number])));
+
+  // ------------------------------------------------------------------ paleta, joystick, teclas
+  /** As 16 cores da tela. O índice é o valor usado em SYS_COR; o símbolo é COR_<nome>. */
+  const PALETTE = Object.freeze([
+    ['PRETO', '#000000'], ['AZUL_ESC', '#1D2B6B'], ['ROXO', '#7B2D8E'], ['VERDE_ESC', '#137A3C'],
+    ['MARROM', '#8A4B2A'], ['CINZA_ESC', '#555566'], ['CINZA', '#B4B4C0'], ['BRANCO', '#FFFFFF'],
+    ['VERMELHO', '#E5233C'], ['LARANJA', '#FF8A1F'], ['AMARELO', '#FFD92E'], ['VERDE', '#3DDC54'],
+    ['AZUL', '#2E8BFF'], ['CIANO', '#2ED9D9'], ['ROSA', '#FF7AB8'], ['AREIA', '#F2D2A9'],
+  ].map(([name, hex], index) => Object.freeze({ index, name, symbol: 'COR_' + name, hex,
+    rgb: [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)] })));
+
+  /** Botões do joystick: bits devolvidos por SYS_JOYSTICK. */
+  const JOYSTICK = Object.freeze({
+    CIMA: 1, BAIXO: 2, ESQ: 4, DIR: 8, A: 16, B: 32,
+  });
+  const JOYSTICK_INFO = Object.freeze([
+    { symbol: 'JOY_CIMA', value: 1, button: '↑', keys: 'seta ↑ ou W' },
+    { symbol: 'JOY_BAIXO', value: 2, button: '↓', keys: 'seta ↓ ou S' },
+    { symbol: 'JOY_ESQ', value: 4, button: '←', keys: 'seta ← ou A' },
+    { symbol: 'JOY_DIR', value: 8, button: '→', keys: 'seta → ou D' },
+    { symbol: 'JOY_A', value: 16, button: 'botão A', keys: 'Espaço' },
+    { symbol: 'JOY_B', value: 32, button: 'botão B', keys: 'Enter' },
+  ]);
+
+  /** Códigos especiais devolvidos por SYS_LER_TECLA / SYS_ESPERAR_TECLA. Letras e números são ASCII. */
+  const KEYS = Object.freeze({
+    CIMA: 128, BAIXO: 129, ESQ: 130, DIR: 131, ENTER: 13, ESC: 27, ESPACO: 32,
+  });
+
+  /** Todos os nomes predefinidos do montador: SYS_*, COR_*, JOY_*, TECLA_*, LARGURA e ALTURA. */
+  function predefinedSymbols() {
+    const m = new Map();
+    SYSTEM_CALL_LIST.forEach((c) => m.set(c.symbol, c.number));
+    PALETTE.forEach((c) => m.set(c.symbol, c.index));
+    JOYSTICK_INFO.forEach((j) => m.set(j.symbol, j.value));
+    Object.entries(KEYS).forEach(([k, v]) => m.set('TECLA_' + k, v));
+    m.set('LARGURA', Architecture.SCREEN_WIDTH);
+    m.set('ALTURA', Architecture.SCREEN_HEIGHT);
+    return m;
+  }
+
+  // ------------------------------------------------------------------ instruções: codificar e decodificar
+  /**
+   * Decodifica uma palavra de 16 bits.
+   * @returns {object|null} { word, opcode, rd, rs, immediate, cc } ou null se o opcode é reservado (0x1D..0x1F).
+   */
+  function decode(word) {
+    word &= 0xFFFF;
+    const opcode = OPCODE_BY_CODE[word >>> 11];
+    if (!opcode) return null;
+    const rd = Bits.field(word, 10, 8);
+    const rs = Bits.field(word, 7, 5);
+    let immediate = 0;
+    switch (opcode.format) {
+      case 'I':
+        immediate = opcode.imm === 'signed' ? Bits.signExtend(word & 0xFF, 8)
+          : opcode.imm === 'shift' ? (word & 0xF) : (word & 0xFF);
+        break;
+      case 'M': immediate = Bits.signExtend(word & 0x1F, 5); break;
+      case 'B': immediate = Bits.signExtend(word & 0xFF, 8); break;
+      case 'J': immediate = Bits.signExtend(word & 0x7FF, 11); break;
+      case 'S': immediate = word & 0xFF; break;
+      default: break;
+    }
+    return { word, opcode, rd, rs, immediate, cc: opcode.format === 'B' ? rd : -1 };
+  }
+
+  /** Codificadores, um por formato. Os campos já devem estar dentro dos limites. */
+  const Encoder = Object.freeze({
+    r: (opcode, rd, rs) => ((opcode.code << 11) | (rd << 8) | (rs << 5)) & 0xFFFF,
+    i: (opcode, rd, imm) => ((opcode.code << 11) | (rd << 8) | (imm & 0xFF)) & 0xFFFF,
+    m: (opcode, rd, rs, off) => ((opcode.code << 11) | (rd << 8) | (rs << 5) | (off & 0x1F)) & 0xFFFF,
+    b: (cc, off) => ((OPCODES.Bcc.code << 11) | (cc << 8) | (off & 0xFF)) & 0xFFFF,
+    j: (opcode, off) => ((opcode.code << 11) | (off & 0x7FF)) & 0xFFFF,
+    s: (n) => ((OPCODES.SYS.code << 11) | (n & 0xFF)) & 0xFFFF,
+  });
+
+  // ------------------------------------------------------------------ desmontador
+  /** Endereço de destino de um desvio relativo: endereço + 1 + deslocamento. */
+  function targetOf(address, instruction) {
+    return (address + 1 + instruction.immediate) & 0xFFFF;
+  }
+
+  function memoryOperand(ins) {
+    const off = ins.immediate;
+    return '[R' + ins.rs + (off === 0 ? '' : (off > 0 ? '+' : '-') + Math.abs(off)) + ']';
+  }
+
+  /**
+   * Texto assembly de uma palavra. `labelOf(addr)` é opcional: devolve o nome de um rótulo
+   * para mostrar `BNE laco` em vez de `BNE 0x0003`.
+   */
+  function disassemble(address, word, labelOf) {
+    const ins = decode(word);
+    if (!ins) return '.word 0x' + Bits.hex4(word);
+    const o = ins.opcode;
+    const mn = o.format === 'B' ? CONDITION_LIST[ins.cc].mnemonic : o.mnemonic;
+    switch (o.operands) {
+      case 'NONE': return mn;
+      case 'RD': return mn + ' R' + ins.rd;
+      case 'RD_RS': return mn + ' R' + ins.rd + ', R' + ins.rs;
+      case 'RD_IMM': return mn + ' R' + ins.rd + ', ' + ins.immediate;
+      case 'RD_MEM': return mn + ' R' + ins.rd + ', ' + memoryOperand(ins);
+      case 'TARGET': {
+        const t = targetOf(address, ins);
+        const name = labelOf ? labelOf(t) : null;
+        return mn + ' ' + (name || Bits.hex16(t));
+      }
+      case 'SYS_NUMBER': {
+        const c = SYSTEM_CALL_BY_NUMBER.get(ins.immediate);
+        return mn + ' ' + (c ? c.symbol : String(ins.immediate));
+      }
+      default: return mn;
+    }
+  }
+
+  /** Explicação em português da instrução, com os operandos já substituídos. */
+  function explain(address, word) {
+    const ins = decode(word);
+    if (!ins) {
+      return 'Esta palavra não é uma instrução válida (opcode reservado). Se a CPU tentar executá-la, a máquina para com erro.';
+    }
+    const o = ins.opcode;
+    let text = o.text.replace(/\{rd\}/g, 'R' + ins.rd).replace(/\{rs\}/g, 'R' + ins.rs).replace(/\{imm\}/g, String(ins.immediate));
+    if (o.operands === 'RD_MEM') {
+      const off = ins.immediate;
+      text = text.replace('{addr}', 'R' + ins.rs + (off === 0 ? '' : (off > 0 ? ' + ' : ' − ') + Math.abs(off)));
+    }
+    if (o.operands === 'TARGET') {
+      text = text.replace('{target}', Bits.hex16(targetOf(address, ins)));
+      if (o.format === 'B') text = text.replace('{cond}', CONDITION_LIST[ins.cc].meaning);
+    }
+    if (o.mnemonic === 'SYS') {
+      const c = SYSTEM_CALL_BY_NUMBER.get(ins.immediate);
+      text = c
+        ? c.symbol + ': ' + c.description + (c.inputs === '—' ? '' : ' Entrada: ' + c.inputs + '.') + (c.outputs === '—' ? '' : ' Saída: ' + c.outputs + '.')
+        : 'Chamada de sistema inexistente (' + ins.immediate + '): a máquina para com erro.';
+    }
+    return text;
+  }
+
+  Object.assign(LUMA, {
+    Architecture, Bits, OPCODE_LIST, OPCODES, OPCODE_BY_CODE, OP, CONDITION_LIST, CONDITION_BY_MNEMONIC,
+    testCondition, SYSTEM_CALL_LIST, SYSTEM_CALL_BY_NUMBER, SYS, PALETTE, JOYSTICK, JOYSTICK_INFO, KEYS,
+    predefinedSymbols, decode, Encoder, targetOf, disassemble, explain,
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * LUMA-16 · 02-assembler.js · CAMADA DO MONTADOR (assembler)
+ * ===========================================================
+ *
+ * Traduz texto em assembly para código de máquina, em duas passagens:
+ *
+ *   0. `LineParser`  separa cada linha em: rótulos, mnemônico e operandos;
+ *   1. 1ª passagem  descobre o ENDEREÇO de cada rótulo (precisa saber o tamanho de cada linha);
+ *   2. 2ª passagem  CODIFICA as instruções, já sabendo o endereço de todos os rótulos
+ *                   (é por isso que se pode saltar para um rótulo definido mais abaixo).
+ *
+ * O resultado é um `Program`: a imagem da memória, a tabela de símbolos e a listagem.
+ * Os erros NÃO interrompem a montagem: o montador junta todos e mostra de uma vez,
+ * sempre com o número da linha e uma explicação em português.
+ *
+ * Classes deste arquivo:
+ *   SymbolTable          nomes (rótulos, constantes .equ e constantes predefinidas)
+ *   ExpressionEvaluator  calcula expressões como  vars+2  ou  LARGURA*2-1
+ *   LineParser           lê uma linha de texto
+ *   Program              o resultado da montagem
+ *   Assembler            coordena tudo
+ */
+(function (global) {
+  'use strict';
+
+  const LUMA = global.LUMA;
+  const { Bits, OPCODES, CONDITION_BY_MNEMONIC, Encoder, predefinedSymbols, Architecture } = LUMA;
+
+  /** Erro "interno" de uma linha; o Assembler o converte em diagnóstico com o número da linha. */
+  class AsmError extends Error { }
+
+  // ================================================================== SymbolTable
+  /** Guarda os nomes conhecidos. `kind`: 'predef' (predefinida), 'const' (.equ) ou 'label' (rótulo). */
+  class SymbolTable {
+    constructor() {
+      this.map = new Map();
+      predefinedSymbols().forEach((value, name) => this.map.set(name, { name, value, kind: 'predef', line: 0 }));
+    }
+
+    get(name) { return this.map.get(name); }
+
+    define(name, value, kind, line) {
+      const old = this.map.get(name);
+      if (old) {
+        throw new AsmError(old.kind === 'predef'
+          ? `o nome '${name}' é uma constante predefinida e não pode ser redefinido`
+          : `o nome '${name}' já foi definido na linha ${old.line}`);
+      }
+      this.map.set(name, { name, value, kind, line });
+    }
+
+    /** Rótulos e constantes do programa (sem as predefinidas), ordenados por valor. */
+    userSymbols() {
+      return [...this.map.values()].filter((s) => s.kind !== 'predef').sort((a, b) => a.value - b.value || a.line - b.line);
+    }
+
+    /** "Você quis dizer ...?": procura um nome parecido (maiúsculas/minúsculas ou 1-2 letras de diferença). */
+    suggest(name) {
+      let best = null; let bestD = 3;
+      for (const s of this.map.values()) {
+        if (s.kind === 'predef' && !/^(SYS_|COR_|JOY_|TECLA_)/.test(name)) continue;
+        const d = s.name.toLowerCase() === name.toLowerCase() ? 0 : editDistance(s.name.toLowerCase(), name.toLowerCase());
+        if (d < bestD) { bestD = d; best = s.name; }
+      }
+      return best;
+    }
+  }
+
+  function editDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 99;
+    const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...new Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+    }
+    return dp[a.length][b.length];
+  }
+
+  // ================================================================== ExpressionEvaluator
+  const TOKEN = /\s*(?:(0[xX][0-9A-Fa-f]+|0[bB][01]+|\d+)|('(?:\\.|[^'\\])')|([A-Za-z_][A-Za-z0-9_]*)|(<<|>>|[-+*/%&|^~()]))/y;
+  const ESCAPES = { n: 10, t: 9, r: 13, '0': 0, '\\': 92, "'": 39, '"': 34 };
+
+  /**
+   * Calcula expressões inteiras. Operadores (do que "gruda" menos para o que "gruda" mais):
+   *   |   ^   &   << >>   + -   * / %   unários: - + ~   parênteses
+   * Operandos: decimal (10), hexadecimal (0x1F), binário (0b1010), caractere ('A') e nomes.
+   */
+  class ExpressionEvaluator {
+    /**
+     * @param {string} text   a expressão
+     * @param {SymbolTable} symbols
+     * @param {{allowUnknown?: boolean}} [options] com allowUnknown, nomes desconhecidos valem 0
+     *        (usado na 1ª passagem, quando rótulos adiante ainda não existem)
+     * @returns {{value:number, usesLabel:boolean, unknown:string[]}}
+     */
+    static evaluate(text, symbols, options) {
+      const ex = new ExpressionEvaluator(text, symbols, options || {});
+      return ex.run();
+    }
+
+    constructor(text, symbols, options) {
+      this.text = text; this.symbols = symbols; this.options = options;
+      this.tokens = []; this.pos = 0; this.usesLabel = false; this.unknown = [];
+    }
+
+    run() {
+      if (!this.text.trim()) throw new AsmError('faltou um valor (expressão vazia)');
+      this.tokenize();
+      const value = this.parseOr();
+      if (this.pos < this.tokens.length) throw new AsmError(`não entendi '${this.tokens[this.pos].text}' em "${this.text.trim()}" (faltou um operador?)`);
+      return { value, usesLabel: this.usesLabel, unknown: this.unknown };
+    }
+
+    tokenize() {
+      TOKEN.lastIndex = 0;
+      const t = this.text;
+      while (TOKEN.lastIndex < t.length && /\S/.test(t.slice(TOKEN.lastIndex))) {
+        const start = TOKEN.lastIndex;
+        const m = TOKEN.exec(t);
+        if (!m) throw new AsmError(`caractere inesperado em "${t.trim()}" (perto de '${t.slice(start).trim().charAt(0)}')`);
+        if (m[1] !== undefined) this.tokens.push({ type: 'num', value: Number(m[1].toLowerCase().startsWith('0b') ? parseInt(m[1].slice(2), 2) : m[1]), text: m[1] });
+        else if (m[2] !== undefined) {
+          const body = m[2].slice(1, -1);
+          const ch = body.length === 2 ? (ESCAPES[body[1]] !== undefined ? ESCAPES[body[1]] : body.charCodeAt(1)) : body.charCodeAt(0);
+          this.tokens.push({ type: 'num', value: ch, text: m[2] });
+        } else if (m[3] !== undefined) this.tokens.push({ type: 'id', text: m[3] });
+        else this.tokens.push({ type: 'op', text: m[4] });
+      }
+    }
+
+    peekOp(...ops) { const t = this.tokens[this.pos]; return t && t.type === 'op' && ops.includes(t.text) ? t.text : null; }
+
+    binary(next, ...ops) {
+      let left = next.call(this);
+      for (let o = this.peekOp(...ops); o; o = this.peekOp(...ops)) {
+        this.pos++;
+        const right = next.call(this);
+        switch (o) {
+          case '|': left |= right; break;
+          case '^': left ^= right; break;
+          case '&': left &= right; break;
+          case '<<': left <<= right; break;
+          case '>>': left >>= right; break;
+          case '+': left += right; break;
+          case '-': left -= right; break;
+          case '*': left *= right; break;
+          case '/': case '%':
+            if (right === 0) throw new AsmError('divisão por zero na expressão');
+            left = o === '/' ? Math.trunc(left / right) : left % right; break;
+          default: break;
+        }
+      }
+      return left;
+    }
+
+    parseOr() { return this.binary(this.parseXor, '|'); }
+    parseXor() { return this.binary(this.parseAnd, '^'); }
+    parseAnd() { return this.binary(this.parseShift, '&'); }
+    parseShift() { return this.binary(this.parseAdd, '<<', '>>'); }
+    parseAdd() { return this.binary(this.parseMul, '+', '-'); }
+    parseMul() { return this.binary(this.parseUnary, '*', '/', '%'); }
+
+    parseUnary() {
+      const o = this.peekOp('-', '+', '~');
+      if (o) {
+        this.pos++;
+        const v = this.parseUnary();
+        return o === '-' ? -v : o === '~' ? ~v : v;
+      }
+      return this.parsePrimary();
+    }
+
+    parsePrimary() {
+      const t = this.tokens[this.pos++];
+      if (!t) throw new AsmError(`a expressão "${this.text.trim()}" terminou antes da hora (faltou um valor?)`);
+      if (t.type === 'num') return t.value;
+      if (t.type === 'id') {
+        const s = this.symbols.get(t.text);
+        if (!s) {
+          if (this.options.allowUnknown) { this.unknown.push(t.text); return 0; }
+          const hint = this.symbols.suggest(t.text);
+          throw new AsmError(`nome não definido: '${t.text}'` + (hint ? ` (você quis dizer '${hint}'?)` : ' (erro de digitação no rótulo?)'));
+        }
+        if (s.kind === 'label') this.usesLabel = true;
+        return s.value;
+      }
+      if (t.text === '(') {
+        const v = this.parseOr();
+        if (!this.peekOp(')')) throw new AsmError('faltou fechar o parêntese ")"');
+        this.pos++;
+        return v;
+      }
+      throw new AsmError(`não entendi '${t.text}' em "${this.text.trim()}"`);
+    }
+  }
+
+  // ================================================================== LineParser
+  /** Lê uma linha de texto e separa: rótulos, mnemônico (ou diretiva) e operandos. */
+  const LineParser = {
+    /** Remove o comentário (`;` fora de strings e de caracteres como ';'). */
+    stripComment(line) {
+      let inString = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (inString) { if (c === '\\') i++; else if (c === '"') inString = false; continue; }
+        if (c === '"') inString = true;
+        else if (c === "'") {
+          if (line[i + 2] === "'") i += 2;
+          else if (line[i + 1] === '\\' && line[i + 3] === "'") i += 3;
+        } else if (c === ';') return line.slice(0, i);
+      }
+      return line;
+    },
+
+    /** Divide "R0, [R7+1], 'a'" em operandos, respeitando colchetes, parênteses e aspas. */
+    splitOperands(text) {
+      const out = []; let cur = ''; let depth = 0; let inStr = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inStr) { cur += c; if (c === '\\') { cur += text[++i] || ''; } else if (c === '"') inStr = false; continue; }
+        if (c === '"') { inStr = true; cur += c; continue; }
+        if (c === "'" && text[i + 2] === "'") { cur += text.slice(i, i + 3); i += 2; continue; }
+        if (c === "'" && text[i + 1] === '\\' && text[i + 3] === "'") { cur += text.slice(i, i + 4); i += 3; continue; }
+        if (c === '[' || c === '(') depth++;
+        if (c === ']' || c === ')') depth--;
+        if (c === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += c;
+      }
+      if (cur.trim() !== '' || out.length > 0) out.push(cur.trim());
+      return out;
+    },
+
+    /** @returns {{labels:string[], mnemonic:string|null, operands:string[]}} */
+    parse(rawLine) {
+      let text = LineParser.stripComment(rawLine).trim();
+      const labels = [];
+      for (;;) {
+        const m = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*/.exec(text);
+        if (!m) break;
+        labels.push(m[1]);
+        text = text.slice(m[0].length);
+      }
+      if (!text) return { labels, mnemonic: null, operands: [] };
+      const m = /^(\.?[A-Za-z_][A-Za-z0-9_]*)\s*(.*)$/.exec(text);
+      if (!m) throw new AsmError(`não entendi esta linha: "${text}"`);
+      const operands = LineParser.splitOperands(m[2]);
+      if (operands.some((o) => o === '')) throw new AsmError('há um operando vazio (vírgula sobrando ou faltando valor?)');
+      return { labels, mnemonic: m[1].toUpperCase(), operands };
+    },
+  };
+
+  // ================================================================== Program
+  /** O resultado de uma montagem bem-sucedida: imagem da memória, símbolos e listagem. */
+  class Program {
+    constructor(image, used, symbols, listing, lineByAddress, warnings, sourceLines) {
+      /** Uint16Array(65536) com o conteúdo inicial da memória. */
+      this.image = image;
+      /** Uint8Array(65536): 1 nos endereços que o programa ocupa. */
+      this.used = used;
+      /** [{name, value, kind, line}] rótulos e constantes do programa. */
+      this.symbols = symbols;
+      /** listing[n-1] = {line, address, words, text} para a linha n do fonte. */
+      this.listing = listing;
+      this.lineByAddress = lineByAddress;
+      this.warnings = warnings;
+      this.sourceLines = sourceLines;
+      this.sizeInWords = used.reduce((a, b) => a + b, 0);
+      this.labels = symbols.filter((s) => s.kind === 'label').sort((a, b) => a.value - b.value);
+    }
+
+    /** Linha do fonte que gerou o endereço dado, ou -1. */
+    sourceLineAt(address) { return this.lineByAddress[address & 0xFFFF]; }
+
+    /** Nome do rótulo que está exatamente neste endereço (ou null). */
+    labelAt(address) {
+      const l = this.labels.find((s) => s.value === address);
+      return l ? l.name : null;
+    }
+
+    /** "laco", "laco+2" ou null: o rótulo mais próximo antes do endereço, dentro do programa. */
+    describeAddress(address) {
+      if (!this.used[address]) return null;
+      let best = null;
+      for (const l of this.labels) { if (l.value <= address) best = l; else break; }
+      if (!best) return null;
+      return address === best.value ? best.name : `${best.name}+${address - best.value}`;
+    }
+  }
+
+  // ================================================================== Assembler
+  const PSEUDO = new Set(['LI', 'INC', 'DEC', 'CLR']);
+  const OPERAND_COUNT = { NONE: 0, RD: 1, RD_RS: 2, RD_IMM: 2, RD_MEM: 2, TARGET: 1, SYS_NUMBER: 1 };
+
+  /** O montador. Use: `new Assembler().assemble(texto)`. */
+  class Assembler {
+    /**
+     * @param {string} source o programa em assembly
+     * @returns {{ok:boolean, program:Program|null, errors:object[], warnings:object[]}}
+     *          cada diagnóstico é { line, message, severity }
+     */
+    assemble(source) {
+      const sourceLines = String(source).split(/\r\n|\r|\n/);
+      const diags = [];
+      const report = (line, message, severity) => diags.push({ line, message, severity: severity || 'error' });
+      const symbols = new SymbolTable();
+
+      // ---- passo 0: ler as linhas
+      const lines = sourceLines.map((raw, i) => {
+        const no = i + 1;
+        try { return { no, raw, ...LineParser.parse(raw) }; } catch (e) {
+          if (!(e instanceof AsmError)) throw e;
+          report(no, e.message); return { no, raw, labels: [], mnemonic: null, operands: [] };
+        }
+      });
+
+      // ---- 1ª passagem: endereços
+      const items = [];
+      let pc = 0;
+      for (const ln of lines) {
+        try {
+          for (const label of ln.labels) symbols.define(label, pc, 'label', ln.no);
+          if (!ln.mnemonic) { items.push({ ln, kind: 'empty', address: pc, size: 0 }); continue; }
+          const item = this.sizeOf(ln, pc, symbols);
+          if (item.kind === 'org') { pc = item.value; items.push({ ln, kind: 'empty', address: pc, size: 0 }); continue; }
+          items.push(item);
+          pc += item.size;
+          if (pc > Architecture.MEMORY_WORDS) throw new AsmError('o programa passou do fim da memória (0xFFFF)');
+        } catch (e) {
+          if (!(e instanceof AsmError)) throw e;
+          report(ln.no, e.message);
+          // linha com erro: supomos 1 palavra para os endereços seguintes não "andarem" e gerarem erros falsos
+          const isInstruction = ln.mnemonic && !ln.mnemonic.startsWith('.');
+          items.push({ ln, kind: 'invalid', address: pc, size: isInstruction ? 1 : 0 });
+          if (isInstruction) pc += 1;
+        }
+      }
+
+      // ---- 2ª passagem: codificação
+      const image = new Uint16Array(Architecture.MEMORY_WORDS);
+      const used = new Uint8Array(Architecture.MEMORY_WORDS);
+      const lineByAddress = new Int32Array(Architecture.MEMORY_WORDS).fill(-1);
+      const listing = sourceLines.map((text, i) => ({ line: i + 1, address: null, words: [], text }));
+
+      for (const it of items) {
+        const entry = listing[it.ln.no - 1];
+        if (it.kind === 'empty') { if (it.ln.labels.length) entry.address = it.address; continue; }
+        if (it.kind === 'equ') continue;
+        if (it.kind === 'invalid') continue;
+        try {
+          const words = this.encode(it, symbols);
+          entry.address = it.address;
+          entry.words = words;
+          words.forEach((w, k) => {
+            const a = it.address + k;
+            if (used[a]) throw new AsmError(`o endereço ${Bits.hex16(a)} já está ocupado por outra instrução ou dado (.org sobrepondo?)`);
+            image[a] = w; used[a] = 1; lineByAddress[a] = it.ln.no;
+          });
+        } catch (e) {
+          if (!(e instanceof AsmError)) throw e;
+          report(it.ln.no, e.message);
+        }
+      }
+
+      const errors = diags.filter((d) => d.severity === 'error').sort((a, b) => a.line - b.line);
+      const warnings = diags.filter((d) => d.severity !== 'error');
+      if (errors.length) return { ok: false, program: null, errors, warnings };
+
+      if (!used[0]) warnings.push({ line: 1, severity: 'warning', message: 'nada foi montado no endereço 0x0000, mas a CPU sempre começa a executar nele (use .org 0 ou comece o programa sem .org).' });
+      const program = new Program(image, used, symbols.userSymbols(), listing, lineByAddress, warnings, sourceLines);
+      return { ok: true, program, errors: [], warnings };
+    }
+
+    // ---------------------------------------------------------------- 1ª passagem: tamanho de cada linha
+    sizeOf(ln, pc, symbols) {
+      const { mnemonic: mn, operands: ops } = ln;
+      if (mn.startsWith('.')) {
+        switch (mn) {
+          case '.ORG': {
+            this.expectCount(mn, ops, 1);
+            const v = ExpressionEvaluator.evaluate(ops[0], symbols).value;
+            if (v < 0 || v > 0xFFFF) throw new AsmError(`.org: endereço ${v} fora da memória (0 a 65535)`);
+            return { ln, kind: 'org', value: v };
+          }
+          case '.EQU': {
+            this.expectCount(mn, ops, 2);
+            if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(ops[0])) throw new AsmError(`.equ: '${ops[0]}' não é um nome válido`);
+            const v = ExpressionEvaluator.evaluate(ops[1], symbols).value;
+            symbols.define(ops[0], v, 'const', ln.no);
+            return { ln, kind: 'equ', address: pc, size: 0 };
+          }
+          case '.WORD':
+            if (ops.length < 1) throw new AsmError('.word precisa de pelo menos um valor');
+            return { ln, kind: 'word', address: pc, size: ops.length };
+          case '.SPACE': {
+            this.expectCount(mn, ops, 1);
+            const n = ExpressionEvaluator.evaluate(ops[0], symbols).value;
+            if (n < 0 || n > Architecture.MEMORY_WORDS) throw new AsmError(`.space: quantidade ${n} inválida`);
+            return { ln, kind: 'space', address: pc, size: n, count: n };
+          }
+          case '.STRING': {
+            this.expectCount(mn, ops, 1);
+            const text = this.parseString(ops[0]);
+            return { ln, kind: 'string', address: pc, size: text.length + 1, text };
+          }
+          default: throw new AsmError(`diretiva desconhecida: ${mn.toLowerCase()} (as diretivas são .org .equ .word .space .string)`);
+        }
+      }
+      const known = OPCODES[mn] || CONDITION_BY_MNEMONIC[mn] || PSEUDO.has(mn);
+      if (!known) {
+        const first = ops[0] ? ops[0].split(/\s/)[0].toUpperCase() : '';
+        const forgotColon = ops[0] && (OPCODES[first] || CONDITION_BY_MNEMONIC[first] || PSEUDO.has(first));
+        const near = this.suggestMnemonic(mn);
+        throw new AsmError(`instrução desconhecida: ${mn}`
+          + (forgotColon ? ` (faltou ':' depois do rótulo '${ln.raw.trim().split(/\s/)[0]}'?)` : near ? ` (você quis dizer ${near}?)` : ''));
+      }
+      if (mn === 'LI') {
+        let size = 2;
+        if (ops.length === 2) {
+          try {
+            const r = ExpressionEvaluator.evaluate(ops[1], symbols, { allowUnknown: true });
+            if (!r.usesLabel && r.unknown.length === 0 && r.value >= -128 && r.value <= 127) size = 1;
+          } catch (e) { if (!(e instanceof AsmError)) throw e; /* o erro será reportado na 2ª passagem */ }
+        }
+        return { ln, kind: 'ins', mnemonic: mn, operands: ops, address: pc, size };
+      }
+      return { ln, kind: 'ins', mnemonic: mn, operands: ops, address: pc, size: 1 };
+    }
+
+    suggestMnemonic(mn) {
+      const all = [...Object.keys(OPCODES).filter((k) => k !== 'Bcc'), ...Object.keys(CONDITION_BY_MNEMONIC), ...PSEUDO];
+      let best = null; let bd = 2;
+      for (const k of all) { const d = editDistance(k, mn); if (d < bd) { bd = d; best = k; } }
+      return best;
+    }
+
+    expectCount(mn, ops, n) {
+      if (ops.length !== n) throw new AsmError(`${mn.toLowerCase()} precisa de ${n} operando(s), mas recebeu ${ops.length}`);
+    }
+
+    /** Lê "texto\n" entre aspas, tratando \n \t \\ \" \0. */
+    parseString(token) {
+      const m = /^"((?:[^"\\]|\\.)*)"$/s.exec(token.trim());
+      if (!m) throw new AsmError('.string precisa de um texto entre aspas duplas, por exemplo: .string "Ola!\\n"');
+      return m[1].replace(/\\(.)/gs, (_, c) => (ESCAPES[c] !== undefined ? String.fromCharCode(ESCAPES[c]) : c));
+    }
+
+    // ---------------------------------------------------------------- 2ª passagem: gerar as palavras
+    encode(it, symbols) {
+      switch (it.kind) {
+        case 'word': return it.ln.operands.map((o) => ExpressionEvaluator.evaluate(o, symbols).value & 0xFFFF);
+        case 'space': return new Array(it.count).fill(0);
+        case 'string': return [...it.text].map((c) => c.charCodeAt(0)).concat(0);
+        default: return this.encodeInstruction(it, symbols);
+      }
+    }
+
+    reg(text) {
+      const m = /^[Rr]([0-9]+)$/.exec(text.trim());
+      if (!m || Number(m[1]) >= Architecture.REGISTER_COUNT) throw new AsmError(`esperava um registrador (R0 a R7), mas encontrei '${text.trim()}'`);
+      return Number(m[1]);
+    }
+
+    value(text, symbols) { return ExpressionEvaluator.evaluate(text, symbols).value; }
+
+    range(mn, v, lo, hi, hint) {
+      if (v < lo || v > hi) throw new AsmError(`${mn}: valor ${v} fora do intervalo [${lo}, ${hi}]${hint ? ' (' + hint + ')' : ''}`);
+      return v;
+    }
+
+    memOperand(text, symbols) {
+      const m = /^\[\s*([A-Za-z0-9_]+)\s*(.*?)\s*\]$/s.exec(text.trim());
+      if (!m) throw new AsmError(`operando de memória inválido: '${text.trim()}' (use [Rn], [Rn+deslocamento] ou [Rn-deslocamento])`);
+      const base = this.reg(m[1]);
+      let off = 0;
+      if (m[2]) {
+        if (!/^[+-]/.test(m[2])) throw new AsmError(`operando de memória inválido: '${text.trim()}' (depois do registrador use + ou -)`);
+        off = this.value(m[2], symbols);
+      }
+      if (off < -16 || off > 15) throw new AsmError(`deslocamento ${off} fora do intervalo [-16, 15] (carregue o endereço em outro registrador com LI)`);
+      return { base, off };
+    }
+
+    encodeInstruction(it, symbols) {
+      const mn = it.mnemonic; const ops = it.operands; const pc = it.address;
+      const need = (n) => { if (ops.length !== n) throw new AsmError(`${mn} precisa de ${n} operando(s), mas recebeu ${ops.length}`); };
+
+      // ---- pseudoinstruções
+      if (mn === 'LI') {
+        need(2);
+        const rd = this.reg(ops[0]); const v = this.value(ops[1], symbols);
+        if (v < -32768 || v > 65535) throw new AsmError(`LI: valor ${v} não cabe em 16 bits (−32768 a 65535)`);
+        const u = v & 0xFFFF;
+        if (it.size === 1) return [Encoder.i(OPCODES.LDI, rd, v)];
+        return [Encoder.i(OPCODES.LDI, rd, u & 0xFF), Encoder.i(OPCODES.LUI, rd, u >> 8)];
+      }
+      if (mn === 'INC' || mn === 'DEC') { need(1); return [Encoder.i(OPCODES.ADDI, this.reg(ops[0]), mn === 'INC' ? 1 : -1)]; }
+      if (mn === 'CLR') { need(1); const r = this.reg(ops[0]); return [Encoder.r(OPCODES.XOR, r, r)]; }
+
+      // ---- desvios condicionais
+      const cond = CONDITION_BY_MNEMONIC[mn];
+      if (cond) {
+        need(1);
+        const off = this.value(ops[0], symbols) - (pc + 1);
+        if (off < -128 || off > 127) throw new AsmError(`${mn}: o destino está longe demais (deslocamento ${off}; o permitido é −128 a 127). Use o desvio contrário saltando sobre um JMP, ou JR.`);
+        return [Encoder.b(cond.code, off)];
+      }
+
+      const o = OPCODES[mn];
+      need(OPERAND_COUNT[o.operands]);
+      switch (o.operands) {
+        case 'NONE': return [Encoder.r(o, 0, 0)];
+        case 'RD': return [Encoder.r(o, this.reg(ops[0]), 0)];
+        case 'RD_RS': return [Encoder.r(o, this.reg(ops[0]), this.reg(ops[1]))];
+        case 'RD_IMM': {
+          const rd = this.reg(ops[0]); const v = this.value(ops[1], symbols);
+          if (o.imm === 'signed') {
+            const hint = mn === 'LDI' ? 'use LI para constantes maiores' : mn === 'ADDI' ? 'carregue a constante com LI e use ADD' : 'carregue a constante com LI e use CMP';
+            this.range(mn, v, -128, 127, hint);
+          } else if (o.imm === 'unsigned') this.range(mn, v, 0, 255);
+          else this.range(mn, v, 0, 15, 'o deslocamento vai de 0 a 15 bits');
+          return [Encoder.i(o, rd, v)];
+        }
+        case 'RD_MEM': {
+          const rd = this.reg(ops[0]); const m = this.memOperand(ops[1], symbols);
+          return [Encoder.m(o, rd, m.base, m.off)];
+        }
+        case 'TARGET': {
+          const off = this.value(ops[0], symbols) - (pc + 1);
+          if (off < -1024 || off > 1023) throw new AsmError(`${mn}: o destino está longe demais (deslocamento ${off}; o permitido é −1024 a 1023). Use LI e JR para ir a qualquer endereço.`);
+          return [Encoder.j(o, off)];
+        }
+        case 'SYS_NUMBER': return [Encoder.s(this.range('SYS', this.value(ops[0], symbols), 0, 255))];
+        default: throw new AsmError('instrução não suportada: ' + mn);
+      }
+    }
+  }
+
+  Object.assign(LUMA, { Assembler, Program, SymbolTable, ExpressionEvaluator, LineParser });
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * LUMA-16 · 03-cpu.js · CAMADA CPU
+ * =================================
+ *
+ * O processador e a memória:
+ *   Memory      a memória (65.536 palavras de 16 bits)
+ *   Flags       os 4 flags Z N C V
+ *   Alu         a Unidade Lógica e Aritmética: faz as contas e atualiza os flags
+ *   Cpu         o ciclo busca → decodifica → executa
+ *
+ * A CPU conhece apenas DUAS coisas do "mundo externo":
+ *   - a memória (objeto com read/write), e
+ *   - o atendente de chamadas de sistema (objeto com invoke(n, registradores)).
+ * Ela não sabe o que é tela, teclado ou janela. Por isso dá para testá-la sem navegador.
+ *
+ * Contrato do atendente de chamadas de sistema (SystemCallHandler):
+ *   invoke(number, registers) → 'done' | 'wait'
+ *     'done'  o serviço terminou; a CPU segue para a próxima instrução;
+ *     'wait'  o serviço ainda não pode terminar (ex.: esperando uma tecla). A CPU "volta
+ *             atrás" e tentará a MESMA instrução de novo no próximo passo.
+ *   Isso evita travar a página: nada de laços de espera dentro do JavaScript.
+ */
+(function (global) {
+  'use strict';
+
+  const { Bits, OP, Architecture, testCondition } = global.LUMA;
+
+  /** Erro de execução (instrução ilegal, divisão por zero, chamada inexistente...). */
+  class CpuError extends Error { }
+
+  // ================================================================== Memory
+  /** A memória: um vetor de 65.536 palavras. Lembra o último endereço lido/escrito (para a interface destacar). */
+  class Memory {
+    constructor() {
+      this.words = new Uint16Array(Architecture.MEMORY_WORDS);
+      this.lastRead = -1;
+      this.lastWritten = -1;
+    }
+
+    /** Lê uma palavra (o endereço "dá a volta" em 16 bits). */
+    read(address) { address &= 0xFFFF; this.lastRead = address; return this.words[address]; }
+
+    /** Busca de instrução: lê SEM marcar "última leitura" (a marca é só para dados). */
+    fetch(address) { return this.words[address & 0xFFFF]; }
+
+    /** Escreve uma palavra. */
+    write(address, value) { address &= 0xFFFF; this.lastWritten = address; this.words[address] = value; }
+
+    /** Lê sem deixar marca (usado pela interface para exibir). */
+    peek(address) { return this.words[address & 0xFFFF]; }
+
+    clear() { this.words.fill(0); this.clearAccessMarks(); }
+    clearAccessMarks() { this.lastRead = -1; this.lastWritten = -1; }
+  }
+
+  // ================================================================== Flags e ULA
+  /** Os quatro flags: Z (zero), N (negativo), C (carry/empresta) e V (estouro com sinal). */
+  class Flags {
+    constructor() { this.clear(); }
+    clear() { this.z = false; this.n = false; this.c = false; this.v = false; }
+  }
+
+  /**
+   * ULA: cada método recebe operandos de 16 bits SEM sinal, atualiza os flags e devolve o resultado.
+   * É aqui que se vê, na prática, o que são "carry" e "overflow".
+   */
+  class Alu {
+    constructor(flags) { this.f = flags; }
+
+    zn(res) { this.f.z = res === 0; this.f.n = (res & 0x8000) !== 0; return res; }
+
+    /** a + b. C = vai-um (estouro sem sinal). V = estouro com sinal. */
+    add(a, b) {
+      const t = a + b; const res = t & 0xFFFF;
+      this.f.c = t > 0xFFFF;
+      this.f.v = ((a ^ res) & (b ^ res) & 0x8000) !== 0;
+      return this.zn(res);
+    }
+
+    /** a − b. C = empresta-um: vale 1 quando a < b (sem sinal). */
+    sub(a, b) {
+      const res = (a - b) & 0xFFFF;
+      this.f.c = a < b;
+      this.f.v = ((a ^ b) & (a ^ res) & 0x8000) !== 0;
+      return this.zn(res);
+    }
+
+    mul(a, b) { this.f.c = false; this.f.v = false; return this.zn(Math.imul(a, b) & 0xFFFF); }
+
+    /** Divisão com sinal, truncando em direção a zero. */
+    div(a, b) {
+      const sa = Bits.s16(a); const sb = Bits.s16(b);
+      this.f.c = false; this.f.v = false;
+      return this.zn(Math.trunc(sa / sb) & 0xFFFF);
+    }
+
+    /** Resto com sinal (o sinal do resto é o do dividendo). */
+    mod(a, b) {
+      const sa = Bits.s16(a); const sb = Bits.s16(b);
+      this.f.c = false; this.f.v = false;
+      return this.zn((sa - Math.trunc(sa / sb) * sb) & 0xFFFF);
+    }
+
+    logic(res) { this.f.c = false; this.f.v = false; return this.zn(res & 0xFFFF); }
+
+    /** Desloca à esquerda n bits; C recebe o último bit que "caiu fora". */
+    shl(a, n) {
+      if (n > 0) this.f.c = ((a >> (16 - n)) & 1) === 1;
+      this.f.v = false;
+      return this.zn((a << n) & 0xFFFF);
+    }
+
+    /** Desloca à direita n bits (lógico: entram zeros). */
+    shr(a, n) {
+      if (n > 0) this.f.c = ((a >> (n - 1)) & 1) === 1;
+      this.f.v = false;
+      return this.zn(a >>> n);
+    }
+  }
+
+  // ================================================================== Cpu
+  /**
+   * A CPU da LUMA-16: `step()` executa UMA instrução, no ciclo clássico:
+   *   1. BUSCA:        IR ← MEM[PC];  PC ← PC + 1
+   *   2. DECODIFICAÇÃO: separar os campos (opcode, rd, rs, imediato)
+   *   3. EXECUÇÃO:      fazer o que o opcode manda (ULA, memória, pilha, desvio ou SYS)
+   */
+  class Cpu {
+    /**
+     * @param {Memory} memory
+     * @param {{invoke:function(number, Uint16Array):string, reset:function()}} systemCalls
+     */
+    constructor(memory, systemCalls) {
+      this.memory = memory;
+      this.systemCalls = systemCalls;
+      /** R0..R7. */
+      this.registers = new Uint16Array(Architecture.REGISTER_COUNT);
+      this.flags = new Flags();
+      this.alu = new Alu(this.flags);
+      this.reset();
+    }
+
+    /** Estado inicial: PC = 0, SP = 0 (o 1º PUSH grava em 0xFFFF), registradores e flags zerados. */
+    reset() {
+      this.registers.fill(0);
+      this.flags.clear();
+      this.pc = 0; this.sp = 0; this.ir = 0;
+      this.executed = 0;
+      /** 'running' | 'halted' | 'error' */
+      this.state = 'running';
+      this.errorMessage = null;
+      if (this.systemCalls) this.systemCalls.reset();
+    }
+
+    fail(message) { this.state = 'error'; this.errorMessage = message; return 'error'; }
+
+    push(value) { this.sp = (this.sp - 1) & 0xFFFF; this.memory.write(this.sp, value); }
+    pop() { const v = this.memory.read(this.sp); this.sp = (this.sp + 1) & 0xFFFF; return v; }
+
+    /**
+     * Executa (ou tenta executar) uma instrução.
+     * @returns {'executed'|'waiting'|'halted'|'error'}
+     */
+    step() {
+      if (this.state === 'halted') return 'halted';
+      if (this.state === 'error') return 'error';
+
+      const r = this.registers; const alu = this.alu; const f = this.flags;
+      const address = this.pc;
+
+      // 1. BUSCA
+      this.memory.clearAccessMarks();   // as marcas mostram só os acessos da instrução atual
+      const word = this.memory.fetch(address);
+      this.ir = word;
+      this.pc = (address + 1) & 0xFFFF;
+
+      // 2. DECODIFICAÇÃO
+      const opcode = word >>> 11;
+      const rd = (word >>> 8) & 7;
+      const rs = (word >>> 5) & 7;
+      const imm8 = word & 0xFF;
+      const simm8 = (imm8 << 24) >> 24;
+
+      // 3. EXECUÇÃO
+      try {
+        switch (opcode) {
+          case OP.NOP: break;
+          case OP.MOV: r[rd] = r[rs]; break;
+          case OP.LDI: r[rd] = simm8; break;
+          case OP.LUI: r[rd] = (imm8 << 8) | (r[rd] & 0xFF); break;
+
+          case OP.ADD: r[rd] = alu.add(r[rd], r[rs]); break;
+          case OP.SUB: r[rd] = alu.sub(r[rd], r[rs]); break;
+          case OP.MUL: r[rd] = alu.mul(r[rd], r[rs]); break;
+          case OP.DIV:
+            if (r[rs] === 0) throw new CpuError(`Divisão por zero (instrução em ${Bits.hex16(address)})`);
+            r[rd] = alu.div(r[rd], r[rs]); break;
+          case OP.MOD:
+            if (r[rs] === 0) throw new CpuError(`Divisão por zero (instrução em ${Bits.hex16(address)})`);
+            r[rd] = alu.mod(r[rd], r[rs]); break;
+          case OP.AND: r[rd] = alu.logic(r[rd] & r[rs]); break;
+          case OP.OR: r[rd] = alu.logic(r[rd] | r[rs]); break;
+          case OP.XOR: r[rd] = alu.logic(r[rd] ^ r[rs]); break;
+          case OP.NOT: r[rd] = alu.logic(~r[rs]); break;
+          case OP.SHL: r[rd] = alu.shl(r[rd], imm8 & 15); break;
+          case OP.SHR: r[rd] = alu.shr(r[rd], imm8 & 15); break;
+          case OP.ADDI: r[rd] = alu.add(r[rd], simm8 & 0xFFFF); break;
+          case OP.CMP: alu.sub(r[rd], r[rs]); break;
+          case OP.CMPI: alu.sub(r[rd], simm8 & 0xFFFF); break;
+
+          case OP.LD: r[rd] = this.memory.read(r[rs] + Bits.signExtend(word & 0x1F, 5)); break;
+          case OP.ST: this.memory.write(r[rs] + Bits.signExtend(word & 0x1F, 5), r[rd]); break;
+          case OP.PUSH: this.push(r[rd]); break;
+          case OP.POP: r[rd] = this.pop(); break;
+
+          case OP.B: if (testCondition(rd, f)) this.pc = (this.pc + simm8) & 0xFFFF; break;
+          case OP.JMP: this.pc = (this.pc + Bits.signExtend(word & 0x7FF, 11)) & 0xFFFF; break;
+          case OP.CALL: this.push(this.pc); this.pc = (this.pc + Bits.signExtend(word & 0x7FF, 11)) & 0xFFFF; break;
+          case OP.JR: this.pc = r[rd]; break;
+          case OP.RET: this.pc = this.pop(); break;
+
+          case OP.SYS:
+            if (imm8 === 0) { this.state = 'halted'; break; } // SYS_SAIR
+            if (this.systemCalls.invoke(imm8, r) === 'wait') {
+              this.pc = address; // tenta a MESMA instrução no próximo passo
+              return 'waiting';
+            }
+            break;
+
+          case OP.HLT: this.state = 'halted'; break;
+
+          default:
+            return this.fail(`Instrução ilegal ${Bits.hex16(word)} em ${Bits.hex16(address)} (o opcode 0x${opcode.toString(16).toUpperCase()} é reservado). `
+              + 'Será que o programa "caiu" em uma área de dados? Termine o programa com HLT.');
+        }
+      } catch (e) {
+        if (e instanceof CpuError) return this.fail(e.message);
+        throw e;
+      }
+      this.executed++;
+      return 'executed';
+    }
+  }
+
+  Object.assign(global.LUMA, { Memory, Flags, Alu, Cpu, CpuError });
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * LUMA-16 · 04-devices.js · CAMADA DE DISPOSITIVOS
+ * =================================================
+ *
+ * Tudo o que fica "fora" da CPU: tela, teclado, console, som, relógio e números aleatórios.
+ * Cada dispositivo é uma pequena classe com um CONTRATO (os métodos listados abaixo).
+ * Em JavaScript não existe `interface`, então o contrato é combinado por documentação: qualquer
+ * objeto com esses métodos serve. Por isso os testes usam um relógio falso (ManualClock),
+ * um som mudo (NullSound) e um sorteio com semente fixa (SeededRandom), sem tocar no resto.
+ *
+ *   Display   (FrameBuffer)    clear(cor) setPen(cor) plot(x,y) pixel(x,y) line(...) rect(...)
+ *                              fillRect(...) present() visible(x,y)
+ *   Keyboard  (QueueKeyboard)  pollKey() joystick() keyTyped(c) press(b) release(b) reset()
+ *   Console   (TextConsole)    print(texto) pollLine() submitLine(l) reset() onOutput(f) onClear(f)
+ *   Clock     (SystemClock)    millis()
+ *   Sound     (WebAudioSound)  beep(hz, ms)
+ *   Random    (SeededRandom)   nextInt(n)
+ *
+ * `DeviceSystemCalls` é a ponte: recebe `SYS n` da CPU e o traduz em chamadas aos dispositivos.
+ */
+(function (global) {
+  'use strict';
+
+  const { Architecture, Bits, SYSTEM_CALL_BY_NUMBER, SYS } = global.LUMA;
+  const { CpuError } = global.LUMA;
+
+  // ================================================================== Display
+  /**
+   * A tela: 64×48 pixels, 16 cores. Usa DOIS vetores ("buffer duplo"):
+   *   back   onde os programas desenham;
+   *   front  o que aparece na tela. `present()` copia back → front (é o que SYS_QUADRO faz).
+   * Assim a animação não "pisca": o aluno só vê a imagem pronta.
+   */
+  class FrameBuffer {
+    constructor() {
+      this.width = Architecture.SCREEN_WIDTH;
+      this.height = Architecture.SCREEN_HEIGHT;
+      this.back = new Uint8Array(this.width * this.height);
+      this.front = new Uint8Array(this.width * this.height);
+      this.pen = 7;
+      /** Aumenta a cada present(): a interface redesenha só quando muda. */
+      this.version = 0;
+    }
+
+    clear(color) { this.back.fill(color & 15); }
+    setPen(color) { this.pen = color & 15; }
+
+    /** Pinta um pixel (coordenadas fora da tela são ignoradas, sem erro). */
+    plot(x, y) {
+      if (x >= 0 && x < this.width && y >= 0 && y < this.height) this.back[y * this.width + x] = this.pen;
+    }
+
+    /** Cor do pixel em desenho (0 fora da tela). */
+    pixel(x, y) {
+      return (x >= 0 && x < this.width && y >= 0 && y < this.height) ? this.back[y * this.width + x] : 0;
+    }
+
+    /** Linha reta pelo algoritmo de Bresenham (só inteiros, sem divisão). */
+    line(x0, y0, x1, y1) {
+      const dx = Math.abs(x1 - x0); const dy = -Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1; const sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      for (;;) {
+        this.plot(x0, y0);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    }
+
+    /** Contorno de retângulo (largura ou altura ≤ 0 não desenha nada). */
+    rect(x, y, w, h) {
+      if (w <= 0 || h <= 0) return;
+      for (let i = 0; i < w; i++) { this.plot(x + i, y); this.plot(x + i, y + h - 1); }
+      for (let j = 0; j < h; j++) { this.plot(x, y + j); this.plot(x + w - 1, y + j); }
+    }
+
+    /** Retângulo cheio. */
+    fillRect(x, y, w, h) {
+      const x0 = Math.max(x, 0); const x1 = Math.min(x + w, this.width);
+      const y0 = Math.max(y, 0); const y1 = Math.min(y + h, this.height);
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) this.back[j * this.width + i] = this.pen;
+    }
+
+    /** Mostra o desenho: copia back → front. */
+    present() { this.front.set(this.back); this.version++; }
+
+    /** Cor do pixel VISÍVEL (usado pela interface para pintar). */
+    visible(x, y) { return this.front[y * this.width + x]; }
+  }
+
+  // ================================================================== Keyboard
+  /**
+   * Teclado: uma FILA de teclas digitadas (SYS_LER_TECLA) e um conjunto de BOTÕES
+   * pressionados agora (SYS_JOYSTICK). A interface chama keyTyped/press/release;
+   * a máquina lê com pollKey/joystick.
+   */
+  class QueueKeyboard {
+    constructor() { this.reset(); }
+    reset() { this.queue = []; this.buttons = 0; }
+    keyTyped(code) { if (this.queue.length >= 64) this.queue.shift(); this.queue.push(code); }
+    press(mask) { this.buttons |= mask; }
+    release(mask) { this.buttons &= ~mask; }
+    setButtons(mask) { this.buttons = mask; }
+    /** Retira a próxima tecla da fila (0 se vazia). */
+    pollKey() { return this.queue.length ? this.queue.shift() : 0; }
+    joystick() { return this.buttons; }
+  }
+
+  // ================================================================== Console
+  /** Console de texto: acumula a saída e guarda as linhas digitadas (para SYS_LER_INT). */
+  class TextConsole {
+    constructor() { this.out = ''; this.lines = []; this.outputListeners = []; this.clearListeners = []; this.waiting = false; this.waitListeners = []; }
+    onOutput(f) { this.outputListeners.push(f); }
+    onClear(f) { this.clearListeners.push(f); }
+    onWaiting(f) { this.waitListeners.push(f); }
+    print(text) {
+      this.out += text;
+      if (this.out.length > 200000) this.out = this.out.slice(-100000); // proteção contra laços que imprimem sem parar
+      this.outputListeners.forEach((f) => f(text));
+    }
+    /** A interface chama quando o usuário aperta Enter no campo de entrada. */
+    submitLine(line) { this.lines.push(line); }
+    pollLine() { return this.lines.length ? this.lines.shift() : null; }
+    output() { return this.out; }
+    /** Avisa a interface que o programa está (ou deixou de estar) esperando um número. */
+    setWaiting(w) { if (w !== this.waiting) { this.waiting = w; this.waitListeners.forEach((f) => f(w)); } }
+    reset() { this.out = ''; this.lines = []; this.setWaiting(false); this.clearListeners.forEach((f) => f()); }
+  }
+
+  // ================================================================== Relógios, aleatório, som
+  /** Relógio real. */
+  class SystemClock { millis() { return Date.now(); } }
+
+  /** Relógio falso para testes: cada leitura avança `step` ms (assim as esperas terminam sozinhas). */
+  class ManualClock {
+    constructor(step) { this.now = 0; this.step = step || 0; }
+    static autoAdvancing(ms) { return new ManualClock(ms); }
+    advance(ms) { this.now += ms; }
+    millis() { const v = this.now; this.now += this.step; return v; }
+  }
+
+  /** Sorteio com semente (mulberry32): mesma semente → mesma sequência (bom para testes). */
+  class SeededRandom {
+    constructor(seed) { this.s = (seed === undefined ? (Math.random() * 2 ** 32) : seed) >>> 0; }
+    next() {
+      this.s = (this.s + 0x6D2B79F5) >>> 0;
+      let t = this.s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    /** Inteiro de 0 a n−1 (0 se n = 0). */
+    nextInt(n) { return n > 0 ? Math.floor(this.next() * n) : 0; }
+  }
+
+  /** Som mudo (testes). */
+  class NullSound { beep() { /* nada */ } unlock() { /* nada */ } setMuted() { /* nada */ } }
+
+  /** Alto-falante do navegador: onda quadrada pela Web Audio API. O navegador só libera o som depois de um clique. */
+  class WebAudioSound {
+    constructor() { this.ctx = null; this.muted = false; }
+    setMuted(m) { this.muted = m; }
+    /** Chame em um clique/tecla do usuário para liberar o áudio. */
+    unlock() {
+      try {
+        if (!this.ctx) { const AC = global.AudioContext || global.webkitAudioContext; if (AC) this.ctx = new AC(); }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      } catch (e) { /* sem áudio: segue sem som */ }
+    }
+    beep(hz, ms) {
+      if (this.muted || !this.ctx || hz < 20 || hz > 10000 || ms <= 0) return;
+      try {
+        const dur = Math.min(ms, 2000) / 1000; const t0 = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'square'; osc.frequency.value = hz;
+        gain.gain.setValueAtTime(0.05, t0); gain.gain.setValueAtTime(0.05, t0 + Math.max(0, dur - 0.02)); gain.gain.linearRampToValueAtTime(0, t0 + dur);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.01);
+      } catch (e) { /* ignora */ }
+    }
+  }
+
+  // ================================================================== DeviceSystemCalls
+  /**
+   * Atende as chamadas de sistema (SYS n). Recebe os registradores e devolve 'done' ou 'wait'.
+   * Convenção da LUMA-16: argumentos em R0..R3; resultado em R0; nenhum outro registrador
+   * (e nenhum flag) é alterado.
+   */
+  class DeviceSystemCalls {
+    constructor(memory, devices) {
+      this.memory = memory;
+      this.d = devices;
+      /** true durante o "Passo": as esperas de TEMPO são puladas (só as de tecla/número continuam). */
+      this.skipTimeWaits = false;
+      /** O que o programa está esperando agora: null | 'tecla' | 'número' (a interface mostra isso). */
+      this.waitingFor = null;
+      this.reset();
+    }
+
+    reset() {
+      this.timerRunning = false; this.timerDeadline = 0; this.prompted = false;
+      this.startTime = this.d.clock.millis(); this.waitingFor = null;
+      this.d.console.setWaiting(false);
+    }
+
+    /** Espera de tempo SEM bloquear: 1ª chamada define o prazo; as seguintes só terminam quando ele passa. */
+    waitFor(ms) {
+      if (this.skipTimeWaits) { this.timerRunning = false; return 'done'; }
+      const now = this.d.clock.millis();
+      if (!this.timerRunning) { this.timerRunning = true; this.timerDeadline = now + ms; return 'wait'; }
+      if (now >= this.timerDeadline) { this.timerRunning = false; return 'done'; }
+      return 'wait';
+    }
+
+    invoke(n, r) {
+      const { display, keyboard, console: con, sound, random, clock } = this.d;
+      const s = Bits.s16;
+      const r0 = r[0]; const r1 = r[1]; const r2 = r[2]; const r3 = r[3];
+      this.waitingFor = null;
+      switch (n) {
+        // ---------------------------------------------------------------- vídeo
+        case SYS.CLS: display.clear(r0); break;
+        case SYS.COR: display.setPen(r0); break;
+        case SYS.PLOT: display.plot(s(r0), s(r1)); break;
+        case SYS.PIXEL: r[0] = display.pixel(s(r0), s(r1)); break;
+        case SYS.LINHA: display.line(s(r0), s(r1), s(r2), s(r3)); break;
+        case SYS.RETANGULO: display.rect(s(r0), s(r1), s(r2), s(r3)); break;
+        case SYS.PREENCHER: display.fillRect(s(r0), s(r1), s(r2), s(r3)); break;
+        case SYS.QUADRO:
+          if (!this.timerRunning) display.present(); // mostra o desenho e começa a esperar 1/30 s
+          return this.waitFor(Architecture.FRAME_MILLIS);
+
+        // ---------------------------------------------------------------- console
+        case SYS.PUTC: if (r0 === 10 || r0 === 9 || r0 >= 32) con.print(String.fromCharCode(r0)); break;
+        case SYS.PRINT_INT: con.print(String(s(r0))); break;
+        case SYS.PRINT_HEX: con.print(Bits.hex4(r0)); break;
+        case SYS.PRINT_STR: con.print(this.readString(r0)); break;
+
+        // ---------------------------------------------------------------- entrada
+        case SYS.LER_TECLA: r[0] = keyboard.pollKey(); break;
+        case SYS.ESPERAR_TECLA: {
+          const k = keyboard.pollKey();
+          if (k === 0) { this.waitingFor = 'tecla'; return 'wait'; }
+          r[0] = k; break;
+        }
+        case SYS.JOYSTICK: r[0] = keyboard.joystick(); break;
+        case SYS.LER_INT: return this.readInteger(r);
+
+        // ---------------------------------------------------------------- tempo, sorteio, som
+        case SYS.ALEATORIO: r[0] = random.nextInt(r0); break;
+        case SYS.ESPERAR: return this.waitFor(r0);
+        case SYS.TEMPO: r[0] = (clock.millis() - this.startTime) & 0xFFFF; break;
+        case SYS.SOM: sound.beep(r0, r1); break;
+
+        default:
+          throw new CpuError(SYSTEM_CALL_BY_NUMBER.has(n)
+            ? `Chamada de sistema ainda não implementada: ${n}`
+            : `Chamada de sistema inexistente: ${n}. Use as constantes SYS_* (ex.: SYS_PLOT).`);
+      }
+      return 'done';
+    }
+
+    /** SYS_LER_INT: espera uma linha digitada no console e a converte; se for inválida, pede de novo. */
+    readInteger(r) {
+      const con = this.d.console;
+      if (!this.prompted) { con.print('? '); this.prompted = true; }
+      const line = con.pollLine();
+      if (line === null) { this.waitingFor = 'número'; con.setWaiting(true); return 'wait'; }
+      const text = line.trim();
+      const value = /^[+-]?\d+$/.test(text) ? parseInt(text, 10) : /^0[xX][0-9A-Fa-f]+$/.test(text) ? parseInt(text, 16) : NaN;
+      if (Number.isNaN(value) || value < -32768 || value > 65535) {
+        con.print('número inválido, tente de novo\n? ');
+        this.waitingFor = 'número'; con.setWaiting(true);
+        return 'wait';
+      }
+      con.print(text + '\n');
+      r[0] = value;
+      this.prompted = false;
+      con.setWaiting(false);
+      return 'done';
+    }
+
+    /** Lê uma string da memória: um caractere por palavra, até encontrar 0. */
+    readString(address) {
+      let s = '';
+      for (let i = 0; i < Architecture.MEMORY_WORDS; i++) {
+        const ch = this.memory.read(address + i);
+        if (ch === 0) break;
+        if (ch === 10 || ch === 9 || ch >= 32) s += String.fromCharCode(ch);
+      }
+      return s;
+    }
+  }
+
+  Object.assign(global.LUMA, {
+    FrameBuffer, QueueKeyboard, TextConsole, SystemClock, ManualClock, SeededRandom, NullSound, WebAudioSound, DeviceSystemCalls,
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * LUMA-16 · 05-machine.js · CAMADA DA MÁQUINA
+ * ============================================
+ *
+ * `Machine` é a "raiz de composição": junta CPU, memória e dispositivos, e sabe carregar
+ * e reiniciar um programa. Ninguém mais precisa saber como as peças foram ligadas.
+ *
+ *            +---------+      +--------------------+      +--------------------+
+ *            |   Cpu   |----->| DeviceSystemCalls  |----->| tela, teclado,     |
+ *            +----+----+      | (SYS n)            |      | console, som ...   |
+ *                 |           +--------------------+      +--------------------+
+ *                 v
+ *            +---------+
+ *            | Memory  |
+ *            +---------+
+ *
+ * Uso sem navegador (testes):
+ *   const m = LUMA.Machine.headless();
+ *   m.load(new LUMA.Assembler().assemble(fonte).program);
+ *   while (m.cpu.state === 'running') m.step();
+ */
+(function (global) {
+  'use strict';
+
+  const L = global.LUMA;
+
+  class Machine {
+    /**
+     * @param {{display, keyboard, console, sound, random, clock}} devices os dispositivos a ligar
+     */
+    constructor(devices) {
+      this.devices = devices;
+      this.memory = new L.Memory();
+      this.systemCalls = new L.DeviceSystemCalls(this.memory, devices);
+      this.cpu = new L.Cpu(this.memory, this.systemCalls);
+      this.program = null;
+      this.finalFramePresented = false;
+    }
+
+    /** Máquina com dispositivos de teste: relógio que avança sozinho, sem som, sorteio fixo. */
+    static headless(options) {
+      const o = options || {};
+      return new Machine({
+        display: new L.FrameBuffer(),
+        keyboard: o.keyboard || new L.QueueKeyboard(),
+        console: o.console || new L.TextConsole(),
+        sound: new L.NullSound(),
+        random: new L.SeededRandom(o.seed === undefined ? 1 : o.seed),
+        clock: o.clock || L.ManualClock.autoAdvancing(1),
+      });
+    }
+
+    hasProgram() { return this.program !== null; }
+
+    /** Carrega um programa montado e reinicia tudo. */
+    load(program) { this.program = program; this.reset(); }
+
+    /** Volta ao início: memória recarregada, CPU e dispositivos zerados. */
+    reset() {
+      this.memory.clear();
+      if (this.program) {
+        this.memory.words.set(this.program.image);
+        this.memory.clearAccessMarks();
+      }
+      const d = this.devices;
+      d.display.clear(0); d.display.setPen(7); d.display.present();
+      d.keyboard.reset();
+      d.console.reset();
+      this.cpu.reset();
+      this.finalFramePresented = false;
+    }
+
+    /**
+     * Executa um passo da CPU. Ao parar, mostra o último desenho (mesmo sem SYS_QUADRO).
+     * @param {boolean} [immediate] pula as esperas de tempo (usado no botão "Passo")
+     */
+    step(immediate) {
+      this.systemCalls.skipTimeWaits = !!immediate;
+      const result = this.cpu.step();
+      if (this.cpu.state !== 'running' && !this.finalFramePresented) {
+        this.devices.display.present();
+        this.finalFramePresented = true;
+      }
+      return result;
+    }
+  }
+
+  L.Machine = Machine;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+globalThis.LUMA.EXAMPLES = [{"id":"01_ola_mundo","title":"01 · Olá, mundo (console)","source":"; Exemplo 1 - Olá, mundo (console)\n        LI    R0, msg           ; R0 = endereço da string\n        SYS   SYS_PRINT_STR     ; imprime até encontrar 0\n        HLT\nmsg:    .string \"Ola, LUMA-16!\\n\"\n"},{"id":"02_soma_laco","title":"02 · Soma de 1 a 10 com laço","source":"; Exemplo 2 - soma de 1 a 10 com laço\n        LDI   R0, 0             ; soma = 0\n        LDI   R1, 10            ; contador = 10\nlaco:   ADD   R0, R1            ; soma = soma + contador\n        DEC   R1                ; contador = contador - 1\n        BNE   laco              ; repete enquanto contador != 0\n        SYS   SYS_PRINT_INT     ; imprime 55\n        HLT\n"},{"id":"03_maior_condicao","title":"03 · Lê dois números e imprime o maior","source":"; Exemplo 3 - lê dois números e imprime o maior\n        SYS   SYS_LER_INT       ; R0 = A\n        MOV   R1, R0            ; R1 = A\n        SYS   SYS_LER_INT       ; R0 = B\n        CMP   R1, R0            ; compara A com B\n        BLE   imprime           ; se A <= B, o maior já está em R0\n        MOV   R0, R1            ; senão, o maior é A\nimprime:\n        SYS   SYS_PRINT_INT\n        HLT\n"},{"id":"04_fatorial_pilha","title":"04 · Fatorial recursivo - demonstra a PILHA, CALL e RET","source":"; Fatorial recursivo - demonstra a PILHA, CALL e RET\n; Dica: execute devagar (1 inst/s) e observe o SP e a memória perto de 0xFFFF.\n        LDI   R0, 5             ; n = 5\n        CALL  fatorial          ; R0 = 5!\n        SYS   SYS_PRINT_INT     ; imprime 120\n        LDI   R0, 10\n        SYS   SYS_PUTC          ; nova linha\n        HLT\n\n; fatorial(R0) -> R0\nfatorial:\n        CMPI  R0, 1\n        BGT   recursivo         ; se n > 1, precisa recursão\n        LDI   R0, 1             ; caso base: 1! = 1\n        RET\nrecursivo:\n        PUSH  R0                ; guarda n na pilha\n        DEC   R0                ; n - 1\n        CALL  fatorial          ; R0 = (n-1)!\n        POP   R1                ; recupera n\n        MUL   R0, R1            ; n * (n-1)!\n        RET\n"},{"id":"05_paleta","title":"05 · Desenha as 16 cores da paleta","source":"; Exemplo 4 - desenha as 16 cores da paleta\n        LDI   R4, 0             ; cor = 0\nlaco:   MOV   R0, R4\n        SYS   SYS_COR           ; caneta = cor (R0 é preservado)\n        SHL   R0, 2             ; x = cor * 4\n        LDI   R1, 20            ; y\n        LDI   R2, 4             ; largura\n        LDI   R3, 8             ; altura\n        SYS   SYS_PREENCHER\n        INC   R4\n        CMPI  R4, 16\n        BLT   laco              ; enquanto cor < 16\n        SYS   SYS_QUADRO        ; mostra o desenho\n        HLT\n"},{"id":"06_linhas","title":"06 · Linhas coloridas saindo do canto superior esquerdo","source":"; Linhas coloridas saindo do canto superior esquerdo\n        LDI   R4, 0             ; x do ponto final\n        LDI   R5, 1             ; cor atual\nlaco:   MOV   R0, R5\n        SYS   SYS_COR           ; escolhe a cor (R0 é preservado)\n        LDI   R0, 0             ; ponto inicial (0, 0)\n        LDI   R1, 0\n        MOV   R2, R4            ; ponto final (x, 47)\n        LDI   R3, 47\n        SYS   SYS_LINHA\n        ADDI  R4, 3             ; próximo x\n        INC   R5                ; próxima cor\n        CMPI  R5, 16\n        BLT   cor_ok\n        LDI   R5, 1             ; volta para a cor 1\ncor_ok: CMPI  R4, 64\n        BLT   laco              ; enquanto x < 64\n        SYS   SYS_QUADRO\n        HLT\n"},{"id":"07_rabisco","title":"07 · Rabisco: setas desenham, botão A troca a cor","source":"; Exemplo 5 - Rabisco: setas desenham, botão A troca a cor\n        LDI   R4, 32            ; x\n        LDI   R5, 24            ; y\n        LDI   R6, 7             ; cor (branco)\nlaco:   MOV   R0, R6\n        SYS   SYS_COR\n        MOV   R0, R4\n        MOV   R1, R5\n        SYS   SYS_PLOT          ; pinta o pixel (x, y)\n        SYS   SYS_QUADRO        ; mostra e espera o próximo quadro\n        SYS   SYS_JOYSTICK      ; R0 = botões pressionados\n        MOV   R7, R0\n        LDI   R3, JOY_ESQ\n        AND   R3, R7\n        BEQ   s1\n        DEC   R4\ns1:     LDI   R3, JOY_DIR\n        AND   R3, R7\n        BEQ   s2\n        INC   R4\ns2:     LDI   R3, JOY_CIMA\n        AND   R3, R7\n        BEQ   s3\n        DEC   R5\ns3:     LDI   R3, JOY_BAIXO\n        AND   R3, R7\n        BEQ   s4\n        INC   R5\ns4:     LDI   R3, JOY_A\n        AND   R3, R7\n        BEQ   laco              ; A não apertado: volta\n        INC   R6                ; próxima cor\n        LDI   R3, 15\n        AND   R6, R3            ; mantém a cor entre 0 e 15\n        JMP   laco\n"},{"id":"08_jogo_cata_maca","title":"08 · CATA-MAÇÃ - mova o quadrado azul e pegue 10 maçãs","source":"; CATA-MAÇÃ - mova o quadrado azul e pegue 10 maçãs\n        .equ  PX, 0             ; deslocamentos na tabela de variáveis\n        .equ  PY, 1\n        .equ  AX, 2\n        .equ  AY, 3\n        .equ  PONTOS, 4\n        .equ  META, 10\n\ninicio: LI    R7, vars          ; R7 = base das variáveis\n        LDI   R0, 30\n        ST    R0, [R7+PX]\n        LDI   R0, 22\n        ST    R0, [R7+PY]\n        CALL  nova_maca\n\nlaco:   ; ---------- entrada ----------\n        SYS   SYS_JOYSTICK\n        MOV   R6, R0            ; R6 = botões\n        LD    R1, [R7+PX]\n        LD    R2, [R7+PY]\n\n        LDI   R4, JOY_ESQ\n        AND   R4, R6\n        BEQ   n_esq\n        CMPI  R1, 0\n        BEQ   n_esq             ; já está na borda\n        DEC   R1\nn_esq:  LDI   R4, JOY_DIR\n        AND   R4, R6\n        BEQ   n_dir\n        CMPI  R1, 61\n        BGE   n_dir\n        INC   R1\nn_dir:  LDI   R4, JOY_CIMA\n        AND   R4, R6\n        BEQ   n_cima\n        CMPI  R2, 0\n        BEQ   n_cima\n        DEC   R2\nn_cima: LDI   R4, JOY_BAIXO\n        AND   R4, R6\n        BEQ   n_baixo\n        CMPI  R2, 45\n        BGE   n_baixo\n        INC   R2\nn_baixo:\n        ST    R1, [R7+PX]\n        ST    R2, [R7+PY]\n\n        ; ---------- colisão (jogador 3x3 x maçã 2x2) ----------\n        LD    R3, [R7+AX]\n        LD    R4, [R7+AY]\n        MOV   R5, R3\n        ADDI  R5, 2\n        CMP   R1, R5            ; px >= ax+2 ?\n        BGE   desenha\n        MOV   R5, R1\n        ADDI  R5, 3\n        CMP   R3, R5            ; ax >= px+3 ?\n        BGE   desenha\n        MOV   R5, R4\n        ADDI  R5, 2\n        CMP   R2, R5            ; py >= ay+2 ?\n        BGE   desenha\n        MOV   R5, R2\n        ADDI  R5, 3\n        CMP   R4, R5            ; ay >= py+3 ?\n        BGE   desenha\n        ; ---------- pegou a maçã! ----------\n        LD    R0, [R7+PONTOS]\n        INC   R0\n        ST    R0, [R7+PONTOS]\n        CMPI  R0, META\n        BEQ   vitoria\n        LI    R0, 880\n        LDI   R1, 60\n        SYS   SYS_SOM\n        CALL  nova_maca\n\ndesenha:\n        LDI   R0, COR_PRETO\n        SYS   SYS_CLS\n        LDI   R0, COR_VERMELHO  ; maçã\n        SYS   SYS_COR\n        LD    R0, [R7+AX]\n        LD    R1, [R7+AY]\n        LDI   R2, 2\n        LDI   R3, 2\n        SYS   SYS_PREENCHER\n        LDI   R0, COR_AZUL      ; jogador\n        SYS   SYS_COR\n        LD    R0, [R7+PX]\n        LD    R1, [R7+PY]\n        LDI   R2, 3\n        LDI   R3, 3\n        SYS   SYS_PREENCHER\n        LDI   R0, COR_AMARELO   ; barra de pontos (6 px por maçã)\n        SYS   SYS_COR\n        LDI   R0, 0\n        LDI   R1, 47\n        LD    R2, [R7+PONTOS]\n        LDI   R3, 6\n        MUL   R2, R3\n        LDI   R3, 1\n        SYS   SYS_PREENCHER\n        SYS   SYS_QUADRO\n        JMP   laco\n\nvitoria:\n        LDI   R0, COR_VERDE\n        SYS   SYS_CLS\n        LI    R0, 1200\n        LI    R1, 250\n        SYS   SYS_SOM\n        SYS   SYS_QUADRO\n        LI    R0, msg_fim\n        SYS   SYS_PRINT_STR\n        HLT\n\nnova_maca:                      ; sorteia a posição da maçã\n        LDI   R0, 62\n        SYS   SYS_ALEATORIO\n        ST    R0, [R7+AX]\n        LDI   R0, 46\n        SYS   SYS_ALEATORIO\n        ST    R0, [R7+AY]\n        RET\n\nvars:   .space 5\nmsg_fim: .string \"Voce venceu!\\n\"\n"},{"id":"09_jogo_bate_bola","title":"09 · BATE-BOLA - mantenha a bola no jogo com a raquete (seta","source":"; BATE-BOLA - mantenha a bola no jogo com a raquete (setas ESQ/DIR)\n        .equ  BX, 0\n        .equ  BY, 1\n        .equ  VX, 2\n        .equ  VY, 3\n        .equ  RAQ, 4\n        .equ  PONTOS, 5\n\ninicio: LI    R7, vars\n        LDI   R0, 20\n        ST    R0, [R7+BX]\n        LDI   R0, 10\n        ST    R0, [R7+BY]\n        LDI   R0, 1\n        ST    R0, [R7+VX]\n        ST    R0, [R7+VY]\n        LDI   R0, 26\n        ST    R0, [R7+RAQ]\n\nlaco:   ; ---------- raquete ----------\n        SYS   SYS_JOYSTICK\n        MOV   R6, R0\n        LD    R1, [R7+RAQ]\n        LDI   R4, JOY_ESQ\n        AND   R4, R6\n        BEQ   n_esq\n        CMPI  R1, 2\n        BLT   n_esq\n        ADDI  R1, -2\nn_esq:  LDI   R4, JOY_DIR\n        AND   R4, R6\n        BEQ   n_dir\n        CMPI  R1, 52\n        BGE   n_dir\n        ADDI  R1, 2\nn_dir:  ST    R1, [R7+RAQ]\n\n        ; ---------- move a bola ----------\n        LD    R2, [R7+BX]\n        LD    R3, [R7+VX]\n        ADD   R2, R3            ; bx = bx + vx\n        LD    R4, [R7+BY]\n        LD    R5, [R7+VY]\n        ADD   R4, R5            ; by = by + vy\n\n        ; ---------- paredes ----------\n        CMPI  R2, 0\n        BGT   p1\n        LDI   R0, 1             ; parede esquerda: vx = +1\n        ST    R0, [R7+VX]\np1:     CMPI  R2, 62\n        BLT   p2\n        LDI   R0, -1            ; parede direita: vx = -1\n        ST    R0, [R7+VX]\np2:     CMPI  R4, 2\n        BGT   p3\n        LDI   R0, 1             ; teto: vy = +1\n        ST    R0, [R7+VY]\np3:     ST    R2, [R7+BX]\n        ST    R4, [R7+BY]\n\n        ; ---------- raquete x bola ----------\n        CMPI  R4, 43\n        BLT   desenha           ; ainda longe da raquete\n        CMPI  R4, 46\n        BGE   fim               ; passou direto: fim de jogo\n        MOV   R5, R1\n        ADDI  R5, 12\n        CMP   R2, R5            ; bx >= raq+12 ?\n        BGE   desenha\n        MOV   R5, R2\n        ADDI  R5, 2\n        CMP   R1, R5            ; raq >= bx+2 ?\n        BGE   desenha\n        LDI   R0, -1            ; rebateu: vy = -1\n        ST    R0, [R7+VY]\n        LD    R0, [R7+PONTOS]\n        INC   R0\n        ST    R0, [R7+PONTOS]\n        LI    R0, 660\n        LDI   R1, 40\n        SYS   SYS_SOM\n\ndesenha:\n        LDI   R0, COR_PRETO\n        SYS   SYS_CLS\n        LDI   R0, COR_AMARELO   ; barra de pontos no topo\n        SYS   SYS_COR\n        LDI   R0, 0\n        LDI   R1, 0\n        LD    R2, [R7+PONTOS]\n        ADD   R2, R2            ; 2 px por ponto\n        LDI   R3, 1\n        SYS   SYS_PREENCHER\n        LDI   R0, COR_BRANCO    ; bola\n        SYS   SYS_COR\n        LD    R0, [R7+BX]\n        LD    R1, [R7+BY]\n        LDI   R2, 2\n        LDI   R3, 2\n        SYS   SYS_PREENCHER\n        LDI   R0, COR_CIANO     ; raquete\n        SYS   SYS_COR\n        LD    R0, [R7+RAQ]\n        LDI   R1, 45\n        LDI   R2, 12\n        LDI   R3, 2\n        SYS   SYS_PREENCHER\n        SYS   SYS_QUADRO\n        JMP   laco\n\nfim:    LDI   R0, COR_VERMELHO\n        SYS   SYS_CLS\n        SYS   SYS_QUADRO\n        LI    R0, msg_fim\n        SYS   SYS_PRINT_STR\n        LD    R0, [R7+PONTOS]\n        SYS   SYS_PRINT_INT\n        LDI   R0, 10\n        SYS   SYS_PUTC\n        HLT\n\nvars:   .space 6\nmsg_fim: .string \"Fim de jogo! Pontos: \"\n"},{"id":"10_esqueleto_jogo","title":"10 · Esqueleto de jogo - ponto de partida para o SEU jogo","source":"; Esqueleto de jogo - ponto de partida para o SEU jogo\n; Setas/joystick movem um quadrado. Troque a lógica à vontade!\n; Estrutura de todo jogo: limpar -> ler entrada -> atualizar -> desenhar -> SYS_QUADRO\n        .equ    PX, 0               ; posição X do jogador (índice na tabela vars)\n        .equ    PY, 1               ; posição Y do jogador\n\n        LI      R7, vars            ; R7 = base das variáveis\n        LDI     R0, 32\n        ST      R0, [R7+PX]\n        LDI     R0, 24\n        ST      R0, [R7+PY]\n\nquadro:                              ; ---- um quadro do jogo ----\n        LDI     R0, 0\n        SYS     SYS_CLS             ; 1) limpa a tela\n\n        SYS     SYS_JOYSTICK        ; 2) lê os botões em R0\n        MOV     R4, R0\n        LD      R5, [R7+PX]\n        LD      R6, [R7+PY]\n\n        LDI     R0, JOY_ESQ\n        AND     R0, R4\n        BEQ     sem_esq\n        DEC     R5\nsem_esq:\n        LDI     R0, JOY_DIR\n        AND     R0, R4\n        BEQ     sem_dir\n        INC     R5\nsem_dir:\n        LDI     R0, JOY_CIMA\n        AND     R0, R4\n        BEQ     sem_cima\n        DEC     R6\nsem_cima:\n        LDI     R0, JOY_BAIXO\n        AND     R0, R4\n        BEQ     sem_baixo\n        INC     R6\nsem_baixo:\n        ST      R5, [R7+PX]         ; 3) guarda a nova posição\n        ST      R6, [R7+PY]\n\n        LDI     R0, 11              ; 4) desenha\n        SYS     SYS_COR\n        MOV     R0, R5\n        MOV     R1, R6\n        LDI     R2, 4\n        LDI     R3, 4\n        SYS     SYS_PREENCHER\n\n        SYS     SYS_QUADRO          ; 5) mostra e espera 1/30 s\n        JMP     quadro\n\nvars:   .word   0, 0\n"}];
+/**
+ * LUMA-16 · 06-ui-editor.js · EDITOR DE CÓDIGO
+ * =============================================
+ * Um editor simples feito só com HTML: um <textarea> transparente por cima de uma camada
+ * <div> que mostra o MESMO texto colorido ("syntax highlight"). Ao lado, a "calha" com
+ * números de linha e bolinhas de ponto de parada (breakpoints).
+ *
+ * Ele não conhece CPU nem montador: só edita texto e marca linhas. Quem usa o editor
+ * (App) diz qual é a linha atual, quais linhas têm erro etc.
+ */
+(function (global) {
+  'use strict';
+  const L = global.LUMA;
+
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  /** Nomes que merecem cor de "instrução": mnemônicos, condições e pseudoinstruções. */
+  const MNEMONICS = new Set([
+    ...L.OPCODE_LIST.map((o) => o.mnemonic), ...L.CONDITION_LIST.map((c) => c.mnemonic),
+    'LI', 'INC', 'DEC', 'CLR', 'BCC', 'BHS', 'BLO',
+  ]);
+  const TOKEN = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')|(\.[A-Za-z_]+)|([A-Za-z_][A-Za-z0-9_]*:)|\b(R[0-7]|SP)\b|(0[xX][0-9A-Fa-f]+|0[bB][01]+|\b\d+\b)|([A-Za-z_][A-Za-z0-9_]*)/gi;
+
+  /** Transforma UMA linha de assembly em HTML colorido. */
+  function highlightLine(line) {
+    let code = line; let comment = '';
+    let inStr = null;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inStr) { if (ch === '\\') i++; else if (ch === inStr) inStr = null; } else if (ch === '"' || ch === "'") inStr = ch;
+      else if (ch === ';') { code = line.slice(0, i); comment = line.slice(i); break; }
+    }
+    let out = ''; let last = 0; let m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      const t = m[0];
+      let cls = null;
+      if (m[1]) cls = 't-str'; else if (m[2]) cls = 't-d'; else if (m[3]) cls = 't-l';
+      else if (m[4]) cls = 't-r'; else if (m[5]) cls = 't-n';
+      else if (MNEMONICS.has(t.toUpperCase())) cls = 't-m';
+      else if (/^(SYS|COR|JOY|TECLA)_|^(LARGURA|ALTURA)$/i.test(t)) cls = 't-k';
+      out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
+      last = m.index + t.length;
+    }
+    out += esc(code.slice(last));
+    if (comment) out += `<span class="t-c">${esc(comment)}</span>`;
+    return out;
+  }
+
+  class CodeEditor {
+    /** @param {{gutter:HTMLElement, hl:HTMLElement, ta:HTMLTextAreaElement}} els */
+    constructor(els) {
+      this.gutter = els.gutter; this.hl = els.hl; this.ta = els.ta;
+      this.gutterIn = document.createElement('div'); this.gutterIn.className = 'gutter-in';
+      this.gutter.appendChild(this.gutterIn);
+      this.breakpoints = new Set(); this.errors = new Map(); this.currentLine = -1;
+      this.changeListeners = []; this.bpListeners = []; this.lineEls = []; this.gutEls = [];
+      this.ta.addEventListener('input', () => { this.render(); this.changeListeners.forEach((f) => f()); });
+      this.ta.addEventListener('scroll', () => this.syncScroll());
+      this.ta.addEventListener('keydown', (e) => this.onKey(e));
+      this.gutterIn.addEventListener('mousedown', (e) => {
+        const el = e.target.closest('.gl'); if (el) { e.preventDefault(); this.toggleBreakpoint(+el.dataset.n); }
+      });
+      this.render();
+    }
+
+    getText() { return this.ta.value; }
+    setText(t) { this.ta.value = t; this.breakpoints.clear(); this.errors.clear(); this.currentLine = -1; this.ta.scrollTop = 0; this.render(); this.bpListeners.forEach((f) => f()); }
+    onChange(f) { this.changeListeners.push(f); }
+    onBreakpoints(f) { this.bpListeners.push(f); }
+    focus() { this.ta.focus(); }
+
+    /** Tab insere 4 espaços; Enter mantém a indentação da linha anterior. */
+    onKey(e) {
+      const ta = this.ta;
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = ta.selectionStart;
+        ta.setRangeText('    ', s, ta.selectionEnd, 'end');
+        ta.dispatchEvent(new Event('input'));
+      } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        const s = ta.selectionStart; const lineStart = ta.value.lastIndexOf('\n', s - 1) + 1;
+        const indent = /^[ \t]*/.exec(ta.value.slice(lineStart, s))[0];
+        if (indent) { e.preventDefault(); ta.setRangeText('\n' + indent, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+      }
+    }
+
+    syncScroll() {
+      this.hl.style.transform = `translate(${-this.ta.scrollLeft}px, ${-this.ta.scrollTop}px)`;
+      this.gutterIn.style.transform = `translateY(${-this.ta.scrollTop}px)`;
+    }
+
+    /** Redesenha texto colorido e calha (chamado a cada alteração do texto). */
+    render() {
+      const lines = this.ta.value.split('\n');
+      this.hl.innerHTML = lines.map((l, i) => `<div class="ln">${highlightLine(l)}</div>`).join('');
+      this.lineEls = [...this.hl.children];
+      if (this.gutEls.length !== lines.length) {
+        this.gutterIn.innerHTML = lines.map((_, i) => `<div class="gl" data-n="${i + 1}" title="Clique para pôr/tirar um ponto de parada">${i + 1}<i></i></div>`).join('');
+        this.gutEls = [...this.gutterIn.children];
+      }
+      this.breakpoints.forEach((n) => { if (n > lines.length) this.breakpoints.delete(n); });
+      this.decorate(); this.syncScroll();
+    }
+
+    /** Aplica as marcas (linha atual, erros, breakpoints) sem refazer o texto. */
+    decorate() {
+      this.lineEls.forEach((el, i) => {
+        const n = i + 1; const p = this.errors.get(n);
+        el.classList.toggle('cur', n === this.currentLine); el.classList.toggle('bp', this.breakpoints.has(n));
+        el.classList.toggle('err', !!p && p.severity === 'error'); el.classList.toggle('warn', !!p && p.severity !== 'error');
+        if (p) el.title = p.message; else el.removeAttribute('title');
+      });
+      this.gutEls.forEach((el, i) => { el.classList.toggle('bp', this.breakpoints.has(i + 1)); el.classList.toggle('cur', i + 1 === this.currentLine); });
+    }
+
+    toggleBreakpoint(n) {
+      if (this.breakpoints.has(n)) this.breakpoints.delete(n); else this.breakpoints.add(n);
+      this.decorate(); this.bpListeners.forEach((f) => f());
+    }
+
+    setCurrentLine(n) { if (n !== this.currentLine) { this.currentLine = n; this.decorate(); if (n > 0) this.reveal(n); } }
+
+    /** problems: [{line, message, severity}] */
+    setProblems(list) { this.errors = new Map(); (list || []).forEach((p) => { if (!this.errors.has(p.line) || p.severity === 'error') this.errors.set(p.line, p); }); this.decorate(); }
+
+    /** Rola o editor para a linha ficar visível. */
+    reveal(n, select) {
+      const lh = 20; const top = (n - 1) * lh; const h = this.ta.clientHeight;
+      if (top < this.ta.scrollTop + lh || top > this.ta.scrollTop + h - 3 * lh) this.ta.scrollTop = Math.max(0, top - h / 3);
+      if (select) { const lines = this.ta.value.split('\n'); let s = 0; for (let i = 0; i < n - 1; i++) s += lines[i].length + 1; this.ta.focus(); this.ta.setSelectionRange(s, s + (lines[n - 1] || '').length); }
+    }
+  }
+
+  Object.assign(L, { CodeEditor, highlightLine });
+})(globalThis);
+
+/**
+ * LUMA-16 · 07-ui-run.js · EXECUÇÃO E ENTRADA
+ * ============================================
+ * ExecutionController  controla Executar / Pausar / Passo / Reiniciar. Roda dentro do
+ *                      requestAnimationFrame: a cada quadro da tela executa um "orçamento"
+ *                      de instruções e devolve o controle ao navegador (a página nunca trava,
+ *                      nem com um laço infinito no programa do aluno).
+ * InputBridge          converte teclado do PC e botões virtuais em eventos do dispositivo Keyboard.
+ */
+(function (global) {
+  'use strict';
+  const L = global.LUMA;
+
+  class ExecutionController {
+    /** @param {LUMA.Machine} machine */
+    constructor(machine) {
+      this.machine = machine;
+      this.running = false;
+      /** instruções por segundo; Infinity = o mais rápido possível */
+      this.ips = Infinity;
+      this.breakpointLines = new Set();
+      this.budget = 0; this.last = 0; this.skipBreakAt = -1;
+      this.pausedAtBreakpoint = false;
+      this.listeners = [];
+      this.raf = null;
+    }
+
+    onChange(f) { this.listeners.push(f); }
+    emit() { this.listeners.forEach((f) => f()); }
+    get cpu() { return this.machine.cpu; }
+    get finished() { return this.cpu.state !== 'running'; }
+
+    run() {
+      if (this.running || this.finished || !this.machine.hasProgram()) return;
+      this.running = true; this.pausedAtBreakpoint = false; this.last = performance.now(); this.budget = 0;
+      this.skipBreakAt = this.cpu.pc; // ao retomar de um breakpoint, executa a instrução parada sem parar de novo
+      this.emit(); this.loop();
+    }
+
+    pause() { if (this.running) { this.running = false; this.emit(); } }
+
+    reset() { this.running = false; this.pausedAtBreakpoint = false; this.machine.reset(); this.emit(); }
+
+    /** Executa UMA instrução (esperas de tempo são puladas para o passo não "demorar"). */
+    stepOnce() {
+      if (this.finished || !this.machine.hasProgram()) return;
+      this.running = false; this.pausedAtBreakpoint = false;
+      this.machine.step(true);
+      this.emit();
+    }
+
+    loop() {
+      if (this.raf) return;
+      const frame = (now) => {
+        this.raf = null;
+        if (!this.running) return;
+        this.tick(now);
+        if (this.running) this.raf = requestAnimationFrame(frame);
+      };
+      this.raf = requestAnimationFrame(frame);
+    }
+
+    tick(now) {
+      const dt = Math.min(now - this.last, 100); this.last = now;
+      const limited = Number.isFinite(this.ips);
+      if (limited) this.budget += (this.ips * dt) / 1000;
+      const deadline = performance.now() + 10;           // no máximo ~10 ms de CPU por quadro
+      const prog = this.machine.program; let count = 0;
+      while (limited ? this.budget >= 1 : true) {
+        const pc = this.cpu.pc;
+        if (this.breakpointLines.size && pc !== this.skipBreakAt) {
+          const line = prog.sourceLineAt(pc);
+          if (line > 0 && this.breakpointLines.has(line)) { this.running = false; this.pausedAtBreakpoint = true; break; }
+        }
+        this.skipBreakAt = -1;
+        const r = this.machine.step(false);
+        if (this.cpu.state !== 'running') { this.running = false; break; }
+        if (r === 'waiting') break;                      // esperando tempo/tecla: devolve o quadro
+        if (limited) this.budget--;
+        if ((++count & 255) === 0 && performance.now() > deadline) break;
+      }
+      this.emit();
+    }
+
+    /** Texto curto do estado, para a interface. */
+    status() {
+      const c = this.cpu; const w = this.machine.systemCalls.waitingFor;
+      if (!this.machine.hasProgram()) return { key: 'idle', text: 'sem programa' };
+      if (c.state === 'error') return { key: 'err', text: 'erro' };
+      if (c.state === 'halted') return { key: 'halt', text: 'terminou' };
+      if (this.running) return w ? { key: 'wait', text: 'esperando ' + w } : { key: 'run', text: 'executando' };
+      if (this.pausedAtBreakpoint) return { key: 'wait', text: 'ponto de parada' };
+      return { key: 'idle', text: c.executed ? 'pausado' : 'pronto' };
+    }
+  }
+
+  /** Teclado do PC + botões virtuais → dispositivo Keyboard. */
+  class InputBridge {
+    constructor(keyboard, controller, screenEl, padEl, sound) {
+      this.kb = keyboard; this.ctl = controller; this.screen = screenEl; this.sound = sound;
+      this.JOY = { ArrowUp: 1, w: 1, W: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 4, a: 4, A: 4, ArrowRight: 8, d: 8, D: 8, ' ': 16, Enter: 32 };
+      this.CODE = { ArrowUp: L.KEYS.CIMA, ArrowDown: L.KEYS.BAIXO, ArrowLeft: L.KEYS.ESQ, ArrowRight: L.KEYS.DIR, Enter: L.KEYS.ENTER, Escape: L.KEYS.ESC };
+      this.held = new Map();
+      this.screenFocused = false;
+      screenEl.addEventListener('focus', () => { this.screenFocused = true; });
+      screenEl.addEventListener('blur', () => { this.screenFocused = false; this.releaseAll(); });
+      screenEl.addEventListener('mousedown', () => { screenEl.focus(); this.sound.unlock(); });
+      document.addEventListener('keydown', (e) => this.down(e));
+      document.addEventListener('keyup', (e) => this.up(e));
+      window.addEventListener('blur', () => this.releaseAll());
+      const MASK_CODE = { 1: L.KEYS.CIMA, 2: L.KEYS.BAIXO, 4: L.KEYS.ESQ, 8: L.KEYS.DIR, 16: L.KEYS.ESPACO, 32: L.KEYS.ENTER };
+      padEl.querySelectorAll('button[data-m]').forEach((b) => {
+        const m = +b.dataset.m;
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); this.sound.unlock(); this.kb.press(m); this.kb.keyTyped(MASK_CODE[m]); });
+        const off = () => { b.classList.remove('on'); this.kb.release(m); };
+        b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+      });
+    }
+
+    /** O teclado só vale quando o programa roda (ou a tela tem o foco) e não estamos digitando em campos de texto. */
+    captures(e) {
+      const t = e.target; const tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return false;
+      if (e.ctrlKey || e.metaKey || e.altKey) return false;
+      return this.screenFocused || this.ctl.running;
+    }
+    down(e) {
+      if (!this.captures(e)) return;
+      const j = this.JOY[e.key]; let used = false;
+      if (j) { this.kb.press(j); this.held.set(e.key, j); used = true; }
+      const code = this.CODE[e.key] || (e.key === ' ' ? L.KEYS.ESPACO : (e.key.length === 1 && e.key.charCodeAt(0) < 128 ? e.key.charCodeAt(0) : 0));
+      if (code && !e.repeat) { this.kb.keyTyped(code); used = true; }
+      if (code && e.repeat && code >= 128) this.kb.keyTyped(code);
+      if (used || e.key === 'Escape') e.preventDefault();
+    }
+    up(e) { const j = this.held.get(e.key); if (j) { this.kb.release(j); this.held.delete(e.key); } }
+    releaseAll() { this.held.clear(); this.kb.setButtons(0); }
+  }
+
+  Object.assign(L, { ExecutionController, InputBridge });
+})(globalThis);
+
+/**
+ * LUMA-16 · 08-ui-panels.js · PAINÉIS DA INTERFACE
+ * =================================================
+ * Cada painel é uma classe pequena com um método `update(...)` que lê o estado da máquina
+ * e atualiza o HTML. Eles só LEEM a máquina: quem muda o estado é o ExecutionController.
+ *
+ *   ScreenView        desenha o framebuffer no <canvas>
+ *   RegistersPanel    R0..R7, PC, SP, IR e flags Z N C V
+ *   ConsoleView       saída de texto + campo de entrada (SYS_LER_INT)
+ *   InstructionPanel  a próxima instrução, explicada em português
+ *   MemoryPanel       memória em hexadecimal, com PC, SP e últimos acessos
+ *   ListingPanel      listagem (endereço, palavras, fonte) e tabela de símbolos
+ *   ReferencePanel    instruções, chamadas de sistema, cores e teclas
+ */
+(function (global) {
+  'use strict';
+  const L = global.LUMA; const { Bits } = L;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const h4 = Bits.hex4;
+
+  class ScreenView {
+    constructor(canvas, display) {
+      this.canvas = canvas; this.display = display; this.ctx = canvas.getContext('2d');
+      canvas.width = display.width; canvas.height = display.height;
+      this.img = this.ctx.createImageData(display.width, display.height); this.shown = -1;
+      this.pal = L.PALETTE.map((c) => c.rgb);
+    }
+    update() {
+      const d = this.display; if (d.version === this.shown) return; this.shown = d.version;
+      const px = this.img.data;
+      for (let i = 0; i < d.front.length; i++) { const c = this.pal[d.front[i]]; px[i * 4] = c[0]; px[i * 4 + 1] = c[1]; px[i * 4 + 2] = c[2]; px[i * 4 + 3] = 255; }
+      this.ctx.putImageData(this.img, 0, 0);
+    }
+  }
+
+  class RegistersPanel {
+    constructor(root) {
+      root.innerHTML = '<div class="regs" id="regGrid"></div><div class="flags" id="flagRow"></div><div class="regs2" id="specRow"></div>';
+      const grid = root.querySelector('#regGrid');
+      this.regEls = [...Array(8).keys()].map((i) => { const d = document.createElement('div'); d.className = 'reg'; grid.appendChild(d); return d; });
+      this.prev = new Array(8).fill(-1);
+      const fr = root.querySelector('#flagRow'); fr.innerHTML = 'Flags: ' + ['Z', 'N', 'C', 'V'].map((f) => `<span class="lamp" data-f="${f.toLowerCase()}" title="${{ Z: 'Zero', N: 'Negativo', C: 'Carry (vai-um / sem empréstimo)', V: 'Overflow (estouro com sinal)' }[f]}">${f}</span>`).join('');
+      this.lamps = [...fr.querySelectorAll('.lamp')];
+      this.spec = root.querySelector('#specRow');
+    }
+    update(cpu, executed) {
+      cpu.registers.forEach((v, i) => {
+        if (this.prev[i] !== v) {
+          const e = this.regEls[i]; e.innerHTML = `<b>R${i}</b>0x${h4(v)}<small>${Bits.s16(v)} · ${v}</small>`;
+          e.classList.toggle('chg', this.prev[i] !== -1); this.prev[i] = v;
+        } else this.regEls[i].classList.remove('chg');
+      });
+      this.lamps.forEach((l) => l.classList.toggle('on', !!cpu.flags[l.dataset.f]));
+      this.spec.innerHTML = `<span class="reg"><b>PC</b>0x${h4(cpu.pc)}</span><span class="reg"><b>SP</b>0x${h4(cpu.sp)}</span><span class="reg"><b>IR</b>0x${h4(cpu.ir)}</span><span class="reg"><b>instruções</b>${cpu.executed}</span>`;
+    }
+  }
+
+  class ConsoleView {
+    constructor(pre, input, wrap, consoleDev) {
+      this.pre = pre; this.input = input; this.wrap = wrap; this.dev = consoleDev; this.len = -1;
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; consoleDev.submitLine(v); }
+        e.stopPropagation();
+      });
+      consoleDev.onWaiting((w) => { wrap.classList.toggle('ask', w); if (w) input.focus(); });
+    }
+    update() {
+      const out = this.dev.output();
+      if (out.length !== this.len) { this.len = out.length; this.pre.textContent = out; this.pre.scrollTop = this.pre.scrollHeight; }
+    }
+    clear() { this.dev.out = ''; this.len = -1; this.update(); }
+  }
+
+  class InstructionPanel {
+    constructor(root) { this.root = root; this.key = ''; }
+    update(machine, status) {
+      const cpu = machine.cpu; const prog = machine.program;
+      let key = `${cpu.state}|${cpu.pc}|${cpu.executed}|${cpu.errorMessage || ''}|${!!prog}`;
+      if (key === this.key) return; this.key = key;
+      if (!prog) { this.root.innerHTML = '<p>Monte o programa (botão <b>Montar</b>) para ver aqui a explicação da instrução que será executada.</p>'; return; }
+      const word = machine.memory.words[cpu.pc]; const label = (a) => { const l = prog.labelAt(a); return l; };
+      let html = '';
+      if (cpu.state === 'error') html += `<div class="instbox" style="border-color:var(--err)"><b style="color:var(--err)">A máquina parou com erro</b><div class="why">${esc(cpu.errorMessage)}</div></div>`;
+      else if (cpu.state === 'halted') html += '<div class="instbox" style="border-color:var(--ok)"><b style="color:var(--ok)">Programa terminou</b><div class="why">A CPU executou <code>HLT</code> ou <code>SYS SYS_SAIR</code>. Use <b>Reiniciar</b> para rodar de novo.</div></div>';
+      const line = prog.sourceLineAt(cpu.pc); const lab = prog.describeAddress(cpu.pc);
+      html += `<div class="instbox"><div class="meta">Próxima instrução · endereço 0x${h4(cpu.pc)}${lab ? ' (' + esc(lab) + ')' : ''}${line > 0 ? ' · linha ' + line : ''}</div>
+        <div class="asm">${esc(L.disassemble(cpu.pc, word, label))}</div>
+        <div class="why">${esc(L.explain(cpu.pc, word))}</div>
+        <div class="meta">palavra de máquina: 0x${h4(word)} = ${word.toString(2).padStart(16, '0').replace(/(.{5})(.{3})(.{3})(.*)/, '$1 $2 $3 $4')} <span title="opcode · rd · rs · resto">(opcode · rd · rs · resto)</span></div></div>`;
+      this.root.innerHTML = html;
+    }
+  }
+
+  class MemoryPanel {
+    constructor(root, machine) {
+      this.m = machine; this.mode = 'pc'; this.addr = 0; this.ROWS = 16;
+      root.innerHTML = `<div class="memctl">Mostrar a partir de:
+        <select id="memMode"><option value="pc">seguir o PC</option><option value="sp">seguir a pilha (SP)</option><option value="free">endereço livre</option></select>
+        <input type="text" id="memAddr" value="0000" title="endereço em hexadecimal" spellcheck="false"> <button id="memPrev">◀</button><button id="memNext">▶</button></div>
+        <div id="memTable"></div>
+        <p style="color:var(--dim);font-size:12px;margin:8px 0 0"><span class="sw" style="background:var(--warn)"></span>PC &nbsp; <span class="sw" style="background:var(--acc)"></span>SP (topo da pilha) &nbsp; <span class="sw" style="background:#ff8a1f"></span>última escrita &nbsp; <span class="sw" style="background:transparent;border-color:var(--ok)"></span>última leitura</p>`;
+      this.tbl = root.querySelector('#memTable'); this.root = root;
+      const mode = root.querySelector('#memMode'); const ai = root.querySelector('#memAddr');
+      mode.onchange = () => { this.mode = mode.value; if (this.mode === 'free') this.addr = parseInt(ai.value, 16) || 0; };
+      ai.onchange = () => { this.addr = (parseInt(ai.value, 16) || 0) & 0xFFFF; mode.value = this.mode = 'free'; this.update(true); };
+      root.querySelector('#memPrev').onclick = () => { this.shift(-64, ai, mode); };
+      root.querySelector('#memNext').onclick = () => { this.shift(64, ai, mode); };
+      this.last = '';
+    }
+    shift(d, ai, mode) { this.addr = Math.max(0, Math.min(0xFF80, this.baseNow() + d)); ai.value = h4(this.addr); mode.value = this.mode = 'free'; this.update(true); }
+    baseNow() { return this.base || 0; }
+    update(force) {
+      if (!this.root.classList.contains('on')) return;
+      const cpu = this.m.cpu; const mem = this.m.memory; const prog = this.m.program;
+      let base;
+      if (this.mode === 'pc') base = (cpu.pc & ~7) - 24;
+      else if (this.mode === 'sp') base = ((cpu.sp - 1) & 0xFFFF & ~7) - 56;
+      else base = this.addr & ~7;
+      this.base = base = Math.max(0, Math.min(0xFF80, base));
+      const n = this.ROWS * 8; let sig = `${base}|${cpu.pc}|${cpu.sp}|${mem.lastRead}|${mem.lastWritten}|${cpu.executed}|${this.m.devices.display.version}`;
+      if (!force && sig === this.last) return; this.last = sig;
+      let h = '<table class="mem"><tr><th></th>' + [...Array(8).keys()].map((i) => `<th>+${i}</th>`).join('') + '<th>rótulo</th></tr>';
+      for (let r = 0; r < this.ROWS; r++) {
+        const a0 = base + r * 8; let lab = ''; h += `<tr><td class="a">${h4(a0)}</td>`;
+        for (let i = 0; i < 8; i++) {
+          const a = a0 + i; const v = mem.words[a]; let cls = 'v';
+          if (v === 0) cls += ' zero';
+          if (a === cpu.pc) cls += ' pc'; else if (a === (cpu.sp & 0xFFFF) && cpu.sp !== 0) cls += ' sp';
+          if (a === mem.lastWritten) cls += ' wr'; else if (a === mem.lastRead) cls += ' rd';
+          const l = prog && prog.labelAt(a); if (l) lab += (lab ? ', ' : '') + l;
+          h += `<td class="${cls}" title="0x${h4(a)} = ${Bits.s16(v)} (${v})${prog && prog.used[a] ? ' · ' + esc(L.disassemble(a, v, (x) => prog.labelAt(x))) : ''}">${h4(v)}</td>`;
+        }
+        h += `<td class="lab">${esc(lab)}</td></tr>`;
+      }
+      this.tbl.innerHTML = h + '</table>';
+    }
+  }
+
+  class ListingPanel {
+    constructor(listRoot, symRoot, onLine) { this.list = listRoot; this.sym = symRoot; this.onLine = onLine; }
+    show(program) {
+      if (!program) { this.list.innerHTML = this.sym.innerHTML = '<p>Monte o programa para ver a listagem.</p>'; return; }
+      let h = '<table><tr><th>linha</th><th>end.</th><th>palavras (hex)</th><th>fonte</th></tr>';
+      program.listing.forEach((e, i) => {
+        h += `<tr data-l="${i + 1}" style="cursor:pointer"><td>${i + 1}</td><td class="m">${e.words && e.words.length ? '0x' + h4(e.address) : ''}</td><td class="m">${e.words ? e.words.map((w) => h4(w)).join(' ') : ''}</td><td class="m">${esc(e.text)}</td></tr>`;
+      });
+      this.list.innerHTML = h + '</table>';
+      this.list.querySelectorAll('tr[data-l]').forEach((tr) => tr.addEventListener('click', () => this.onLine(+tr.dataset.l)));
+      let s = '<table><tr><th>nome</th><th>valor</th><th>tipo</th><th>linha</th></tr>';
+      program.symbols.slice().sort((a, b) => a.line - b.line).forEach((y) => {
+        s += `<tr data-l="${y.line}" style="cursor:pointer"><td class="mn">${esc(y.name)}</td><td class="m">0x${h4(y.value)} (${Bits.s16(y.value)})</td><td>${y.kind === 'label' ? 'rótulo (endereço)' : 'constante (.equ)'}</td><td>${y.line}</td></tr>`;
+      });
+      this.sym.innerHTML = s + '</table>';
+      this.sym.querySelectorAll('tr[data-l]').forEach((tr) => tr.addEventListener('click', () => this.onLine(+tr.dataset.l)));
+    }
+  }
+
+  class ReferencePanel {
+    constructor(root) {
+      const ops = L.OPCODE_LIST.map((o) => `<tr data-s="${esc((o.mnemonic + ' ' + o.summary).toLowerCase())}"><td class="mn">${o.mnemonic}</td><td class="m">${esc(o.syntax)}</td><td>${esc(o.summary)}</td><td class="m">${esc(o.flags)}</td></tr>`).join('');
+      const cond = L.CONDITION_LIST.map((c) => `<tr data-s="${c.mnemonic.toLowerCase()} ${esc(c.meaning.toLowerCase())}"><td class="mn">${c.mnemonic}</td><td>${esc(c.meaning)}</td><td class="m">${esc(c.flags)}</td><td>${esc(c.use)}</td></tr>`).join('');
+      let grp = ''; const sys = L.SYSTEM_CALL_LIST.map((c) => { let g = ''; if (c.group !== grp) { grp = c.group; g = `<tr><th colspan="4">${c.group}</th></tr>`; }
+        return g + `<tr data-s="${c.symbol.toLowerCase()} ${esc(c.description.toLowerCase())}"><td class="mn">${c.symbol}</td><td class="m">${c.number}</td><td>${esc(c.description)}</td><td class="m">${esc(c.inputs)} → ${esc(c.outputs)}</td></tr>`; }).join('');
+      const pal = L.PALETTE.map((c) => `<span style="display:inline-block;width:25%;min-width:190px;margin:2px 0"><span class="sw" style="background:${c.hex}"></span><code>${c.symbol}</code> = ${c.index}</span>`).join('');
+      const joy = L.JOYSTICK_INFO.map((j) => `<tr><td class="mn">${j.symbol}</td><td class="m">${j.value}</td><td>${j.button}</td><td>${j.keys}</td></tr>`).join('');
+      root.innerHTML = `<input class="refsearch" placeholder="Filtrar: digite ADD, PLOT, 'pilha', 'cor'..." id="refq">
+        <h3 style="color:var(--acc)">Instruções (29)</h3><table><tr><th>mnemônico</th><th>sintaxe</th><th>o que faz</th><th>flags</th></tr>${ops}</table>
+        <h3 style="color:var(--acc)">Pseudoinstruções do montador</h3><table>
+          <tr data-s="li carrega constante"><td class="mn">LI</td><td class="m">LI rd, valor</td><td>carrega qualquer valor de 16 bits ou endereço (vira LDI, ou LDI+LUI: 1 ou 2 palavras)</td></tr>
+          <tr data-s="inc"><td class="mn">INC</td><td class="m">INC rd</td><td>ADDI rd, 1</td></tr><tr data-s="dec"><td class="mn">DEC</td><td class="m">DEC rd</td><td>SUBI rd, 1</td></tr><tr data-s="clr zero"><td class="mn">CLR</td><td class="m">CLR rd</td><td>rd ← 0</td></tr></table>
+        <h3 style="color:var(--acc)">Desvios condicionais (Bcc)</h3><table><tr><th>mnemônico</th><th>significado</th><th>condição</th><th>uso</th></tr>${cond}</table>
+        <h3 style="color:var(--acc)">Chamadas de sistema — <code>SYS n</code></h3><table><tr><th>símbolo</th><th>nº</th><th>descrição</th><th>entrada → saída</th></tr>${sys}</table>
+        <p style="color:var(--dim)">Argumentos em R0..R3, resultado em R0. As chamadas não alteram os outros registradores nem os flags.</p>
+        <h3 style="color:var(--acc)">Cores (SYS_COR / SYS_CLS)</h3><div>${pal}</div>
+        <h3 style="color:var(--acc)">Joystick e teclado</h3><table><tr><th>símbolo</th><th>valor</th><th>botão</th><th>teclas do PC</th></tr>${joy}</table>
+        <p style="color:var(--dim)">Teste vários botões de uma vez: <code>LDI R4, JOY_ESQ</code> / <code>AND R4, R0</code> / <code>BNE tem_esq</code>. Para <code>SYS_LER_TECLA</code>: <code>TECLA_CIMA</code>=128, <code>TECLA_BAIXO</code>=129, <code>TECLA_ESQ</code>=130, <code>TECLA_DIR</code>=131, <code>TECLA_ENTER</code>=13, <code>TECLA_ESC</code>=27, <code>TECLA_ESPACO</code>=32; letras e números são ASCII.</p>`;
+      const q = root.querySelector('#refq');
+      q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); root.querySelectorAll('tr[data-s]').forEach((tr) => { tr.style.display = !t || tr.dataset.s.includes(t) ? '' : 'none'; }); });
+    }
+  }
+
+  Object.assign(L, { ScreenView, RegistersPanel, ConsoleView, InstructionPanel, MemoryPanel, ListingPanel, ReferencePanel });
+})(globalThis);
+
+/**
+ * LUMA-16 · 09-app.js · APLICAÇÃO (liga tudo)
+ * ============================================
+ * App é a "raiz de composição" da interface: cria a Machine e os dispositivos reais,
+ * os painéis, o editor e o controlador, e conecta os botões.
+ */
+(function (global) {
+  'use strict';
+  const L = global.LUMA; const $ = (id) => document.getElementById(id);
+  const KEY_SRC = 'luma16.source'; const KEY_USER = 'luma16.user'; const KEY_EX = 'luma16.example';
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento: tudo bem */ } },
+  };
+
+  class App {
+    constructor() {
+      this.sound = new L.WebAudioSound();
+      this.devices = { display: new L.FrameBuffer(), keyboard: new L.QueueKeyboard(), console: new L.TextConsole(), sound: this.sound, random: new L.SeededRandom(), clock: new L.SystemClock() };
+      this.machine = new L.Machine(this.devices);
+      this.ctl = new L.ExecutionController(this.machine);
+      this.editor = new L.CodeEditor({ gutter: $('gutter'), hl: $('hl'), ta: $('ta') });
+      this.screen = new L.ScreenView($('screen'), this.devices.display);
+      this.regs = new L.RegistersPanel($('regs'));
+      this.con = new L.ConsoleView($('conout'), $('conin'), $('coninWrap'), this.devices.console);
+      this.inst = new L.InstructionPanel($('pane-inst'));
+      this.mem = new L.MemoryPanel($('pane-mem'), this.machine);
+      this.listing = new L.ListingPanel($('listing'), $('symbols'), (n) => this.editor.reveal(n, true));
+      new L.ReferencePanel($('pane-ref'));
+      new L.InputBridge(this.devices.keyboard, this.ctl, $('screen'), $('pad'), this.sound);
+      this.assembledText = null; this.problems = []; this.currentExample = store.get(KEY_EX) || 'user';
+      this.setupExamples(); this.setupTabs(); this.setupButtons(); this.setupFiles();
+      this.editor.onChange(() => { store.set(KEY_SRC, this.editor.getText()); this.refreshStatus(); });
+      this.editor.onBreakpoints(() => { this.ctl.breakpointLines = this.editor.breakpoints; });
+      this.ctl.onChange(() => this.refreshStatus());
+      this.loadInitial();
+      const frame = () => { this.paint(); requestAnimationFrame(frame); };
+      requestAnimationFrame(frame);
+      window.addEventListener('error', (e) => this.toast('Erro inesperado: ' + e.message));
+    }
+
+    // ---------------------------------------------------------------- exemplos
+    setupExamples() {
+      const sel = $('examples'); this.exampleSel = sel;
+      sel.innerHTML = '<option value="user">Meu programa</option>' + L.EXAMPLES.map((e) => `<option value="${e.id}">${e.title}</option>`).join('');
+      sel.addEventListener('change', () => this.loadExample(sel.value));
+    }
+    loadExample(id) {
+      if (this.currentExample === 'user') store.set(KEY_USER, this.editor.getText());
+      let text;
+      if (id === 'user') text = store.get(KEY_USER) || '; Escreva aqui o seu programa em assembly LUMA-16.\n; Exemplo mínimo:\n        LDI   R0, 42\n        SYS   SYS_PRINT_INT\n        HLT\n';
+      else text = L.EXAMPLES.find((e) => e.id === id).source;
+      this.currentExample = id; this.exampleSel.value = id; store.set(KEY_EX, id);
+      this.editor.setText(text); store.set(KEY_SRC, text);
+      this.assemble(); this.toast(id === 'user' ? 'Seu programa foi restaurado.' : 'Exemplo carregado. Seu programa anterior continua em "Meu programa".');
+    }
+    loadInitial() {
+      const saved = store.get(KEY_SRC);
+      if (saved && saved.trim()) { this.editor.setText(saved); this.exampleSel.value = this.currentExample; this.assemble(true); } else this.loadExample(L.EXAMPLES.find((e) => /rabisco/i.test(e.id)).id);
+    }
+
+    // ---------------------------------------------------------------- montar e executar
+    /** Monta o texto do editor. Se estiver ok, carrega na máquina e reinicia. */
+    assemble(quiet) {
+      this.ctl.pause();
+      const text = this.editor.getText(); const r = new L.Assembler().assemble(text);
+      this.problems = [...r.errors, ...(r.warnings || [])]; this.editor.setProblems(this.problems); this.renderProblems(r);
+      if (r.ok) {
+        this.machine.load(r.program); this.assembledText = text; this.listing.show(r.program); this.ctl.breakpointLines = this.editor.breakpoints; this.ctl.emit();
+        if (!quiet) this.toast(`Montado: ${r.program.sizeInWords} palavras de memória.`);
+      } else { this.refreshStatus(); this.toast(`${r.errors.length} erro(s) no programa — veja a lista abaixo do editor.`); }
+      return r.ok;
+    }
+    get dirty() { return this.assembledText !== this.editor.getText(); }
+    run() { if ((this.dirty || !this.machine.hasProgram()) && !this.assemble(true)) return; if (this.ctl.finished) this.ctl.reset(); this.sound.unlock(); this.ctl.run(); }
+    step() { if ((this.dirty || !this.machine.hasProgram()) && !this.assemble(true)) return; this.sound.unlock(); this.ctl.stepOnce(); }
+
+    renderProblems(r) {
+      const box = $('probs'); const list = this.problems;
+      if (!list.length) { box.innerHTML = `<div class="ok">✔ Sem erros${r.ok ? ` · ${r.program.sizeInWords} palavras` : ''}</div>`; return; }
+      box.innerHTML = list.map((p) => `<div data-l="${p.line}"><span class="${p.severity === 'error' ? 'e' : 'w'}">${p.severity === 'error' ? '✖' : '⚠'} linha ${p.line}</span><span>${p.message.replace(/</g, '&lt;')}</span></div>`).join('');
+      box.querySelectorAll('div[data-l]').forEach((d) => d.addEventListener('click', () => this.editor.reveal(+d.dataset.l, true)));
+    }
+
+    // ---------------------------------------------------------------- botões e abas
+    setupButtons() {
+      $('btnAssemble').onclick = () => this.assemble();
+      $('btnRun').onclick = () => (this.ctl.running ? this.ctl.pause() : this.run());
+      $('btnStep').onclick = () => this.step();
+      $('btnReset').onclick = () => { if (this.dirty && !this.assemble(true)) return; this.ctl.reset(); };
+      $('btnClear').onclick = () => this.con.clear();
+      $('speed').onchange = (e) => { const v = +e.target.value; this.ctl.ips = v === 0 ? Infinity : v; };
+      $('mute').onchange = (e) => this.sound.setMuted(e.target.checked);
+      document.addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON' && !e.target.closest('.pad')) e.target.blur(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F5') { e.preventDefault(); this.run(); } else if (e.key === 'F10') { e.preventDefault(); this.step(); }
+        else if (e.key === 'F9') { e.preventDefault(); this.assemble(); } else if (e.key === 'Escape' && this.ctl.running && !this.screenCaptures()) this.ctl.pause();
+      });
+    }
+    screenCaptures() { return document.activeElement === $('screen'); }
+
+    setupTabs() {
+      const tabs = [...document.querySelectorAll('.tab')];
+      const select = (name) => { tabs.forEach((t) => t.classList.toggle('on', t.dataset.t === name)); document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'pane-' + name)); };
+      tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.t)));
+      this.selectTab = select; select('inst');
+    }
+
+    // ---------------------------------------------------------------- arquivos
+    setupFiles() {
+      const input = $('file');
+      $('btnOpen').onclick = () => input.click();
+      input.onchange = () => { if (input.files[0]) this.readFile(input.files[0]); input.value = ''; };
+      const ed = $('editorBox');
+      ['dragover', 'dragenter'].forEach((t) => ed.addEventListener(t, (e) => { e.preventDefault(); ed.classList.add('drop'); }));
+      ['dragleave', 'drop'].forEach((t) => ed.addEventListener(t, () => ed.classList.remove('drop')));
+      ed.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) this.readFile(f); });
+      $('btnSave').onclick = () => this.save();
+      $('btnCopy').onclick = () => this.copy();
+    }
+    readFile(file) {
+      const rd = new FileReader();
+      rd.onload = () => { if (this.currentExample === 'user') store.set(KEY_USER, this.editor.getText()); this.currentExample = 'user'; this.exampleSel.value = 'user'; this.editor.setText(String(rd.result)); store.set(KEY_SRC, String(rd.result)); this.assemble(); this.toast('Arquivo aberto: ' + file.name); };
+      rd.readAsText(file);
+    }
+    save() {
+      try {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([this.editor.getText()], { type: 'text/plain;charset=utf-8' })); a.download = 'programa.asm';
+        document.body.appendChild(a); a.click(); a.remove(); this.toast('Arquivo programa.asm gerado (se nada baixou, use "Copiar").');
+      } catch (e) { this.copy(); }
+    }
+    copy() {
+      const t = this.editor.getText();
+      const fallback = () => { const ta = $('ta'); const s = [ta.selectionStart, ta.selectionEnd]; ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* nada */ } ta.setSelectionRange(...s); this.toast(ok ? 'Código copiado.' : 'Não consegui copiar: selecione o texto (Ctrl+A) e use Ctrl+C.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => this.toast('Código copiado para a área de transferência.'), fallback); else fallback();
+    }
+    toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+    // ---------------------------------------------------------------- atualização visual
+    refreshStatus() {
+      const s = this.ctl.status(); const b = $('badge'); b.className = 'badge b-' + s.key; b.textContent = s.text;
+      const running = this.ctl.running;
+      $('btnRun').textContent = running ? '⏸ Pausar' : '▶ Executar'; $('btnRun').className = running ? 'stop' : 'go';
+      $('btnStep').disabled = this.ctl.finished && this.machine.hasProgram() && !this.dirty;
+      $('dirty').textContent = this.dirty ? '● alterado — será montado ao executar' : '';
+    }
+    paint() {
+      this.screen.update(); this.con.update(); this.regs.update(this.machine.cpu);
+      const c = this.machine.cpu; const prog = this.machine.program;
+      const line = prog && !this.dirty ? prog.sourceLineAt(c.pc) : -1;
+      this.editor.setCurrentLine(prog && c.state === 'running' || (prog && c.state !== 'halted') ? line : -1);
+      this.inst.update(this.machine); this.mem.update();
+      const m = $('statline'); const txt = `PC 0x${L.Bits.hex4(c.pc)} · ${c.executed} instruções`; if (m.textContent !== txt) m.textContent = txt;
+      if (this.lastBadge !== this.ctl.status().text) { this.lastBadge = this.ctl.status().text; this.refreshStatus(); }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { global.app = new App(); });
+})(globalThis);
+</script>
+</body>
+</html>

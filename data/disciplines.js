@@ -174,6 +174,64 @@ export const disciplines = [
         tags: ["Neander"],
         demo: false,
       },
+
+      /* --- Arquitetura hipotética 2: AURORA-8 (unidade 3 da ementa) --- */
+      {
+        title: "AURORA-8 — simulador e montador no navegador",
+        section: "materiais",
+        type: "tool",
+        url: "docs/OC/aurora-8-simulador.html",
+        description:
+          "Simulador da AURORA-8 com montador integrado: escreva o programa, " +
+          "monte, acompanhe a listagem e o rastro de execução, e inspecione " +
+          "os 256 bytes de memória. Executa passo a passo ou em cinco " +
+          "velocidades, com console de entrada e saída.",
+        updated: "2026-12-07",
+        tags: ["Aurora-8", "asm"],
+      },
+      {
+        title: "AURORA-8 — especificação da arquitetura",
+        section: "materiais",
+        type: "pdf",
+        url: "docs/OC/aurora-8-especificacao.pdf",
+        description:
+          "Especificação completa da arquitetura didática de 8 bits com " +
+          "mnemônicos em português, em 24 páginas. Parte das lacunas do " +
+          "Neander — pilha, sub-rotinas e endereçamento indexado — para " +
+          "chegar a vetores e cadeias de caracteres de forma natural.",
+        updated: "2026-12-07",
+        tags: ["Aurora-8", "asm"],
+      },
+
+      /* --- Ponte entre as hipotéticas de 8 bits e o MIPS: LUMA-16 --- */
+      {
+        title: "LUMA-16 — emulador didático no navegador",
+        section: "materiais",
+        type: "tool",
+        url: "docs/OC/luma-16-emulador.html",
+        description:
+          "Emulador da LUMA-16 com montador, tela de 64×48 em 16 cores, " +
+          "teclado e joystick. Mostra registradores, pilha, memória e " +
+          "símbolos durante a execução, e traz a referência das instruções " +
+          "e das chamadas de sistema na própria página.",
+        updated: "2026-12-07",
+        tags: ["LUMA-16", "asm"],
+      },
+      {
+        title: "LUMA-16 — datasheet da arquitetura",
+        section: "materiais",
+        type: "pdf",
+        url: "docs/OC/luma-16-datasheet.pdf",
+        description:
+          "Datasheet de 20 páginas do computador didático de 16 bits: 8 " +
+          "registradores, 29 instruções em cinco formatos, pilha, " +
+          "sub-rotinas e chamadas de sistema para tela, som e entrada. " +
+          "Fica entre Neander/Ramses e o MIPS, com exemplos até um jogo " +
+          "completo em assembly.",
+        updated: "2026-12-07",
+        tags: ["LUMA-16", "asm"],
+      },
+
       {
         title: "Apresentação da disciplina",
         section: "slides",

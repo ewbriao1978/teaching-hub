@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AURORA-8 · Simulador didático</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef3f2;--pn:#fff;--ink:#16232f;--mut:#566976;--ln:#cbd8d6;--ac:#0e8a68;--on:#fff;--vi:#6445d1;--ro:#cf3b74;--am:#a86d00;--cd:#d6e9f5;--dt:#e6e0fa;--sk:#fbdfe9;--ok:#e1f4ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1520;--pn:#14212d;--ink:#e3edf2;--mut:#8ea2b0;--ln:#263847;--ac:#3ed6a6;--on:#06231a;--vi:#a58cff;--ro:#ff7aa6;--am:#f0b84a;--cd:#173449;--dt:#2a2552;--sk:#4a1f33;--ok:#12332b}}
+:root[data-theme="dark"]{--bg:#0c1520;--pn:#14212d;--ink:#e3edf2;--mut:#8ea2b0;--ln:#263847;--ac:#3ed6a6;--on:#06231a;--vi:#a58cff;--ro:#ff7aa6;--am:#f0b84a;--cd:#173449;--dt:#2a2552;--sk:#4a1f33;--ok:#12332b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 16px 10px;max-width:1280px;margin:auto}
+h1{margin:0;font-size:26px}header p{margin:0;color:var(--mut)}h2{margin:0 0 8px;font-size:15px}
+.aur{display:block;height:3px;background:linear-gradient(90deg,var(--ac),var(--vi),var(--ro))}
+main{display:grid;gap:14px;padding:14px;max-width:1280px;margin:auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.col{display:grid;gap:14px;align-content:start;min-width:0}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;min-width:0}
+.tt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tt h2{margin:0}
+button,select,input{font:inherit;color:inherit;background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:6px 12px;cursor:pointer}
+input{cursor:text}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+:is(button,select,input,textarea):focus-visible{outline:2px solid var(--vi);outline-offset:2px}
+textarea,pre,#mg,.rb big{font-family:'Spline Sans Mono',ui-monospace,Menlo,monospace}
+.eb{display:flex;height:290px;border:1px solid var(--ln);border-radius:7px;overflow:hidden;background:var(--bg)}
+#gu{margin:0;padding:8px 6px;width:3em;overflow:hidden;text-align:right;color:var(--mut);background:var(--pn);border-right:1px solid var(--ln);font-size:13px;line-height:20px}
+#gu i{display:block;font-style:normal}#gu .e{background:var(--ro);color:#fff;border-radius:3px}
+textarea{flex:1;min-width:0;border:0;resize:none;padding:8px;font-size:13px;line-height:20px;white-space:pre;overflow:auto;background:var(--bg);color:var(--ink)}
+#er div{margin-top:4px}.er{color:var(--ro)}.am{color:var(--am)}.ok{color:var(--ac)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#st{margin-top:8px}#st span{color:var(--mut);margin-left:8px}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.rb{border:1px solid var(--ln);border-radius:8px;padding:6px 8px}.rb.ix{border-style:dashed}
+.rb b{font-size:12px;color:var(--mut)}.rb big{display:block;font-size:24px;font-weight:600}
+.rb small{display:block;color:var(--mut);font-size:11px;min-height:15px}
+.rb.ch big{animation:fl .7s}@keyframes fl{from{color:var(--ro)}to{color:inherit}}
+@media(prefers-reduced-motion:reduce){.rb.ch big{animation:none}}
+.bt{display:flex;gap:2px;margin-top:3px}.bt i{flex:1;height:6px;border-radius:2px;background:var(--ln)}.bt .b1{background:var(--ac)}
+.fl{display:flex;gap:8px;margin:10px 0}
+.f{display:flex;gap:6px;align-items:center;padding:3px 12px;border:1px solid var(--ln);border-radius:20px;color:var(--mut)}
+.f.on{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+#ph div{display:grid;grid-template-columns:7.5em 1fr;gap:8px;padding:3px 0;border-top:1px solid var(--ln);font-size:13px}#ph b{color:var(--vi)}
+#mg{display:grid;grid-template-columns:1.4em repeat(16,minmax(0,1fr));gap:2px;font-size:11px}
+@media(max-width:520px){#mg{font-size:10px}}
+.h{color:var(--mut);text-align:center;padding:4px 0}
+.c{text-align:center;padding:5px 0;border-radius:3px;background:var(--bg)}
+.cd{background:var(--cd)}.dt{background:var(--dt)}.sk{background:var(--sk)}
+.fe{outline:1px dotted var(--vi)}
+.rd{text-decoration:underline;text-decoration-color:var(--am);text-decoration-thickness:2px}
+.wr{background:var(--ro)!important;color:#fff}
+.pc{box-shadow:inset 0 0 0 2px var(--ac);font-weight:700}.sp{box-shadow:inset 0 0 0 2px var(--vi);font-weight:700}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px}.lg span{padding:2px 8px;border-radius:4px}
+#out{margin:0;min-height:90px;max-height:200px;overflow:auto;padding:8px;border-radius:7px;background:#0d1b26;color:#8ff0cc;font-size:13px;white-space:pre-wrap}
+.io{display:flex;gap:6px;margin-top:8px}.io input{flex:1;min-width:0}.io.w input{border-color:var(--am);box-shadow:0 0 0 2px var(--am)}
+.tabs{display:flex;gap:6px}.tabs .on{background:var(--ink);color:var(--pn)}
+.lv{margin:0;height:230px;overflow:auto;position:relative;font-size:12px;border:1px solid var(--ln);border-radius:7px;background:var(--bg)}
+.lv[hidden]{display:none}
+.r{display:grid;grid-template-columns:2.2em 7.5em 1fr;gap:6px;padding:1px 6px;white-space:pre}.r span:nth-child(-n+2){color:var(--mut)}
+.cur{background:var(--ok);box-shadow:inset 3px 0 var(--ac)}
+#tr{padding:6px;white-space:pre}
+</style></head><body>
+<header><div><h1>AURORA-8</h1><p>Simulador didático de 8 bits, com montador em português</p></div>
+<select id="ex" aria-label="Programas de exemplo"></select></header>
+<i class="aur"></i>
+<main>
+<div class="col">
+<section class="pn"><div class="tt"><h2>Programa</h2><button id="bm" class="p">Montar</button></div>
+<div class="eb"><pre id="gu"></pre><textarea id="src" spellcheck="false" wrap="off" aria-label="Código assembly"></textarea></div><div id="er"></div></section>
+<section class="pn"><div class="tt"><div class="tabs"><button id="t1" class="on">Listagem</button><button id="t2">Rastro</button></div></div>
+<div id="lst" class="lv"></div><pre id="tr" class="lv" hidden></pre></section>
+</div>
+<div class="col">
+<section class="pn"><div class="ctl"><button id="bs">Passo</button><button id="br" class="p">Executar</button><button id="bz">Reiniciar</button>
+<label>Velocidade <select id="sp"><option value="1">1 instr/s</option><option value="3">3 instr/s</option><option value="10" selected>10 instr/s</option><option value="60">60 instr/s</option><option value="1000">Máxima</option></select></label></div>
+<div id="st" aria-live="polite"></div></section>
+<section class="pn"><div id="rg" class="rg"></div><div id="fl" class="fl"></div><div id="ph"></div></section>
+<section class="pn"><h2>Memória (256 bytes)</h2><div id="mg"></div>
+<div class="lg"><span class="cd">código</span><span class="dt">dados</span><span class="sk">pilha</span><span class="pc">PC</span><span class="sp">SP</span><span class="rd">leitura</span><span class="wr">escrita</span></div></section>
+<section class="pn"><h2>Console</h2><pre id="out"></pre>
+<div class="io"><input id="ip" placeholder="Entrada do programa (Enter envia)" aria-label="Entrada"><button id="bi">Enviar</button></div><div id="wn"></div></section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),hx=(v,n=2)=>v.toString(16).toUpperCase().padStart(n,'0'),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const N0={PAR:0,NOP:1,RET:2,NAO:0xF0,INC:0xF1,DEC:0xF2,PUS:0xF3,POP:0xF4,MOVX:0xF5,MOVA:0xF6,INCX:0xF7,DECX:0xF8},
+BR={DES:0xA0,DEZ:0xA1,DNZ:0xA2,DNE:0xA3,DCA:0xA4,DNC:0xA5,CHM:0xA6},
+MM={CAR:0x10,CARI:0x10,ARM:0x20,SOM:0x30,SUB:0x40,MUL:0x50,DIV:0x60,E:0x70,OU:0x80,XOR:0x90,CMP:0xB0},
+ERR={OPCODE_INVALIDO:'Opcode inválido (instrução inexistente ou modo não permitido)',SERVICO_INVALIDO:'Serviço SIS inexistente',DIVISAO_POR_ZERO:'Divisão por zero'};
+function dis(ri,o){
+ for(const k in N0)if(N0[k]==ri)return k;
+ for(const k in BR)if(BR[k]==ri)return k+' '+hx(o);
+ if(ri==3)return'SIS #'+o;
+ const f=ri>>4,m=ri&15;
+ for(const k in MM)if(k!='CARI'&&MM[k]>>4==f&&m>0&&m<4&&!(f==2&&m==1))return k+' '+(m==1?'#'+o:m==2?hx(o):'[RX+'+hx(o)+']');
+ return'???'}
+/* ---------- Montador (2 passadas) ---------- */
+function asm(src){
+ const L=src.split('\n'),err=[],wrn=[],sym=Object.create(null),lbl={},its=[],mem=Array(256).fill(0),own=Array(256).fill(0),kind=[],rows=[],ia={};
+ let lc=0,big=0,par=0;
+ const E=(ln,c,m)=>err.push({ln,c,m}),ce=(ln,e)=>Array.isArray(e)?E(ln,e[0],e[1]):E(ln,'SINTAXE',String(e)),
+ un=s=>s.replace(/\\(.)/g,(_,c)=>({n:'\n',t:'\t','0':'\0'}[c]??c)),
+ v8=x=>{if(x<-128||x>255)throw['VALOR_FORA_DA_FAIXA','Valor '+x+' não cabe em 8 bits (-128..255)'];return x&255},
+ sc=s=>{let q=0;for(let i=0;i<s.length;i++){const c=s[i];if(c=='\\'&&q){i++;continue}if(q){if(c==q)q=0}else if(c=='"'||c=="'")q=c;else if(c==';')return s.slice(0,i)}return s},
+ ev=s=>{s=s.trim();if(!s)throw['OPERANDO_FALTANDO','Falta um valor'];
+  const re=/\s*([+-]?)\s*('(?:\\.|[^'\\])'|\$[0-9a-f]+|0x[0-9a-f]+|0b[01]+|\d+|[a-z_]\w*)/iy;let p=0,t=0,first=1,m;
+  while(p<s.length){re.lastIndex=p;m=re.exec(s);if(!m||(!first&&!m[1]))throw['SINTAXE','Expressão inválida: '+s];
+   const w=m[2];let v;
+   if(w[0]=="'")v=un(w.slice(1,-1)).charCodeAt(0);else if(w[0]=='$')v=parseInt(w.slice(1),16);
+   else if(/^0x/i.test(w))v=parseInt(w,16);else if(/^0b/i.test(w))v=parseInt(w.slice(2),2);
+   else if(/^\d/.test(w))v=+w;else if(w in sym)v=sym[w];else throw['SIMBOLO_INDEFINIDO','Símbolo indefinido: '+w];
+   t+=m[1]=='-'?-v:v;p=re.lastIndex;first=0}
+  return t},
+ enc=(W,op)=>{let md='n',x,m;
+  if(op){if(op[0]=='#'){md=1;x=op.slice(1)}else if(m=op.match(/^\[\s*RX\s*(?:\+(.*))?\]$/i)){md=3;x=m[1]||'0'}else{md=2;x=op}}
+  if(W in N0){if(op)throw['OPERANDO_SOBRANDO',W+' não tem operando'];return[N0[W],0]}
+  if(!op)throw['OPERANDO_FALTANDO',W+' precisa de operando'];
+  if(W=='SIS'){if(md!=1)throw['MODO_INVALIDO','SIS exige #número'];return[3,v8(ev(x))]}
+  if(W in BR){if(md!=2)throw['MODO_INVALIDO',W+' aceita só rótulo ou endereço'];return[BR[W],v8(ev(x))]}
+  if(W=='ARM'&&md==1)throw['MODO_INVALIDO','ARM não aceita imediato (#)'];
+  return[MM[W]+md,v8(ev(x))]};
+ L.forEach((raw,i)=>{const ln=i+1;rows[ln]={a:null,b:[],s:raw};try{
+  let t=sc(raw),m=t.match(/^\s*([A-Za-z_]\w*)\s*:(.*)$/);
+  if(m){if(m[1] in sym)throw['ROTULO_DUPLICADO','Rótulo repetido: '+m[1]];sym[m[1]]=lc;lbl[lc]=lbl[lc]||m[1];t=m[2]}
+  t=t.trim();if(!t)return;
+  m=t.match(/^([.\w]+)\s*(.*)$/);if(!m)throw['SINTAXE','Linha não reconhecida'];
+  const W=m[1].toUpperCase(),r=m[2].trim(),it={ln,a:lc,W,r};
+  if(W=='.ORG'){const v=v8(ev(r));if(v<lc)throw['ORG_RECUA','.ORG não pode voltar atrás'];lc=v;return}
+  if(W=='.CONST'){const q=r.match(/^([A-Za-z_]\w*)\s*=\s*(.+)$/);if(!q)throw['SINTAXE','Use .CONST nome = valor'];sym[q[1]]=ev(q[2]);return}
+  if(W=='.BYTE'){it.p=r.match(/(?:'(?:\\.|[^'\\])'|[^,])+/g)||[];it.n=it.p.length}
+  else if(W=='.CADEIA'){const q=r.match(/^"((?:\\.|[^"\\])*)"$/);if(!q)throw[r[0]=='"'?'CADEIA_ABERTA':'SINTAXE','Use .CADEIA "texto" com aspas de abertura e fechamento'];
+   const s=un(q[1]);for(const c of s)if(c.charCodeAt(0)>127)throw['CARACTERE_NAO_ASCII','Caractere fora do ASCII: '+c];
+   it.d=[...s].map(c=>c.charCodeAt(0)).concat(0);it.n=it.d.length}
+  else if(W=='.RESERVA'){const n=ev(r);if(n<0||n>256)throw['VALOR_FORA_DA_FAIXA','Tamanho inválido'];it.n=n}
+  else if(W in N0||W in BR||W in MM||W=='SIS'){it.n=2;it.i=1;if(W=='PAR')par=1}
+  else throw['MNEMONICO_DESCONHECIDO','Mnemônico desconhecido: '+m[1]];
+  its.push(it);lc+=it.n;
+  if(lc>256&&!big){big=1;E(ln,'PROGRAMA_GRANDE','Programa maior que a memória (256 bytes)')}
+ }catch(e){ce(ln,e)}});
+ for(const it of its)try{
+  const put=(k,b)=>{const a=it.a+k;if(a>255)throw['PROGRAMA_GRANDE','Endereço além de 0xFF'];if(own[a])throw['SOBREPOSICAO','Sobreposição no endereço '+hx(a)];own[a]=it.ln;mem[a]=b;kind[a]=it.i?'c':'d';rows[it.ln].b.push(b)};
+  rows[it.ln].a=it.a;
+  if(it.i){const[o,x]=enc(it.W,it.r);put(0,o);put(1,x);ia[it.a]=it.ln;if(it.a&1)wrn.push({ln:it.ln,m:'instrução em endereço ímpar'})}
+  else if(it.p)it.p.forEach((e,k)=>put(k,v8(ev(e))));
+  else if(it.d)it.d.forEach((b,k)=>put(k,b));
+  else for(let k=0;k<it.n;k++)put(k,0);
+ }catch(e){ce(it.ln,e)}
+ if(!par)wrn.push({ln:0,m:'o programa não tem PAR'});
+ let max=0;own.forEach((v,a)=>{if(v)max=a});
+ return{err,wrn,mem,kind,rows,ia,lbl,max}}
+/* ---------- Máquina ---------- */
+const S={mem:new Uint8Array(256)};
+let IMG=new Uint8Array(256),KIND=[],MAXU=0,IA={},LBL={},dirty=1,built=0,run=0,tm,lim,es0=new Set(),wasW=0;
+function reset(){Object.assign(S,{AC:0,RI:0,PC:0,SP:255,RX:0,OPR:0,Z:0,N:0,C:0,halt:0,err:null,wait:0,ni:0,nc:0,out:'',inp:'',rd:[],wr:[],fe:[],chg:[],log:[],warns:[],last:null})}
+function load(){S.mem.set(IMG);reset()}
+const warn=m=>{if(!S.warns.includes(m))S.warns.push(m)},
+peek=a=>{a&=255;S.rd.push(a);return S.mem[a]},
+wq=(a,v)=>{a&=255;S.wr.push(a);S.mem[a]=v&255;if(KIND[a]=='c')warn('Escrita em endereço de código ('+hx(a)+')')},
+rd=a=>{S.nc++;return peek(a)},wr=(a,v)=>{S.nc++;wq(a,v)},
+zn=v=>{S.Z=+(v==0);S.N=v>>7&1},bad=()=>{throw'OPCODE_INVALIDO'};
+function sis(n){
+ const A=S.AC,take=()=>{const i=S.inp.indexOf('\n');if(i<0)throw'wait';const l=S.inp.slice(0,i);S.inp=S.inp.slice(i+1);return l};
+ switch(n){
+  case 0:S.out+=A;break;
+  case 1:S.out+=A>127?A-256:A;break;
+  case 2:S.out+=String.fromCharCode(A);break;
+  case 3:{let a=S.RX;for(let k=0;k<256;k++){const c=peek(a++);if(!c)break;S.out+=String.fromCharCode(c)}break}
+  case 4:{const l=take().trim();if(/^-?\d+$/.test(l)&&+l>=-128&&+l<=255){S.AC=+l&255;S.C=0}else{S.AC=0;S.C=1}zn(S.AC);break}
+  case 5:{if(!S.inp.length)throw'wait';S.AC=S.inp.charCodeAt(0)&255;S.inp=S.inp.slice(1);zn(S.AC);break}
+  case 6:S.out+='\n';break;
+  case 7:{const l=take();let k=0;if(A>0){for(;k<A-1&&k<l.length;k++)wq(S.RX+k,l.charCodeAt(k)&127);wq(S.RX+k,0)}S.AC=k;zn(k);break}
+  default:throw'SERVICO_INVALIDO'}}
+function exec(){
+ const ri=S.RI,o=S.OPR,f=ri>>4,m=ri&15,V=()=>m==1?o:m==2?rd(o):m==3?rd(S.RX+o):bad();
+ if(f==0){if(ri==0)S.halt=1;else if(ri==1){}else if(ri==2){if(S.SP==255)warn('RET com pilha vazia');S.SP=(S.SP+1)&255;S.PC=rd(S.SP)}else if(ri==3)sis(o);else bad()}
+ else if(f==1){const v=V();S.AC=v;zn(v)}
+ else if(f==2){if(m<2||m>3)bad();wr(m==2?o:S.RX+o,S.AC)}
+ else if(f>2&&f<10||f==11){const v=V(),a=S.AC;let t;
+  switch(f){case 3:t=a+v;S.C=+(t>255);break;case 4:case 11:t=a-v;S.C=+(a<v);break;case 5:t=a*v;S.C=+(t>255);break;
+   case 6:if(!v)throw'DIVISAO_POR_ZERO';t=a/v|0;S.RX=a%v;S.C=0;break;case 7:t=a&v;break;case 8:t=a|v;break;case 9:t=a^v}
+  t&=255;zn(t);if(f!=11)S.AC=t}
+ else if(f==10){if(m>6)bad();
+  if(m==6){wr(S.SP,S.PC);S.SP=(S.SP-1)&255;S.PC=o}else if([1,S.Z,!S.Z,S.N,S.C,!S.C][m])S.PC=o}
+ else if(f==15){const A=S.AC;
+  switch(m){case 0:S.AC=~A&255;zn(S.AC);break;case 1:S.AC=(A+1)&255;zn(S.AC);break;case 2:S.AC=(A-1)&255;zn(S.AC);break;
+   case 3:wr(S.SP,A);S.SP=(S.SP-1)&255;break;
+   case 4:if(S.SP==255)warn('POP com pilha vazia');S.SP=(S.SP+1)&255;S.AC=rd(S.SP);zn(S.AC);break;
+   case 5:S.RX=A;break;case 6:S.AC=S.RX;zn(S.AC);break;case 7:S.RX=(S.RX+1)&255;zn(S.RX);break;case 8:S.RX=(S.RX-1)&255;zn(S.RX);break;default:bad()}}
+ else bad()}
+function step(){
+ if(S.halt||S.wait)return;
+ const R={AC:S.AC,RX:S.RX,SP:S.SP,PC:S.PC,C:S.C,N:S.N,Z:S.Z,RI:S.RI,OPR:S.OPR},p=S.PC,n0=S.nc;
+ S.rd=[];S.wr=[];S.fe=[p,(p+1)&255];
+ S.RI=S.mem[p];S.OPR=S.mem[(p+1)&255];S.PC=(p+2)&255;S.nc+=2;
+ try{exec()}catch(e){if(e=='wait'){Object.assign(S,R,{nc:n0,wait:1,rd:[],wr:[]});return}S.halt=1;S.err=e}
+ S.ni++;
+ if(S.SP<=MAXU&&S.SP<255)warn('A pilha chegou à área do programa (SP='+hx(S.SP)+')');
+ const ri=S.RI,o=S.OPR,d=dis(ri,o),f=ri>>4,m=ri&15;
+ S.chg=Object.keys(R).filter(k=>R[k]!=S[k]);
+ S.log.push(`[${hx(p)}] RI=${hx(ri)} OPR=${hx(o)} | AC=${hx(S.AC)} RX=${hx(S.RX)} SP=${hx(S.SP)} | CZN=${S.C}${S.Z}${S.N} | ${d}`);if(S.log.length>300)S.log.shift();
+ const ch=['AC','RX','SP'].filter(k=>R[k]!=S[k]).map(k=>`${k} ${hx(R[k])}→${hx(S[k])}`).concat(S.wr.map(a=>`MEM[${hx(a)}]←${hx(S.mem[a])}`));
+ if(S.PC!=((p+2)&255))ch.push('PC→'+hx(S.PC));
+ if(R.C!=S.C||R.Z!=S.Z||R.N!=S.N)ch.push(`flags CZN=${S.C}${S.Z}${S.N}`);
+ S.last=[`RI←MEM[${hx(p)}]=${hx(ri)}, OPR←MEM[${hx((p+1)&255)}]=${hx(o)}, PC→${hx((p+2)&255)}`,`família ${hx(f,1)}, modo ${hx(m,1)}: ${d}`,S.err?'Erro: '+S.err:ch.join(' · ')||'sem alteração visível']}
+/* ---------- Interface ---------- */
+const mg=$('#mg'),CE=[];
+mg.append(Object.assign(document.createElement('span'),{className:'h'}));
+for(let i=0;i<16;i++)mg.append(Object.assign(document.createElement('span'),{className:'h',textContent:hx(i,1)}));
+for(let r=0;r<16;r++){mg.append(Object.assign(document.createElement('span'),{className:'h',textContent:hx(r,1)+'_'}));for(let c=0;c<16;c++){const d=document.createElement('span');CE[r*16+c]=d;mg.append(d)}}
+function draw(){
+ const T={AC:'Acumulador',RX:'Registrador de índice',PC:'Contador de programa',SP:'Ponteiro de pilha',RI:'Registrador de instrução (opcode)',OPR:'Operando (registrador interno)'};
+ $('#rg').innerHTML=['AC','RX','PC','SP','RI','OPR'].map(k=>{const v=S[k];return`<div class="rb${S.chg.includes(k)?' ch':''}${k=='OPR'?' ix':''}" title="${T[k]}"><b>${k}</b><big>${hx(v)}</big><small>${v}${v>127?' ('+(v-256)+')':''}</small><span class="bt">${[...v.toString(2).padStart(8,'0')].map(b=>`<i class="b${b}"></i>`).join('')}</span></div>`}).join('');
+ const FT={C:'Vai-um / empréstimo',N:'Negativo',Z:'Zero'};
+ $('#fl').innerHTML=['C','N','Z'].map(k=>`<span class="f${S[k]?' on':''}" title="${FT[k]}">${k} ${S[k]}</span>`).join('');
+ $('#ph').innerHTML=S.last?['Busca','Decodificação','Execução'].map((n,i)=>`<div><b>${n}</b><span>${esc(S.last[i])}</span></div>`).join(''):'<span style="color:var(--mut)">Dê um passo para ver busca, decodificação e execução.</span>';
+ for(let a=0;a<256;a++){let k='c';const v=S.mem[a];
+  if(KIND[a]=='c')k+=' cd';else if(KIND[a]=='d')k+=' dt';
+  if(a>S.SP)k+=' sk';if(a==S.PC)k+=' pc';if(a==S.SP)k+=' sp';if(S.rd.includes(a))k+=' rd';if(S.wr.includes(a))k+=' wr';if(S.fe.includes(a))k+=' fe';
+  CE[a].className=k;CE[a].textContent=hx(v);CE[a].title=`0x${hx(a)} · ${v}${v>31&&v<127?" · '"+String.fromCharCode(v)+"'":''}${LBL[a]?' · '+LBL[a]:''}`}
+ $('#out').textContent=S.out;$('#out').scrollTop=1e9;
+ $('#st').innerHTML=(S.err?`<b class="er">Erro: ${ERR[S.err]||S.err}</b>`:S.halt?'Parado (PAR)':S.wait?'<b class="am">Aguardando entrada no console…</b>':run?'Executando…':built?'Pronto':'Monte o programa para começar')+` <span>Instruções ${S.ni} · Ciclos ${S.nc}</span>`;
+ $('#br').textContent=run?'Pausar':'Executar';
+ $('#wn').innerHTML=S.warns.map(w=>`<div class="am">Aviso: ${esc(w)}</div>`).join('');
+ $('.io').classList.toggle('w',!!S.wait);if(S.wait&&!wasW)$('#ip').focus();wasW=S.wait;
+ const Ls=$('#lst'),pr=Ls.querySelector('.cur');pr&&pr.classList.remove('cur');
+ const ln=IA[S.PC];if(built&&ln){const el=Ls.children[ln-1];el.classList.add('cur');Ls.scrollTop=el.offsetTop-Ls.clientHeight/2}
+ if(!$('#tr').hidden){$('#tr').textContent=S.log.join('\n');$('#tr').scrollTop=1e9}}
+function gutter(es){if(es)es0=es;$('#gu').innerHTML=Array.from({length:$('#src').value.split('\n').length},(_,i)=>`<i${es0.has(i+1)?' class="e"':''}>${i+1}</i>`).join('')}
+function build(){
+ const r=asm($('#src').value);dirty=0;gutter(new Set(r.err.map(e=>e.ln)));
+ $('#er').innerHTML=r.err.map(e=>`<div class="er">Linha ${e.ln}: <b>${e.c}</b>. ${esc(e.m)}</div>`).join('')+r.wrn.map(w=>`<div class="am">${w.ln?'Linha '+w.ln+': ':''}aviso, ${w.m}</div>`).join('')+(r.err.length?'':'<div class="ok">Montagem concluída sem erros.</div>');
+ if(r.err.length){built=0;draw();return 0}
+ IMG=Uint8Array.from(r.mem);KIND=r.kind;MAXU=r.max;IA=r.ia;LBL=r.lbl;built=1;
+ $('#lst').innerHTML=r.rows.map(w=>`<div class="r"><span>${w.a==null?'':hx(w.a)}</span><span>${w.b.slice(0,4).map(b=>hx(b)).join(' ')+(w.b.length>4?' …':'')}</span><span>${esc(w.s)}</span></div>`).join('');
+ load();draw();return 1}
+const stopRun=()=>{run=0;clearTimeout(tm)},ensure=()=>(!built||dirty)?build():1;
+function go(){
+ if(!run)return;const v=+$('#sp').value;
+ if(v>=1000){for(let k=0;k<20000&&!S.halt&&!S.wait&&S.ni<lim;k++)step()}else step();
+ if(S.ni>=lim&&!S.halt&&!S.wait){run=0;warn('LIMITE_EXCEDIDO: 100000 instruções sem parar (laço infinito?)')}
+ if(S.halt)run=0;draw();if(run&&!S.wait)tm=setTimeout(go,v>=1000?0:1000/v)}
+$('#bm').onclick=()=>{stopRun();build()};
+$('#bs').onclick=()=>{stopRun();if(ensure()){step();draw()}};
+$('#br').onclick=()=>{if(run){stopRun();draw();return}if(!ensure())return;if(S.halt)load();run=1;lim=S.ni+100000;go()};
+$('#bz').onclick=()=>{stopRun();if(built)load();draw()};
+function send(){const i=$('#ip'),v=i.value;i.value='';S.inp+=v+'\n';S.out+=v+'\n';const w=S.wait;S.wait=0;draw();if(w&&run)go()}
+$('#bi').onclick=send;$('#ip').onkeydown=e=>{if(e.key=='Enter')send()};
+$('#t1').onclick=$('#t2').onclick=e=>{const a=e.target.id=='t1';$('#lst').hidden=!a;$('#tr').hidden=a;$('#t1').className=a?'on':'';$('#t2').className=a?'':'on';draw()};
+$('#src').oninput=()=>{dirty=1;gutter()};$('#src').onscroll=e=>$('#gu').scrollTop=e.target.scrollTop;
+const EX=[
+['Olá, mundo (cadeia)',`        CARI  #msg          ; AC = endereço da cadeia
+        MOVX                ; RX = AC
+        SIS   #3            ; imprime a cadeia apontada por RX
+        SIS   #6            ; nova linha
+        PAR
+msg:    .CADEIA "Ola, mundo!"`],
+['Soma de um vetor',`        CARI  #0
+        ARM   soma          ; soma = 0
+        MOVX                ; RX = 0 (índice)
+laco:   CAR   soma
+        SOM   [RX+vetor]    ; AC = soma + vetor[RX]
+        ARM   soma
+        INCX                ; RX++
+        MOVA                ; AC = RX
+        CMP   #5            ; RX chegou a 5 ?
+        DNZ   laco
+        CAR   soma
+        SIS   #0            ; imprime AC
+        SIS   #6
+        PAR
+soma:   .BYTE 0
+vetor:  .BYTE 10, 20, 30, 40, 50`],
+['Comprimento de cadeia',`        CARI  #0
+        MOVX                ; RX = 0
+laco:   CAR   [RX+texto]    ; Z=1 se achou o terminador
+        DEZ   fim
+        INCX
+        DES   laco
+fim:    MOVA                ; AC = RX = comprimento
+        SIS   #0
+        SIS   #6
+        PAR
+texto:  .CADEIA "AURORA"`],
+['Sub-rotina e pilha',`        CARI  #21
+        CHM   dobra         ; empilha o endereço de retorno
+        SIS   #0
+        PAR
+dobra:  ARM   tmp
+        SOM   tmp           ; AC = 2 * AC
+        RET
+tmp:    .BYTE 0`],
+['Ler um número e dobrar',`        SIS   #4            ; lê um número do console
+        MUL   #2
+        SIS   #0
+        SIS   #6
+        PAR`]];
+EX.forEach((e,i)=>$('#ex').add(new Option(e[0],i)));
+$('#ex').onchange=()=>{stopRun();$('#src').value=EX[$('#ex').value][1];build()};
+reset();$('#src').value=EX[0][1];build();
+</script></body></html>

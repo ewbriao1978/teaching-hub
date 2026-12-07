@@ -61,6 +61,18 @@ export const libraryCategories = [
         tags: ["Git", "GitHub"],
         updated: "2026-11-26",
       },
+      {
+        title: "Guia de Git na linha de comando",
+        type: "pdf",
+        url: "docs/biblioteca/guia-git-linha-de-comando.pdf",
+        description:
+          "Material da disciplina, em seis páginas: as três áreas do Git, o " +
+          "ciclo de comandos no terminal, branches, merges e autenticação no " +
+          "GitHub. Em Linux com Bash, com notas para Windows e a " +
+          "correspondência de cada passo na interface do VS Code.",
+        tags: ["Git", "GitHub", "Linux"],
+        updated: "2026-12-07",
+      },
     ],
   },
 
