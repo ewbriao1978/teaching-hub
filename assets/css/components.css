@@ -456,6 +456,50 @@
   letter-spacing: 0.04em;
 }
 
+/* Cartão de área: a faixa superior é mais espessa que a das disciplinas, para
+   marcar que ele é o ponto de entrada de um conjunto delas. */
+.card--area::before {
+  height: 5px;
+}
+
+/* Cartões de escolha dentro de uma área (disciplinas e acervo comum). */
+.card--option {
+  gap: var(--sp-2);
+}
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.card__meta > li + li {
+  position: relative;
+  padding-left: var(--sp-3);
+}
+
+.card__meta > li + li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transform: translateY(-50%);
+}
+
+/* O acervo comum não é uma disciplina: borda tracejada o diferencia das duas
+   opções de disciplina ao lado. */
+.card--shared {
+  border-style: dashed;
+  background: var(--accent-soft);
+}
+
 /* --------------------------------------------------------------------------
    Selos, etiquetas e chips
    -------------------------------------------------------------------------- */
@@ -492,6 +536,23 @@
   font-family: var(--font-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* Selo de material usado por mais de uma disciplina da mesma área
+   (`disciplinas` com dois ids em data/acervo-web.js). A matiz é a da área
+   Desenvolvimento Web, declarada em data/areas.js. */
+.badge--shared {
+  --badge-h: 190;
+  font-weight: 700;
+}
+
+/* Selo de nível pedagógico (`nivel` em data/acervo-web.js). Neutro de
+   propósito: a cor dos selos já distingue o tipo de material e o uso
+   compartilhado, e um terceiro tom competiria com os dois. */
+.badge--nivel {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border);
 }
 
 /* Material pendente: o título não é link, então o item recebe um leve
@@ -840,6 +901,86 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+}
+
+/* Faixa que situa a disciplina na sua área: fundo tingido e borda na cor da
+   área, para distinguir-se dos painéis de conteúdo da própria disciplina. */
+.panel--area {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+/* --------------------------------------------------------------------------
+   Tabela de comparação (duas disciplinas da mesma área, lado a lado)
+   -------------------------------------------------------------------------- */
+/* Em telas estreitas a tabela rola na horizontal dentro do próprio bloco, sem
+   arrastar a página inteira. */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.compare {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.compare th,
+.compare td {
+  padding: var(--sp-3) var(--sp-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.compare tbody tr:last-child th,
+.compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compare thead th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--surface-2);
+  white-space: normal;
+}
+
+.compare thead th:first-child {
+  color: var(--text-subtle);
+}
+
+.compare tbody th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-subtle);
+  font-weight: 600;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.compare tbody td {
+  color: var(--text-muted);
+}
+
+/* Eixo sem resultado depois do filtro: o atalho continua visível, mas sinaliza
+   que não há nada para ver ali agora. */
+.toc a[aria-disabled="true"] {
+  opacity: 0.45;
 }
 
 .prose p + p,

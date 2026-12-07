@@ -13,7 +13,13 @@ import { boot, demoNotice, reveal } from "../main.js";
 import { icon } from "../core/icons.js";
 import { esc, qs, render } from "../core/dom.js";
 import { buildIndex, recentItems } from "../core/search.js";
-import { disciplineCard, categoryCard, linkCard } from "../components/card.js";
+import { areas, areaOfDiscipline, totalDaDisciplina } from "../core/acervo.js";
+import {
+  disciplineCard,
+  areaCard,
+  categoryCard,
+  linkCard,
+} from "../components/card.js";
 import { resourceList } from "../components/resource-list.js";
 import { searchBoxMarkup, initSearchBox } from "../components/search-box.js";
 
@@ -23,7 +29,7 @@ const index = buildIndex();
 
 /* --- Métricas do portal --------------------------------------------------- */
 const totalResources = disciplines.reduce(
-  (sum, discipline) => sum + (discipline.resources || []).length,
+  (sum, discipline) => sum + totalDaDisciplina(discipline.id),
   0
 );
 const totalLibrary = libraryCategories.reduce(
@@ -80,10 +86,17 @@ render(
 initSearchBox({ id: "home-search", index });
 reveal("#hero");
 
-/* --- Disciplinas ---------------------------------------------------------- */
+/* --- Áreas e disciplinas --------------------------------------------------
+   As disciplinas que integram uma área não ganham cartão próprio aqui: entra
+   o cartão da área, e a escolha entre elas acontece na página dela. As demais
+   continuam com um cartão cada. */
+const soltas = disciplines.filter(
+  (discipline) => !areaOfDiscipline(discipline.id)
+);
+
 render(
   qs("#home-disciplines"),
-  disciplines.map(disciplineCard).join("")
+  [...areas.map(areaCard), ...soltas.map(disciplineCard)].join("")
 );
 
 /* --- Adicionados recentemente --------------------------------------------- */

@@ -43,6 +43,18 @@ export function categoryUrl(id) {
   return `biblioteca.html?c=${encodeURIComponent(id)}#${id}`;
 }
 
+/** URL da página de uma área de conhecimento. */
+export function areaUrl(id) {
+  return `area.html?a=${encodeURIComponent(id)}`;
+}
+
+/** URL dos conteúdos compartilhados de uma área (opcionalmente num eixo). */
+export function sharedUrl(areaId, eixo) {
+  return `compartilhados.html?a=${encodeURIComponent(areaId)}${
+    eixo ? `#${eixo}` : ""
+  }`;
+}
+
 /** Lê um parâmetro da query string da página atual. */
 export function queryParam(name) {
   return new URLSearchParams(window.location.search).get(name);

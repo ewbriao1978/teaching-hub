@@ -67,9 +67,10 @@ export function makeDom({ page, search = "", hash = "" }) {
     "escala-toggle", "escala-rotulo",
     "home-search", "home-search-input", "home-search-panel",
     "page-search", "page-search-input", "page-search-panel",
-    "disciplines-input", "library-input",
-    "discipline-filters", "discipline-count", "discipline-sections",
-    "materiais-da-disciplina", "ementa",
+    "disciplines-input", "library-input", "shared-input",
+    "discipline-filters", "discipline-origin-filters",
+    "discipline-count", "discipline-sections",
+    "materiais-da-disciplina", "ementa", "area", "recomendados",
   ]);
 
   const document = {

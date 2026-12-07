@@ -25,8 +25,14 @@ function currentPage() {
 function isCurrent(href) {
   const page = currentPage();
   if (href === page) return true;
-  // A página de uma disciplina mantém "Disciplinas" ativo.
-  if (href === "disciplinas.html" && page === "disciplina.html") return true;
+  // As páginas de disciplina, de área e do acervo de uma área mantêm
+  // "Disciplinas" ativo: são todas navegação dentro do mesmo ramo.
+  if (
+    href === "disciplinas.html" &&
+    ["disciplina.html", "area.html", "compartilhados.html"].includes(page)
+  ) {
+    return true;
+  }
   return false;
 }
 

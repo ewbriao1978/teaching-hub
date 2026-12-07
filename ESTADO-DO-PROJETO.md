@@ -1,6 +1,6 @@
 # Estado do projeto — ponto de retomada
 
-Documento de continuidade do **Teaching Hub**. Última atualização: **21/11/2026**.
+Documento de continuidade do **Teaching Hub**. Última atualização: **07/12/2026**.
 
 Leia este arquivo primeiro ao voltar ao projeto depois de um intervalo. O
 `README.md` explica *como usar e manter* o portal; este arquivo registra *em que
@@ -30,9 +30,9 @@ repositório no GitHub, adicionar o remoto e dar push.
 
 | Área | Situação |
 | --- | --- |
-| Páginas | 6: início, lista de disciplinas, disciplina individual (`?d=<id>`), biblioteca técnica (`?c=<id>`), pesquisa global (`?q=&tipo=&origem=`), 404 |
-| Conteúdo | 4 disciplinas com ementa completa e 39 materiais; 9 categorias com 38 referências |
-| Funcionalidades | pesquisa global com sugestões (teclado ↑↓/Enter/Esc), filtros por tipo/tecnologia/origem, URL compartilhável na busca, navegação entre disciplinas, menu móvel |
+| Páginas | 8: início, lista de disciplinas, disciplina individual (`?d=<id>`), área (`?a=<id>`), conteúdos compartilhados (`?a=<id>`), biblioteca técnica (`?c=<id>`), pesquisa global (`?q=&tipo=&origem=`), 404 |
+| Conteúdo | 5 disciplinas com ementa completa; 1 área (Desenvolvimento Web) com 92 materiais no acervo comum, dos quais 22 usados nas duas disciplinas; 74 materiais exclusivos nas outras 3 disciplinas; 9 categorias com 37 referências |
+| Funcionalidades | pesquisa global com sugestões (teclado ↑↓/Enter/Esc), filtros por tipo/tecnologia/origem/procedência/eixo/nível, URL compartilhável na busca, navegação entre disciplinas e áreas, menu móvel |
 | Identidade visual | **tema claro único**, cores em OKLCH, contraste auditado em WCAG AA |
 | Acessibilidade | skip link, landmarks, combobox ARIA na busca, filtros `aria-pressed`, contadores em `role="status"`, `prefers-reduced-motion` |
 | Publicação | testada em subdiretório (`/teaching-hub/`), caminhos relativos, `.nojekyll`, 404 com base dinâmica |
@@ -67,6 +67,27 @@ repositório no GitHub, adicionar o remoto e dar push.
    recebem o selo *Demonstrativo* e **não** são clicáveis, para não prometer um
    arquivo que não existe. Os links de documentação oficial são reais e foram
    testados por HTTP.
+8. **Áreas agrupam disciplinas que compartilham materiais** (07/12/2026).
+   "Desenvolvimento de Aplicativos Web I" (TADS) e "Programação Web Back-End"
+   (Médio Integrado) davam aula com os mesmos repositórios, vídeos e roteiros,
+   e cada um estava cadastrado na sua disciplina — duplicação à espera de
+   divergir. Agora as duas integram a área `desenvolvimento-web`
+   (`data/areas.js`) e todos os seus materiais vivem em `data/acervo-web.js`,
+   **cadastrados uma única vez**, com `disciplinas: [...]` dizendo quem os usa
+   e `eixo` dizendo em que eixo temático entram. A página inicial mostra um
+   cartão só — *Desenvolvimento Web* —, e a página da área abre as três portas:
+   as duas disciplinas e os conteúdos compartilhados.
+   As disciplinas **não** foram fundidas: conservam id, URL, ementa, cor, nível,
+   carga e avaliação, e continuam listadas individualmente em
+   `disciplinas.html`. `resources` segue valendo para material exclusivo de uma
+   turma — é o mecanismo das outras três disciplinas.
+9. **Classificação de utilização é um só campo.** `disciplinas: ["backend"]`,
+   `["web-backend"]` ou as duas. O selo *Compartilhado* é derivado daí, não
+   digitado. A classificação atual seguiu as **unidades da ementa** de cada
+   disciplina: PHP, CodeIgniter e Laravel ficaram só com Programação Web
+   Back-End; Prisma e NestJS só com Aplicativos Web I; Node.js, Express,
+   MySQL, sessão, autenticação, Docker e os roteiros de projeto ficaram com as
+   duas. Mudar o uso de um material é acrescentar ou remover um id do array.
 
 ---
 
@@ -79,7 +100,16 @@ repositório no GitHub, adicionar o remoto e dar push.
 - [ ] **Conferência visual no navegador ainda não foi feita.** Toda a validação
       até agora foi numérica e estrutural (ver seção 5) — nenhuma sessão teve
       ferramentas de navegador disponíveis. Vale abrir o site e olhar com
-      calma, principalmente no celular.
+      calma, principalmente no celular, e em especial as páginas novas
+      `area.html` e `compartilhados.html` e a tabela de comparação das duas
+      disciplinas (`.compare`, rola na horizontal em telas estreitas).
+- [ ] **Revisar a classificação de utilização do acervo web** (decisão 9): se
+      você usa os vídeos de PHP também em Aplicativos Web I, acrescente
+      `"backend"` ao `disciplinas` desses itens em `data/acervo-web.js`.
+- [ ] **Eixos "Fundamentos Web" e "Ferramentas e Ambiente" quase vazios** — 1 e
+      2 materiais. Os `topicos` de cada eixo em `data/areas.js` listam o que
+      falta (HTML5, CSS3, JavaScript, HTTP, JSON, Git, VS Code, Postman…); por
+      ora, esses assuntos só têm documentação oficial na Biblioteca Técnica.
 - [ ] **Substituir o conteúdo demonstrativo** pelos materiais reais: trocar os
       itens com `demo: true` em `data/disciplines.js` pelos links verdadeiros e
       remover o campo `demo`.
@@ -103,16 +133,19 @@ verificação foi feita por scripts Node, preservados em `tools/`:
 
 ```bash
 cd /home/eduardo/teaching-hub/tools
-node verificar-paginas.mjs   # renderiza as 6 páginas num DOM simulado
+node verificar-paginas.mjs   # renderiza todas as páginas num DOM simulado
 node verificar-contraste.mjs # audita o contraste WCAG de todos os matizes
 node verificar-links.mjs     # confere caminhos relativos, imports e URLs externas
 ```
 
-Resultados na última execução (21/11/2026):
+Resultados na última execução (07/12/2026):
 
-- 6 páginas renderizam sem erro, markup balanceado, nenhum `undefined` no HTML;
-- contraste em WCAG AA nos 19 matizes (texto ≥ 4,9:1; ícones ≥ 4,6:1);
-- 71 imports e todos os caminhos relativos resolvem; 36 URLs externas no ar;
+- 12 combinações de página/parâmetro renderizam sem erro, markup balanceado,
+  nenhum `undefined` no HTML;
+- contraste em WCAG AA nos 22 matizes (texto ≥ 4,9:1; ícones ≥ 4,6:1);
+- 102 imports e todos os caminhos relativos resolvem; dados do acervo validados
+  (eixo, nível, disciplina existente e dentro da área, nenhum material repetido
+  entre o acervo e o `resources` de uma disciplina);
 - publicação em subdiretório `/teaching-hub/` testada recurso por recurso.
 
 ---
@@ -128,6 +161,10 @@ Resultados na última execução (21/11/2026):
 - Links externos sempre abrem em nova aba com `rel="noopener noreferrer"`.
 - Datas em `updated` usam `AAAA-MM-DD` e alimentam a seção
   "Adicionados recentemente" da página inicial.
+- **Material de duas disciplinas não se copia.** Ele vive no acervo da área
+  (`data/acervo-web.js`) e ganha o segundo id em `disciplinas`. Quem junta as
+  duas origens de material é `assets/js/core/acervo.js` — nenhuma página lê o
+  acervo por conta própria.
 
 ---
 
@@ -140,3 +177,5 @@ Resultados na última execução (21/11/2026):
 | 20/11/2026 | **Inversão do tema**: passou a claro único; tema escuro removido; cores migradas de HSL para OKLCH; ajustes de elevação, hover, cabeçalho e decoração. |
 | 21/11/2026 | Dados do docente atualizados em `data/site.js` (nome, titulação, cargo) e link do AVA removido. Scripts de verificação preservados em `tools/`. |
 | 21/11/2026 | Repositório Git local inicializado (branch `main`) e commit inicial com os 41 arquivos. Sem remoto ainda. |
+| 06/12/2026 | Conteúdo demonstrativo substituído pelos materiais reais das cinco disciplinas e catálogo dos repositórios GitHub (`GITHUB_REPOSITORIOS.md`). |
+| 07/12/2026 | **Área Desenvolvimento Web**: as duas disciplinas de web passaram a compartilhar um acervo único (`data/areas.js`, `data/acervo-web.js`, `core/acervo.js`), com as páginas `area.html` e `compartilhados.html`. Removidas duas duplicações pré-existentes: um repositório listado duas vezes em Programação Móvel e um material de aula que estava também na Biblioteca Técnica. |

@@ -11,11 +11,15 @@ import { icon } from "../core/icons.js";
 import { qs, render } from "../core/dom.js";
 import { normalize } from "../core/search.js";
 import { plural } from "../core/format.js";
-import { disciplineCard } from "../components/card.js";
+import { areas, areaOfDiscipline } from "../core/acervo.js";
+import { disciplineCard, areaCard } from "../components/card.js";
 import { createFilterGroup } from "../components/filters.js";
 import { emptyState } from "../components/resource-list.js";
 
 boot({ title: "Disciplinas" });
+
+/* --- Áreas de conhecimento ------------------------------------------------ */
+render(qs("#disciplines-areas"), areas.map(areaCard).join(""));
 
 /* --- Trilha de navegação -------------------------------------------------- */
 render(
@@ -63,7 +67,9 @@ function matches(discipline) {
       discipline.name,
       discipline.code,
       discipline.summary,
+      discipline.pedagogia,
       discipline.syllabus?.description,
+      areaOfDiscipline(discipline.id)?.name,
       (discipline.tags || []).join(" "),
     ].join(" ")
   );

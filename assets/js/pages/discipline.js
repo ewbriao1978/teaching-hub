@@ -7,6 +7,11 @@
  * As seções exibidas (materiais, slides, repositórios, videoaulas, exemplos de
  * código, atividades, documentação) vêm de assets/js/core/taxonomy.js; só são
  * renderizadas as que têm pelo menos um material cadastrado.
+ *
+ * Os materiais vêm de duas origens, resolvidas por assets/js/core/acervo.js:
+ * o que está em `resources` da disciplina e o que o acervo da sua área marcou
+ * para ela. Um material usado nas duas disciplinas da área existe uma única
+ * vez e recebe o selo "Compartilhado".
  */
 
 import { disciplines, disciplineById } from "../../../data/disciplines.js";
@@ -15,7 +20,18 @@ import { boot, demoNotice } from "../main.js";
 import { icon } from "../core/icons.js";
 import { esc, qs, qsa, render } from "../core/dom.js";
 import { SECTIONS, typeInfo } from "../core/taxonomy.js";
-import { plural, queryParam, disciplineUrl } from "../core/format.js";
+import {
+  plural,
+  queryParam,
+  disciplineUrl,
+  areaUrl,
+  sharedUrl,
+  dateValue,
+} from "../core/format.js";
+import {
+  materiaisDaDisciplina,
+  nivelInfo,
+} from "../core/acervo.js";
 import { resourceList, emptyState } from "../components/resource-list.js";
 import { createFilterGroup } from "../components/filters.js";
 
@@ -58,7 +74,9 @@ if (!discipline) {
    Renderização
    --------------------------------------------------------------------------- */
 function renderDiscipline(data) {
-  const resources = data.resources || [];
+  const materiais = materiaisDaDisciplina(data.id);
+  const resources = materiais.todos;
+  const area = materiais.area;
 
   /* --- Cabeçalho ---------------------------------------------------------- */
   render(
@@ -69,6 +87,12 @@ function renderDiscipline(data) {
           <li><a href="index.html">Início</a></li>
           <li>${icon("chevron-right", { size: 14 })}</li>
           <li><a href="disciplinas.html">Disciplinas</a></li>
+          ${
+            area
+              ? `<li>${icon("chevron-right", { size: 14 })}</li>
+                 <li><a href="${areaUrl(area.id)}">${esc(area.name)}</a></li>`
+              : ""
+          }
           <li>${icon("chevron-right", { size: 14 })}</li>
           <li aria-current="page">${esc(data.name)}</li>
         </ol>
@@ -77,7 +101,9 @@ function renderDiscipline(data) {
       <div class="page-head__top">
         <span class="page-head__icon">${icon(data.icon, { size: 24 })}</span>
         <div>
-          <p class="card__code">${esc(data.code || "")}</p>
+          <p class="card__code">${esc(
+            data.code || (area ? `Área · ${area.name}` : "")
+          )}</p>
           <h1 class="page-head__title">${esc(data.name)}</h1>
         </div>
       </div>
@@ -107,6 +133,15 @@ function renderDiscipline(data) {
       "material",
       "materiais"
     )}</li>
+        ${
+          materiais.compartilhados.length
+            ? `<li>${icon("library", { size: 15 })}${plural(
+                materiais.compartilhados.length,
+                "compartilhado com a área",
+                "compartilhados com a área"
+              )}</li>`
+            : ""
+        }
       </ul>
 
       <ul class="tag-list" style="margin-top: var(--sp-4)">
@@ -123,11 +158,25 @@ function renderDiscipline(data) {
   );
 
   /* --- Navegação interna (âncoras) --------------------------------------- */
+  const temRecomendados = Boolean(
+    (data.niveisSugeridos || []).length &&
+      resources.some((resource) =>
+        (data.niveisSugeridos || []).includes(resource.nivel)
+      )
+  );
+
   render(
     qs("#discipline-toc"),
     `<a class="chip" href="#ementa">${icon("scroll-text", {
       size: 15,
     })}<span>Apresentação e ementa</span></a>
+     ${
+       temRecomendados
+         ? `<a class="chip" href="#recomendados">${icon("target", {
+             size: 15,
+           })}<span>Recomendados</span></a>`
+         : ""
+     }
      ${sections
        .map(
          (section) =>
@@ -141,7 +190,11 @@ function renderDiscipline(data) {
   /* --- Corpo da página --------------------------------------------------- */
   render(
     qs("#discipline-body"),
-    `${syllabusMarkup(data)}
+    `${areaMarkup(data, area, materiais)}
+
+     ${syllabusMarkup(data)}
+
+     ${recomendadosMarkup(data, resources)}
 
      <section class="section" id="materiais-da-disciplina">
        <div class="section__head">
@@ -150,12 +203,17 @@ function renderDiscipline(data) {
              size: 20,
            })} Materiais da disciplina</h2>
            <p class="section__desc">
-             Use os filtros para ver apenas um tipo de material.
+             ${
+               materiais.compartilhados.length
+                 ? "Inclui os materiais próprios e os compartilhados com a área. Use os filtros para separá-los."
+                 : "Use os filtros para ver apenas um tipo de material."
+             }
            </p>
          </div>
        </div>
 
-       <div id="discipline-filters"></div>
+       <div id="discipline-origin-filters"></div>
+       <div id="discipline-filters" style="margin-top: var(--sp-3)"></div>
        <p class="text-sm text-muted" id="discipline-count" role="status" aria-live="polite"></p>
 
        <div id="discipline-sections" style="margin-top: var(--sp-4)"></div>
@@ -181,12 +239,42 @@ function renderDiscipline(data) {
       count,
     }));
 
-  const state = { type: null };
+  /* --- Filtro por procedência do material -------------------------------- */
+  const originOptions = materiais.compartilhados.length
+    ? [
+        {
+          id: "proprios",
+          label: "Próprios da disciplina",
+          icon: "bookmark",
+          count: materiais.proprios.length,
+        },
+        {
+          id: "compartilhados",
+          label: "Compartilhados com a área",
+          icon: "library",
+          count: materiais.compartilhados.length,
+        },
+      ]
+    : [];
+
+  const state = { type: null, origin: null };
+
+  function filtrados() {
+    let visible = resources;
+    if (state.origin === "proprios") {
+      visible = visible.filter((resource) => !resource.compartilhado);
+    } else if (state.origin === "compartilhados") {
+      visible = visible.filter((resource) => resource.compartilhado);
+    }
+    if (state.type) {
+      visible = visible.filter((resource) => resource.type === state.type);
+    }
+    return visible;
+  }
 
   function updateSections() {
-    const visible = state.type
-      ? resources.filter((resource) => resource.type === state.type)
-      : resources;
+    const visible = filtrados();
+    const filtrando = Boolean(state.type || state.origin);
 
     const html = sections
       .map((section) => {
@@ -194,7 +282,7 @@ function renderDiscipline(data) {
           (resource) => resource.section === section.id
         );
         // Com filtro ativo, seções vazias desaparecem em vez de ficarem ocas.
-        if (!items.length && state.type) return "";
+        if (!items.length && filtrando) return "";
 
         return `
           <section class="section" id="${section.id}" style="padding-top: var(--sp-6)">
@@ -227,12 +315,32 @@ function renderDiscipline(data) {
 
     const count = qs("#discipline-count");
     if (count) {
-      count.textContent = state.type
-        ? `${plural(visible.length, "material", "materiais")} do tipo ${
-            typeInfo(state.type).label
-          }`
+      const partes = [];
+      if (state.origin === "proprios") partes.push("próprios da disciplina");
+      if (state.origin === "compartilhados") {
+        partes.push("compartilhados com a área");
+      }
+      if (state.type) partes.push(`do tipo ${typeInfo(state.type).label}`);
+
+      count.textContent = partes.length
+        ? `${plural(visible.length, "material", "materiais")} ${partes.join(
+            " · "
+          )}`
         : `${plural(resources.length, "material", "materiais")} no total`;
     }
+  }
+
+  if (originOptions.length) {
+    createFilterGroup({
+      container: qs("#discipline-origin-filters"),
+      label: "Procedência",
+      options: originOptions,
+      allLabel: "Todos",
+      onChange: (value) => {
+        state.origin = value;
+        updateSections();
+      },
+    });
   }
 
   createFilterGroup({
@@ -260,6 +368,99 @@ function renderDiscipline(data) {
   if (window.matchMedia("(max-width: 640px)").matches) {
     qsa(".accordion[open]").forEach((item) => item.removeAttribute("open"));
   }
+}
+
+/* --- Contexto da área ------------------------------------------------------ */
+/**
+ * Faixa que situa a disciplina na sua área e dá acesso ao acervo comum e à
+ * disciplina irmã. Só aparece quando a disciplina integra uma área.
+ */
+function areaMarkup(data, area, materiais) {
+  if (!area) return "";
+
+  const irmas = (area.disciplinas || [])
+    .filter((id) => id !== data.id)
+    .map((id) => disciplineById[id])
+    .filter(Boolean);
+
+  return `
+    <section class="section" id="area" style="padding-bottom: 0">
+      <aside class="panel panel--area" style="--accent-h:${Number(area.hue)}">
+        <p class="eyebrow">${icon(area.icon, { size: 14 })} Área · ${esc(
+    area.name
+  )}</p>
+
+        <p class="text-sm" style="margin-top: var(--sp-2)">
+          Esta disciplina integra a área <strong>${esc(
+            area.name
+          )}</strong> e usa a biblioteca de materiais comum a ela:
+          ${plural(
+            materiais.compartilhados.length,
+            "material compartilhado",
+            "materiais compartilhados"
+          )} de ${plural(
+    materiais.todos.length,
+    "material",
+    "materiais"
+  )} listados abaixo.
+        </p>
+
+        <div class="panel__actions">
+          <a class="btn btn--sm" href="${areaUrl(area.id)}">
+            ${icon("layers", { size: 15 })} Ver a área
+          </a>
+          <a class="btn btn--sm" href="${sharedUrl(area.id)}">
+            ${icon("library", { size: 15 })} Conteúdos compartilhados
+          </a>
+          ${irmas
+            .map(
+              (irma) =>
+                `<a class="btn btn--sm" href="${disciplineUrl(irma.id)}">
+                   ${icon(irma.icon, { size: 15 })} ${esc(irma.name)}
+                 </a>`
+            )
+            .join("")}
+        </div>
+      </aside>
+    </section>`;
+}
+
+/* --- Materiais recomendados para o nível da turma -------------------------- */
+/**
+ * Recorte dos materiais cujo `nivel` consta de `niveisSugeridos` da
+ * disciplina — o atalho para quem está começando a estudar por ela.
+ */
+function recomendadosMarkup(data, resources) {
+  const niveis = data.niveisSugeridos || [];
+  if (!niveis.length) return "";
+
+  const itens = resources
+    .filter((resource) => niveis.includes(resource.nivel))
+    .sort((a, b) => dateValue(b.updated) - dateValue(a.updated))
+    .slice(0, 6);
+
+  if (!itens.length) return "";
+
+  const rotulos = niveis
+    .map((nivel) => nivelInfo(nivel)?.label)
+    .filter(Boolean)
+    .join(" e ");
+
+  return `
+    <section class="section" id="recomendados">
+      <div class="section__head">
+        <div>
+          <h2 class="section__title">${icon("target", {
+            size: 20,
+          })} Recomendados para esta turma</h2>
+          <p class="section__desc">
+            Materiais de nível ${esc(rotulos.toLowerCase())}, no ritmo previsto
+            para a disciplina.
+          </p>
+        </div>
+      </div>
+      ${resourceList(itens)}
+    </section>`;
 }
 
 /* --- Apresentação e ementa ------------------------------------------------- */

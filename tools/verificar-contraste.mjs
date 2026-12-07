@@ -66,6 +66,7 @@ const hues = [
   ...new Set([
     ...hueOf("data/disciplines.js"),
     ...hueOf("data/library.js"),
+    ...hueOf("data/areas.js"),
     ...hueOf("assets/js/core/taxonomy.js"),
     75, // matiz fixa do selo "Demonstrativo" (.badge--demo em components.css)
   ]),

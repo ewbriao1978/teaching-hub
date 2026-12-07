@@ -12,6 +12,7 @@ import { boot } from "../main.js";
 import { icon } from "../core/icons.js";
 import { qs, render } from "../core/dom.js";
 import { typeInfo } from "../core/taxonomy.js";
+import { areas } from "../core/acervo.js";
 import { buildIndex, search } from "../core/search.js";
 import { plural } from "../core/format.js";
 import { resourceList } from "../components/resource-list.js";
@@ -63,6 +64,11 @@ const typeOptions = [...new Set(index.map((entry) => entry.type))]
   .sort((a, b) => b.count - a.count);
 
 const originOptions = [
+  ...areas.map((area) => ({
+    id: area.id,
+    label: `${area.name} (área)`,
+    icon: area.icon,
+  })),
   ...disciplines.map((discipline) => ({
     id: discipline.id,
     label: discipline.name,

@@ -6,10 +6,23 @@
  * varredura linear com pontuação é suficiente e dispensa bibliotecas.
  */
 
-import { disciplines } from "../../../data/disciplines.js";
+import { disciplines, disciplineById } from "../../../data/disciplines.js";
 import { libraryCategories } from "../../../data/library.js";
 import { SECTION_BY_ID, typeInfo } from "./taxonomy.js";
-import { disciplineUrl, categoryUrl, dateValue } from "./format.js";
+import {
+  disciplineUrl,
+  categoryUrl,
+  areaUrl,
+  sharedUrl,
+  dateValue,
+} from "./format.js";
+import {
+  areas,
+  acervoDaArea,
+  decorar,
+  ehCompartilhado,
+  nivelInfo,
+} from "./acervo.js";
 
 /** Minúsculas e sem acentos, para que "codigo" encontre "código". */
 export function normalize(value) {
@@ -40,12 +53,17 @@ function makeEntry(entry) {
       entry.origin?.label,
       typeInfo(entry.type).label,
       entry.sectionLabel,
+      entry.extraTexto,
     ]
       .filter(Boolean)
       .join(" ")
   );
 
-  return { ...entry, haystack, titleNorm: normalize(entry.title) };
+  // `originIds` permite que um material compartilhado seja encontrado pelo
+  // filtro de origem das duas disciplinas sem estar duas vezes no índice.
+  const originIds = entry.originIds || (entry.originId ? [entry.originId] : []);
+
+  return { ...entry, originIds, haystack, titleNorm: normalize(entry.title) };
 }
 
 /**
@@ -54,6 +72,68 @@ function makeEntry(entry) {
  */
 export function buildIndex() {
   const entries = [];
+
+  /* As áreas são pontos de entrada pesquisáveis, como as disciplinas. */
+  for (const area of areas) {
+    entries.push(
+      makeEntry({
+        kind: "area",
+        title: area.name,
+        description: area.description,
+        url: areaUrl(area.id),
+        type: "course",
+        tags: (area.eixos || []).map((eixo) => eixo.name),
+        updated: null,
+        demo: false,
+        origin: { label: "Área", url: "disciplinas.html", kind: "nav" },
+        originId: area.id,
+      })
+    );
+
+    /* Os materiais do acervo entram UMA única vez, ainda que sirvam às duas
+       disciplinas: o que muda é a lista de origens a que respondem. */
+    for (const item of acervoDaArea(area)) {
+      const section = SECTION_BY_ID[item.section];
+      const usadaPor = (item.disciplinas || [])
+        .map((id) => disciplineById[id]?.name)
+        .filter(Boolean);
+
+      entries.push(
+        makeEntry({
+          ...decorar(item),
+          kind: "resource",
+          title: item.title,
+          description: item.description,
+          url: item.url,
+          type: item.type,
+          tags: item.tags || [],
+          updated: item.updated,
+          demo: Boolean(item.demo),
+          enabled: item.enabled,
+          sectionLabel: section?.label,
+          extraTexto: [
+            ...usadaPor,
+            area.name,
+            nivelInfo(item.nivel)?.label,
+            ehCompartilhado(item) ? "compartilhado" : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+          hue: area.hue,
+          origin: {
+            label: ehCompartilhado(item)
+              ? `${area.name} · compartilhado`
+              : usadaPor[0] || area.name,
+            url: ehCompartilhado(item)
+              ? sharedUrl(area.id, item.eixo)
+              : disciplineUrl(item.disciplinas[0], item.section),
+            kind: "area",
+          },
+          originIds: [...(item.disciplinas || []), area.id],
+        })
+      );
+    }
+  }
 
   for (const discipline of disciplines) {
     // A disciplina em si é pesquisável (buscar "mobile" leva à página dela).
@@ -162,8 +242,14 @@ function score(entry, tokens) {
     else total += 3;
   }
 
-  // Disciplinas e categorias sobem um pouco: são pontos de entrada.
-  if (entry.kind === "discipline" || entry.kind === "category") total += 4;
+  // Áreas, disciplinas e categorias sobem um pouco: são pontos de entrada.
+  if (
+    entry.kind === "area" ||
+    entry.kind === "discipline" ||
+    entry.kind === "category"
+  ) {
+    total += 4;
+  }
 
   return total;
 }
@@ -181,7 +267,11 @@ export function search(index, query, filters = {}) {
   let results = index;
 
   if (type) results = results.filter((entry) => entry.type === type);
-  if (origin) results = results.filter((entry) => entry.originId === origin);
+  if (origin) {
+    results = results.filter((entry) =>
+      (entry.originIds || []).includes(origin)
+    );
+  }
 
   if (tokens.length) {
     results = results
@@ -206,7 +296,10 @@ export function search(index, query, filters = {}) {
 /** Materiais mais recentes de todo o portal (página inicial). */
 export function recentItems(index, limit = 6) {
   return index
-    .filter((entry) => entry.updated && entry.kind !== "discipline")
+    .filter(
+      (entry) =>
+        entry.updated && entry.kind !== "discipline" && entry.kind !== "area"
+    )
     .sort((a, b) => dateValue(b.updated) - dateValue(a.updated))
     .slice(0, limit);
 }

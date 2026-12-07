@@ -75,6 +75,20 @@ export function resourceItem(resource, opts = {}) {
       })}${formatDate(resource.updated)}</time></li>`
     : "";
 
+  /* Selos extras calculados fora da lista (uso compartilhado e nível
+     pedagógico, ver assets/js/core/acervo.js). Cada selo traz rótulo e, de
+     forma opcional, a sua matiz (`hue`) ou um modificador de classe. */
+  const badges = (resource.badges || [])
+    .map(
+      (badge) =>
+        `<li class="badge${
+          badge.modifier ? ` badge--${badge.modifier}` : ""
+        }"${
+          badge.hue ? ` style="--badge-h:${Number(badge.hue)}"` : ""
+        }>${esc(badge.label)}</li>`
+    )
+    .join("");
+
   return `
     <li class="resource${pendente ? " resource--pending" : ""}" style="--type-h:${Number(info.hue)}">
       <span class="resource__icon">${icon(info.icon, { size: 19 })}</span>
@@ -98,6 +112,7 @@ export function resourceItem(resource, opts = {}) {
           <li class="badge" style="--badge-h:${Number(info.hue)}">${esc(
     info.label
   )}</li>
+          ${badges}
           ${updated}
           ${origin}
           ${tagsMarkup(resource.tags)}

@@ -108,8 +108,78 @@ for (const c of libraryCategories) {
 for (const [id, t] of Object.entries(TYPES)) {
   if (!hueOk(t.hue)) erro(`hue inválido no tipo ${id}`);
 }
+
+/* --- 3b. áreas e acervos compartilhados ---------------------------------- */
+const { areas } = await import(`file://${ROOT}/data/areas.js`);
+const { acervos } = await import(`file://${ROOT}/data/acervo.js`);
+
+const NIVEIS = ["introdutorio", "intermediario", "avancado"];
+const idsDisciplinas = new Set(disciplines.map((d) => d.id));
+const idsCategorias = new Set(libraryCategories.map((c) => c.id));
+let itensAcervo = 0;
+
+for (const a of areas) {
+  if (!hueOk(a.hue)) erro(`hue inválido na área ${a.id}`);
+
+  for (const id of a.disciplinas || []) {
+    if (!idsDisciplinas.has(id)) {
+      erro(`área ${a.id} aponta para disciplina inexistente "${id}"`);
+    }
+  }
+
+  const idsEixos = new Set((a.eixos || []).map((e) => e.id));
+  for (const e of a.eixos || []) {
+    if (!hueOk(e.hue)) erro(`hue inválido no eixo ${a.id}/${e.id}`);
+    for (const id of e.biblioteca || []) {
+      if (!idsCategorias.has(id)) {
+        erro(`eixo ${a.id}/${e.id} aponta para categoria inexistente "${id}"`);
+      }
+    }
+  }
+
+  const acervo = acervos[a.acervo];
+  if (!acervo) {
+    erro(`área ${a.id} aponta para o acervo inexistente "${a.acervo}"`);
+    continue;
+  }
+
+  for (const item of acervo) {
+    itensAcervo++;
+    checaItem(`acervo:${a.id}`, item, true);
+
+    if (!idsEixos.has(item.eixo)) {
+      erro(`eixo inválido "${item.eixo}" em ${a.id}/${item.title}`);
+    }
+    if (!(item.disciplinas || []).length) {
+      erro(`material sem disciplinas em ${a.id}/${item.title}`);
+    }
+    for (const id of item.disciplinas || []) {
+      if (!(a.disciplinas || []).includes(id)) {
+        erro(
+          `disciplina "${id}" fora da área ${a.id} em ${a.id}/${item.title}`
+        );
+      }
+    }
+    if (item.nivel && !NIVEIS.includes(item.nivel)) {
+      erro(`nível inválido "${item.nivel}" em ${a.id}/${item.title}`);
+    }
+  }
+
+  // Materiais do acervo não devem estar repetidos em `resources`.
+  const urlsAcervo = new Set(acervo.map((item) => item.url).filter(Boolean));
+  for (const id of a.disciplinas || []) {
+    const disciplina = disciplines.find((d) => d.id === id);
+    for (const r of disciplina?.resources || []) {
+      if (r.url && urlsAcervo.has(r.url)) {
+        erro(`material duplicado entre ${id}/resources e o acervo: ${r.url}`);
+      }
+    }
+  }
+}
+
 console.log(
-  `  ${disciplines.length} disciplinas, ${libraryCategories.length} categorias, ${itens} itens`
+  `  ${disciplines.length} disciplinas, ${libraryCategories.length} categorias, ` +
+    `${areas.length} área(s), ${itens} itens (${itensAcervo} no acervo)`
 );
 
 /* --- 4. URLs externas (opcional) ----------------------------------------- */

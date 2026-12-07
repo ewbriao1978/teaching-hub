@@ -325,15 +325,9 @@ export const libraryCategories = [
         tags: ["Prisma", "GitHub"],
         updated: "2026-08-19",
       },
-      {
-        title: "Exemplo comentado — migrações e seeds na disciplina",
-        type: "code",
-        url: "docs/DWEB1/exemplo-prisma-migracao-seed.html",
-        description:
-        "Schema anotado, migração gerada, seed idempotente e consulta com relação. Material compartilhado com Aplicativos Web I.",
-        tags: ["Prisma", "PostgreSQL"],
-        updated: "2026-11-26",
-      },
+      /* O exemplo comentado de migração e seed é material de aula: está
+         cadastrado uma única vez no acervo da área Desenvolvimento Web
+         (data/acervo-web.js) e aparece nas páginas das duas disciplinas. */
     ],
   },
 

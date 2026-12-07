@@ -10,14 +10,25 @@
  *     code:     "COD-000",                // código/sigla (opcional)
  *     icon:     "server",                 // nome de ícone (ver assets/js/core/icons.js)
  *     hue:      161,                      // ângulo de matiz OKLCH (0–360)
+ *     area:     "desenvolvimento-web",    // área a que pertence (opcional)
  *     level:    "Graduação",
  *     semester: "2026.2",
  *     workload: "80h",
  *     summary:  "Uma frase sobre a disciplina.",
+ *     pedagogia: "Como ela difere das outras da mesma área.",  // opcional
  *     tags:     ["Node.js", "REST"],      // tecnologias — entram na pesquisa
  *     syllabus: { ... },                  // apresentação e ementa (ver abaixo)
- *     resources: [ ... ]                  // materiais (ver abaixo)
+ *     resources: [ ... ]                  // materiais exclusivos (ver abaixo)
  *   }
+ *
+ * ► DISCIPLINAS QUE COMPARTILHAM MATERIAIS
+ *
+ *   Quando duas disciplinas usam os mesmos materiais, elas declaram a mesma
+ *   `area` (ver data/areas.js) e os materiais são cadastrados UMA vez no
+ *   acervo da área (data/acervo-web.js), com `disciplinas: [...]`. A página de
+ *   cada disciplina junta os dois lados: o que está em `resources` aqui mais o
+ *   que o acervo marcou para ela. Nunca copie um material de uma disciplina
+ *   para a outra — acrescente o segundo id ao array `disciplinas` do item.
  *
  * ► COMO CADASTRAR UM MATERIAL (item de `resources`)
  *
@@ -632,12 +643,22 @@ export const disciplines = [
     name: "Desenvolvimento de Aplicativos Web I",
     icon: "server",
     hue: 161,
+    area: "desenvolvimento-web",
     level: "Graduação — TADS",
     semester: "4º semestre",
     workload: "66h",
     summary:
       "Arquitetura da web, protocolo HTTP e servidor, linguagem de script no " +
       "servidor, dados de sessão, integração com SGBDs e noções de frameworks.",
+    /* Como esta disciplina se diferencia da outra da mesma área — exibido no
+       cartão de escolha da página da área. */
+    pedagogia:
+      "Trilha de graduação, com pré-requisitos de POO e banco de dados. " +
+      "Parte do protocolo e do servidor em Node.js, chega a camadas, ORM e " +
+      "APIs, e é avaliada por um projeto incremental em três entregas.",
+    /* Níveis do acervo recomendados a esta turma — alimentam a seção
+       "Recomendados para esta turma". Ver `nivel` em data/acervo-web.js. */
+    niveisSugeridos: ["intermediario", "avancado"],
     tags: ["Node.js", "Express", "Prisma", "HTTP", "Sessão", "SGBD"],
 
     syllabus: {
@@ -705,319 +726,12 @@ export const disciplines = [
       ],
     },
 
-    resources: [
-      {
-        title: "Roteiro do projeto incremental",
-        section: "materiais",
-        type: "doc",
-        url: "docs/DWEB1/roteiro-projeto-incremental.html",
-        description:
-          "As três entregas do semestre: servidor e requisições, persistência " +
-          "e sessão, framework e camadas. Com requisitos e pesos.",
-        updated: "2026-11-26",
-        tags: ["Projeto", "Avaliação"],
-      },
-      {
-        title: "Checklist de revisão de aplicação web",
-        section: "materiais",
-        type: "pdf",
-        url: "docs/DWEB1/checklist-revisao-aplicacao-web.html",
-        description:
-          "A lista usada na correção: HTTP e status, validação, banco, " +
-          "autenticação, organização e segredos de configuração.",
-        updated: "2026-11-26",
-        tags: ["Boas práticas", "Segurança"],
-      },
-      {
-        title: "Slides — O ciclo da requisição: middlewares e erros",
-        section: "slides",
-        type: "slides",
-        url: "docs/DWEB1/slides-middlewares-e-erros.html",
-        description:
-          "Apresentação de 12 slides: a requisição como esteira, next(), " +
-          "ordem dos middlewares e tratamento central de erros.",
-        updated: "2026-11-26",
-        tags: ["Express", "Node.js"],
-      },
-      {
-        title: "Aula0EXPRESS_INTEGRADO_2026",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/Aula0EXPRESS_INTEGRADO_2026",
-        description:
-          "Servidor Express mínimo — ponto de partida da disciplina.",
-        updated: "2026-11-26",
-        tags: ["Express", "Node.js"],
-      },
-      {
-        title: "Aula1SemBancoDeDadosNodeINTEGRADO2026",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/Aula1SemBancoDeDadosNodeINTEGRADO2026",
-        description:
-          "Express com bcrypt, ainda sem banco de dados: hash de senha.",
-        updated: "2026-11-26",
-        tags: ["Express", "Segurança"],
-      },
-      {
-        title: "aula-basico-controller-nodejs-API",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/aula-basico-controller-nodejs-API",
-        description: "Organização da API em controllers.",
-        updated: "2026-11-26",
-        tags: ["Express", "REST"],
-      },
-      {
-        title: "Aula-middleware",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/Aula-middleware",
-        description:
-          "Middlewares com Express e renderização de views com Handlebars.",
-        updated: "2026-11-26",
-        tags: ["Express", "Node.js"],
-      },
-      {
-        title: "Aula1-CRUD_PROG_WEBBACKEND",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/Aula1-CRUD_PROG_WEBBACKEND",
-        description: "CRUD completo com o ORM Sequelize e MySQL.",
-        updated: "2026-11-26",
-        tags: ["Express", "MySQL"],
-      },
-      {
-        title: "local_postgreSQL_prisma",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/local_postgreSQL_prisma",
-        description:
-          "Prisma com PostgreSQL e adapter pg — o banco previsto na ementa.",
-        updated: "2026-11-26",
-        tags: ["Prisma", "PostgreSQL"],
-      },
-      {
-        title: "Aula-prisma-Integrado2026-uma-tabela",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/Aula-prisma-Integrado2026-uma-tabela",
-        description: "Primeiro contato com o Prisma, modelando uma única tabela.",
-        updated: "2026-11-26",
-        tags: ["Prisma", "Express"],
-      },
-      {
-        title: "VIDEOPRISMA-two-tables",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/VIDEOPRISMA-two-tables",
-        description:
-          "Prisma com duas tabelas relacionadas. Acompanha a videoaula homônima.",
-        updated: "2026-11-26",
-        tags: ["Prisma", "Express"],
-      },
-      {
-        title: "nestNeonPrisma7.10",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/nestNeonPrisma7.10",
-        description: "NestJS com Prisma 7.10 e adapter Neon.",
-        updated: "2026-11-26",
-        tags: ["NestJS", "Prisma"],
-      },
-      {
-        title: "NESTJS_JWT_PRISMA_7.10.0_profissional-biblioteca",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/NESTJS_JWT_PRISMA_7.10.0_profissional-biblioteca",
-        description:
-          "API REST de biblioteca com NestJS 11, Prisma 7.10, JWT e Guard " +
-          "global; quatro tabelas com relações 1:1 e 1:N, código comentado. " +
-          "É o projeto da série de videoaulas de NestJS.",
-        updated: "2026-11-26",
-        tags: ["NestJS", "Prisma", "Segurança"],
-      },
-      {
-        title: "api-auth-mvp-jwt",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/api-auth-mvp-jwt",
-        description:
-          "Projeto fullstack: backend Express com jsonwebtoken e CORS, mais " +
-          "o frontend que o consome.",
-        updated: "2026-11-26",
-        tags: ["Express", "Segurança"],
-      },
-      {
-        title: "websockets_example_frontend_backend",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/websockets_example_frontend_backend",
-        description:
-          "Servidor Socket.IO com cliente móvel, demonstrando comunicação em " +
-          "tempo real.",
-        updated: "2026-11-26",
-        tags: ["Node.js", "WebSockets"],
-      },
-      {
-        title: "financeres-docker",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/financeres-docker",
-        description:
-          "Aplicação Node em contêiner — exemplo de empacotamento do ambiente " +
-          "de execução.",
-        updated: "2026-11-26",
-        tags: ["Docker", "Node.js"],
-      },
-      {
-        title: "aula0-express",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/aula0-express",
-        description:
-          "Servidor Express mínimo, ponto de partida para a primeira entrega " +
-          "do projeto.",
-        updated: "2026-11-26",
-        tags: ["Express", "Node.js"],
-      },
-      {
-        title: "Remoção de itens com PostgreSQL",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=5e6SHEcYHCs",
-        description: "Demonstração pontual com Postgres. Gravada em 2023 (6 min).",
-        updated: "2026-11-26",
-        tags: ["PostgreSQL"],
-      },
-      {
-        title: "Servidor Node.js + Prisma + MySQL, duas tabelas (1/2)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=5G3L7SGMZXE",
-        description:
-          "Modelagem e consultas com duas tabelas relacionadas. Gravada em 2025 " +
-          "(45 min).",
-        updated: "2026-11-26",
-        tags: ["Prisma", "Node.js", "MySQL"],
-      },
-      {
-        title: "Servidor Node.js + Prisma + MySQL, duas tabelas (2/2)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=BDScBhL_Vp0",
-        description:
-          "Continuação da construção do servidor com Prisma. Gravada em 2025 " +
-          "(36 min).",
-        updated: "2026-11-26",
-        tags: ["Prisma", "Node.js", "MySQL"],
-      },
-      {
-        title: "Prisma com MySQL, Express e adapter — organização de pastas",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=Zo6vD28nHN4",
-        description:
-          "Uso de adapter e estruturação do projeto em camadas. Gravada em 2026 " +
-          "(46 min).",
-        updated: "2026-11-26",
-        tags: ["Prisma", "Express", "Boas práticas"],
-      },
-      {
-        title: "Prisma 7.10.0 com Node.js e Express",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=qRG79KvXl04",
-        description:
-          "Aula completa sobre a versão 7.10 do Prisma. Gravada em 2026 (78 min).",
-        updated: "2026-11-26",
-        tags: ["Prisma", "Node.js", "Express"],
-      },
-      {
-        title: "NestJS + Prisma 7.10 + JWT (1/3) — setup inicial",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=8uDZQ9-PpnA",
-        description:
-          "Primeira parte da série de NestJS com autenticação. Gravada em 2026 " +
-          "(51 min).",
-        updated: "2026-11-26",
-        tags: ["NestJS", "Prisma", "Segurança"],
-      },
-      {
-        title: "NestJS + Prisma 7.10 + JWT (2/3) — auth, registro, login e perfis",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=Ow383CeenKc",
-        description:
-          "Autenticação por token e tabela de perfis. Gravada em 2026 (40 min).",
-        updated: "2026-11-26",
-        tags: ["NestJS", "Segurança"],
-      },
-      {
-        title: "NestJS + Prisma 7.10 + JWT (3/3) — CRUD de livros e empréstimos",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=PdKxWNs-84A",
-        description:
-          "Terceira parte da série, com o CRUD completo do domínio. Gravada em " +
-          "2026 (52 min).",
-        updated: "2026-11-26",
-        tags: ["NestJS", "Prisma"],
-      },
-      {
-        title: "Playlist — Aplicativos Web I no canal",
-        section: "videoaulas",
-        type: "video",
-        url: "",
-        description:
-          "Agrupamento das videoaulas da disciplina em uma playlist única do " +
-          "canal, na ordem do projeto. A organizar.",
-        updated: "2026-11-26",
-        tags: ["Videoaulas"],
-        enabled: false,
-      },
-      {
-        title: "Exemplo comentado — schema, migração e seed com Prisma",
-        section: "codigo",
-        type: "code",
-        url: "docs/DWEB1/exemplo-prisma-migracao-seed.html",
-        description:
-          "Ciclo completo com duas entidades relacionadas: schema anotado, " +
-          "migração gerada, seed idempotente e consulta com relação.",
-        updated: "2026-11-26",
-        tags: ["Prisma", "MySQL"],
-      },
-      {
-        title: "Laboratório — Autenticação e controle de sessão",
-        section: "atividades",
-        type: "exercise",
-        url: "docs/DWEB1/laboratorio-autenticacao.html",
-        description:
-          "Roteiro em cinco etapas: tabela de usuários, hash com bcrypt, " +
-          "login, proteção de rotas e logout. Com entrega definida.",
-        updated: "2026-11-26",
-        tags: ["Segurança", "Sessão"],
-      },
-      {
-        title: "Guia oficial do Express (pt-BR)",
-        section: "documentacao",
-        type: "doc",
-        url: "https://expressjs.com/pt-br/",
-        description: "Referência de rotas, middlewares e configuração do framework.",
-        updated: "2026-08-18",
-        tags: ["Express"],
-      },
-      {
-        title: "Documentação da API do Node.js",
-        section: "documentacao",
-        type: "doc",
-        url: "https://nodejs.org/docs/latest/api/",
-        description: "Referência dos módulos nativos usados na disciplina.",
-        updated: "2026-08-18",
-        tags: ["Node.js"],
-      },
-    ],
+    /* Os materiais desta disciplina vivem no acervo compartilhado da área
+       Desenvolvimento Web — data/acervo-web.js —, onde cada item declara
+       `disciplinas: ["backend", ...]`. Assim um material usado nas duas
+       disciplinas é cadastrado uma única vez. `resources` continua valendo
+       para material exclusivo desta turma (basta acrescentar itens aqui).  */
+    resources: [],
   },
 
   /* ======================================================================
@@ -1238,17 +952,6 @@ export const disciplines = [
           "react-native-maps.",
         updated: "2026-11-26",
         tags: ["React Native", "Expo"],
-      },
-      {
-        title: "cartApp_com_AsynStorage",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/cartApp_com_AsynStorage",
-        description:
-          "Aplicativo de referência reunindo navegação em pilha, Context API " +
-          "e persistência local.",
-        updated: "2026-11-26",
-        tags: ["React Native", "Estado"],
       },
       {
         title: "Playlist — Programação Móvel no canal",
@@ -1535,9 +1238,19 @@ export const disciplines = [
     name: "Programação Web Back-End",
     icon: "globe",
     hue: 110,
+    area: "desenvolvimento-web",
     level: "Ensino Médio Integrado — Informática para Internet",
     semester: "3º ano",
     workload: "166h",
+    /* Como esta disciplina se diferencia da outra da mesma área — exibido no
+       cartão de escolha da página da área. */
+    pedagogia:
+      "Trilha do Médio Integrado, anual e sem pré-requisitos de graduação. " +
+      "Parte de PHP e MySQL, percorre CodeIgniter e Laravel bimestre a " +
+      "bimestre e fecha o ano com Node.js e Express.",
+    /* Níveis do acervo recomendados a esta turma — alimentam a seção
+       "Recomendados para esta turma". Ver `nivel` em data/acervo-web.js. */
+    niveisSugeridos: ["introdutorio", "intermediario"],
     summary:
       "Arquitetura da web, servidor, protocolo HTTP, arquitetura em camadas, " +
       "frameworks e integração com bancos de dados através de APIs.",
@@ -1611,597 +1324,12 @@ export const disciplines = [
       ],
     },
 
-    resources: [
-      /* --- 1º bimestre: PHP e MySQL --- */
-      {
-        title: "Introdução ao PHP",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=qM_l1tz3Snk",
-        description: "Primeira aula da linguagem. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["PHP"],
-      },
-      {
-        title: "Strings em PHP",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=K8iQIMeG4lQ",
-        description: "Manipulação de cadeias de caracteres. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["PHP"],
-      },
-      {
-        title: "Arrays em PHP",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=-ppudhSg98c",
-        description: "Estruturas de dados indexadas e associativas. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["PHP"],
-      },
-      {
-        title: "Sessions em PHP",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=zGg9lICkXkE",
-        description: "Controle de sessão do usuário. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["PHP"],
-      },
-      {
-        title: "Aula de MySQL básica",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=FYeqEcN6Dkk",
-        description: "Fundamentos do banco de dados relacional. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["MySQL"],
-      },
-      {
-        title: "Formulários com MySQL",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=TI-yyJ8HSCk",
-        description: "Integração entre formulários e banco de dados. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["PHP", "MySQL"],
-      },
-      {
-        title: "PHP + MySQL + Bootstrap",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=ix3qywIz6-Y",
-        description: "Aplicação web com interface baseada em Bootstrap. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["PHP", "MySQL", "Bootstrap"],
-      },
-      {
-        title: "Sistema com login e administração — PHP + MySQL + Bootstrap",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=fm-zYk7q-0s",
-        description: "Área autenticada e painel de administração. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["PHP", "MySQL", "Bootstrap"],
-      },
-      {
-        title: "HTML + PHP + MySQL",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=oDXQ68juHlU",
-        description: "Revisão integrada das três tecnologias. Gravada em 2025.",
-        updated: "2026-11-26",
-        tags: ["PHP", "MySQL"],
-      },
-
-      /* --- 2º bimestre: CodeIgniter --- */
-      {
-        title: "Introdução ao CodeIgniter 4.0",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=IYCEfsvNa9A",
-        description: "Primeiras impressões do framework. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "CodeIgniter — ajustes iniciais, views, headers e footers",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=Oy4cFBapFkY",
-        description: "Estrutura básica das views do projeto. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "CodeIgniter — view de registro e ajustes no controlador",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=IQcFvkKq6EY",
-        description: "Formulário de cadastro de produto e seu controlador. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "CodeIgniter — model e inserção no banco de dados",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=EAk3WOyYPps",
-        description: "Camada de modelo e gravação de registros. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter", "MySQL"],
-      },
-      {
-        title: "CodeIgniter — view de apresentação dos produtos",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=-OfP4q4S9nU",
-        description: "Listagem dos registros cadastrados. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "CodeIgniter — FlashData e remoção de produto",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=AvaVjPdks6o",
-        description: "Mensagens temporárias e exclusão de registros. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "CodeIgniter — validação de formulário",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=xvmdZptzLXA",
-        description: "Regras de validação de entrada. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "CodeIgniter — formulário de edição e atualização",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=lhKHz4sGTy4",
-        description: "Fluxo de update dos dados. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "CodeIgniter — busca por título e ordenação",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=gL6F3a7zaM0",
-        description: "Consulta filtrada e ordenação de resultados. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter", "MySQL"],
-      },
-      {
-        title: "CRUD completo em CodeIgniter 4",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=2H-7UKY2kcE",
-        description: "Fechamento do ciclo completo no framework. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "Introdução ao CodeIgniter (1/3)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=5FDs_Es1GjE",
-        description: "Primeira parte da série atualizada. Gravada em 2025.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "Introdução ao CodeIgniter (2/3)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=_dTHMBUmMWQ",
-        description: "Segunda parte da série atualizada. Gravada em 2025.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "Introdução ao CodeIgniter (3/3)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=nf0dgtWmAA8",
-        description: "Terceira parte da série atualizada. Gravada em 2025.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-
-      /* --- 3º bimestre: Laravel --- */
-      {
-        title: "Introdução ao Laravel — Model, View, Controller",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=nYTqdUXZgwM",
-        description: "O padrão MVC aplicado no framework. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel — primeiras impressões",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=fDkruSLSeew",
-        description: "Panorama inicial do framework. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel — views e Blade",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=MiY3N933zQY",
-        description: "Sistema de templates do Laravel. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel — formulário de registro de produtos",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=tDkiGhlXAfM",
-        description: "Construção do formulário de cadastro. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel — salvando dados no MySQL",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=3TQO_Bu3u5w",
-        description: "Persistência dos registros no banco. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "MySQL"],
-      },
-      {
-        title: "Laravel — atualizando a FormView e apresentando produtos",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=fayhBYw0JNI",
-        description: "Listagem e ajustes na view do formulário. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel — removendo produto do banco de dados",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=EQrby16h3-Y",
-        description: "Exclusão de registros. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "MySQL"],
-      },
-      {
-        title: "Laravel — validação de formulário",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=pBRuRevjG9Y",
-        description: "Regras de validação de entrada. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel — formulário de edição e update",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=cwT_FO7ufgE",
-        description: "Fluxo de atualização de produto. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel — busca de produtos por parte do título",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=vreYSCmrrl0",
-        description: "Consulta parcial por texto. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "MySQL"],
-      },
-      {
-        title: "Laravel — ordenação alfabética dos títulos",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=2T61HBfekt0",
-        description: "Classificação dos resultados. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "CRUD completo em Laravel com MySQL (1/2)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=oBkbyfIreCU",
-        description: "Primeira parte do ciclo completo. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "MySQL"],
-      },
-      {
-        title: "CRUD completo em Laravel com MySQL (2/2)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=qWWcdphKCdY",
-        description: "Segunda parte do ciclo completo. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "MySQL"],
-      },
-      {
-        title: "Laravel 2026 — home e apresentação dos dados (1/2)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=LmJPX4kmNJk",
-        description: "Série atualizada: construção da home. Gravada em 2026.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Laravel 2026 — inserção, remoção e edição (2/2)",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=mWoQ2Hhwctw",
-        description: "Série atualizada: operações sobre os dados. Gravada em 2026.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "CodeIgniter versus Laravel — breve comparação",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=ok9JvkR6TeY",
-        description:
-          "Comparativo entre os dois frameworks estudados nos bimestres 2 e 3. " +
-          "Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter", "Laravel"],
-      },
-
-      /* --- 4º bimestre: Node.js (mesmos vídeos de Desenvolvimento Backend) --- */
-      {
-        title: "Introdução ao Node.js e ao framework Express",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=k7REx5nzpIA",
-        description:
-          "Fundamentos da plataforma, com um exemplo de uso. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Node.js", "Express"],
-      },
-      {
-        title: "Aula inicial de Node.js + Express — mini-CRUD",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=9ne6lxzjI0w",
-        description: "Construção de um CRUD mínimo. Gravada em 2025.",
-        updated: "2026-11-26",
-        tags: ["Node.js", "Express"],
-      },
-      {
-        title: "CRUD completo (1/6) — configuração e comunicação com o banco",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=Tzob1l_Ybvg",
-        description: "Primeira parte da série Node.js + Express + MySQL. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Node.js", "Express", "MySQL"],
-      },
-      {
-        title: "CRUD completo (2/6) — roteamento e views com Handlebars",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=exek0M7Fqmo",
-        description: "Segunda parte da série Node.js + Express + MySQL. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Express", "MySQL"],
-      },
-      {
-        title: "CRUD completo (3/6) — validação e registro",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=9YeYsBEKqkM",
-        description: "Terceira parte da série Node.js + Express + MySQL. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Express", "MySQL"],
-      },
-      {
-        title: "CRUD completo (4/6) — sessão de usuário e remoção",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=RI-si_oxit4",
-        description: "Quarta parte da série Node.js + Express + MySQL. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Express", "MySQL"],
-      },
-      {
-        title: "CRUD completo (5/6) — editar e inserir",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=nrbnIw5w5Ck",
-        description: "Quinta parte da série Node.js + Express + MySQL. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Express", "MySQL"],
-      },
-      {
-        title: "CRUD completo (6/6) — sessão de administração",
-        section: "videoaulas",
-        type: "video",
-        url: "https://www.youtube.com/watch?v=vBJfcc-PftI",
-        description:
-          "Sexta e última parte da série Node.js + Express + MySQL. Gravada em 2020.",
-        updated: "2026-11-26",
-        tags: ["Express", "MySQL"],
-      },
-
-      /* --- repositórios: 1º bimestre (PHP e MySQL) --- */
-      {
-        title: "phpbasico",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/phpbasico",
-        description:
-          "Fundamentos da linguagem em três módulos: aula0, aula_html e json.",
-        updated: "2026-11-26",
-        tags: ["PHP"],
-      },
-      {
-        title: "oop_php_basica",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/oop_php_basica",
-        description:
-          "Orientação a objetos em PHP com as classes Pessoa, Aluno e Garagem, " +
-          "acompanhada de slides.",
-        updated: "2026-11-26",
-        tags: ["PHP", "POO"],
-      },
-      {
-        title: "TADS2026_MYSQL_PURE_PHP",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/TADS2026_MYSQL_PURE_PHP",
-        description:
-          "CRUD em PHP puro — conexão, inserir, listar, editar, atualizar e " +
-          "excluir — com o script usuarios.sql.",
-        updated: "2026-11-26",
-        tags: ["PHP", "MySQL"],
-      },
-      {
-        title: "aulabackend_PHP_MYSQL_2025",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/aulabackend_PHP_MYSQL_2025",
-        description:
-          "CRUD com camada de conexão, script SQL e um arquivo de comandos " +
-          "MySQL usados em aula.",
-        updated: "2026-11-26",
-        tags: ["PHP", "MySQL"],
-      },
-      {
-        title: "Aula_2026_Mar_PHPMYSQL",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/Aula_2026_Mar_PHPMYSQL",
-        description:
-          "PHP, MySQL e HTML em conjunto, com orientação de instalação do XAMPP.",
-        updated: "2026-11-26",
-        tags: ["PHP", "MySQL"],
-      },
-
-      /* --- repositórios: 2º bimestre (CodeIgniter) --- */
-      {
-        title: "Aula_CodeIgniter_2026_form_basica",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/Aula_CodeIgniter_2026_form_basica",
-        description:
-          "Formulário básico em CodeIgniter 4: rotas, controlador Home e views. " +
-          "O README indica os vídeos correspondentes.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter", "PHP"],
-      },
-      {
-        title: "CRUD_codeigniter_2025",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/CRUD_codeigniter_2025",
-        description: "Projeto CodeIgniter 4 com o ciclo CRUD no controlador Home.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter", "MySQL"],
-      },
-      {
-        title: "LoginCodeigniter2026Prj",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/LoginCodeigniter2026Prj",
-        description: "Projeto CodeIgniter 4 de autenticação de usuário.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter", "Segurança"],
-      },
-      {
-        title: "UploadProjectCodeigniter2026",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/UploadProjectCodeigniter2026",
-        description: "Projeto CodeIgniter 4 de upload de arquivos.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-
-      /* --- repositórios: 3º bimestre (Laravel) --- */
-      {
-        title: "LARAVEL_CRUD_2026_BASICO",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/LARAVEL_CRUD_2026_BASICO",
-        description: "Projeto Laravel com CRUD básico.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "PHP"],
-      },
-      {
-        title: "meu_projeto_laravel_2026_TADS",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/meu_projeto_laravel_2026_TADS",
-        description: "Projeto Laravel da turma, organizado em MyController.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "crud-funcionarios-laravel",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/crud-funcionarios-laravel",
-        description:
-          "CRUD de funcionários em Laravel, com FuncionarioController.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "MySQL"],
-      },
-      {
-        title: "LARAVEL_DOCKERIZADO_2026",
-        section: "repositorios",
-        type: "repo",
-        url: "https://github.com/ewbriao1978/LARAVEL_DOCKERIZADO_2026",
-        description:
-          "Projeto Laravel com ambiente em contêiner, definido em compose.yaml.",
-        updated: "2026-11-26",
-        tags: ["Laravel", "Docker"],
-      },
-
-      /* --- documentação oficial --- */
-      {
-        title: "Documentação oficial do CodeIgniter",
-        section: "documentacao",
-        type: "doc",
-        url: "https://codeigniter.com/",
-        description: "Framework PHP usado no 2º bimestre. Consta da bibliografia.",
-        updated: "2026-11-26",
-        tags: ["CodeIgniter"],
-      },
-      {
-        title: "Documentação oficial do Laravel",
-        section: "documentacao",
-        type: "doc",
-        url: "https://laravel.com/",
-        description: "Framework PHP usado no 3º bimestre. Consta da bibliografia.",
-        updated: "2026-11-26",
-        tags: ["Laravel"],
-      },
-      {
-        title: "Manual oficial do PHP (pt-BR)",
-        section: "documentacao",
-        type: "doc",
-        url: "https://www.php.net/manual/pt_BR/",
-        description: "Referência da linguagem, para consulta durante as aulas.",
-        updated: "2026-11-26",
-        tags: ["PHP"],
-      },
-    ],
+    /* Os materiais desta disciplina vivem no acervo compartilhado da área
+       Desenvolvimento Web — data/acervo-web.js —, onde cada item declara
+       `disciplinas: ["web-backend", ...]`. Assim um material usado nas duas
+       disciplinas é cadastrado uma única vez. `resources` continua valendo
+       para material exclusivo desta turma (basta acrescentar itens aqui).  */
+    resources: [],
   },
 ];
 

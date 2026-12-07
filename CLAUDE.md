@@ -41,9 +41,18 @@ está instalado nesta máquina — use a API pública do GitHub por HTTPS para l
 
 ## Convenções do repositório
 
-- Todo o conteúdo do portal vive em `data/site.js`, `data/disciplines.js` e
-  `data/library.js` — **não** se cria um HTML por disciplina; `disciplina.html?d=<id>`
-  monta a página a partir dos dados.
+- Todo o conteúdo do portal vive em `data/` (`site.js`, `disciplines.js`,
+  `areas.js`, `acervo.js`, `acervo-web.js`, `library.js`) — **não** se cria um
+  HTML por disciplina: `disciplina.html?d=<id>`, `area.html?a=<id>` e
+  `compartilhados.html?a=<id>` montam as páginas a partir dos dados.
+- **Disciplinas que compartilham materiais.** "Desenvolvimento de Aplicativos
+  Web I" (`backend`) e "Programação Web Back-End" (`web-backend`) formam a área
+  `desenvolvimento-web` (`data/areas.js`). Os materiais das duas estão em
+  `data/acervo-web.js`, cadastrados **uma única vez**, com `disciplinas: [...]`
+  indicando o uso (uma disciplina ou as duas) e `eixo` indicando o eixo
+  temático. Para compartilhar um material, acrescente o segundo id ao array —
+  **nunca** copie o item. `resources` em `disciplines.js` continua valendo para
+  material exclusivo de uma turma, e é o que as outras disciplinas usam.
 - Materiais próprios em HTML/PDF ficam em `docs/<SIGLA>/` (`OC`, `DWEB1`, `PMOVEL`,
   `TAS`, `PWBACKEND`, `SO`, `biblioteca`).
 - Cores em **OKLCH**, tema claro único; cada disciplina/categoria define apenas o
