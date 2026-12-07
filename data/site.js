@@ -40,48 +40,48 @@ export const site = {
   institutionalLinks: [
     {
       label: "Portal da instituição",
-      url: "#",
+      url: "https://www.riogrande.ifrs.edu.br/",
       icon: "globe",
-      demo: true,
+      demo: false,
       description: "Endereço oficial da instituição de ensino.",
     },
-    {
+    /*{
       label: "Coordenação do curso",
       url: "#",
       icon: "users",
       demo: true,
       description: "Página do curso de Análise e Desenvolvimento de Sistemas.",
-    },
+    },*/
   ],
 
   /** Links profissionais do docente. */
   professionalLinks: [
     {
       label: "GitHub",
-      url: "https://github.com/",
+      url: "https://github.com/ewbriao1978",
       icon: "folder-git-2",
-      demo: true,
+      demo: false,
       description: "Repositórios de exemplos e projetos de aula.",
     },
     {
       label: "LinkedIn",
-      url: "#",
+      url: "https://www.linkedin.com/in/eduardobriao/",
       icon: "award",
-      demo: true,
+      demo: false,
       description: "Perfil profissional e experiência acadêmica.",
     },
     {
       label: "Canal de videoaulas",
-      url: "#",
+      url: "https://www.youtube.com/@eduardowenzelbriao2052",
       icon: "circle-play",
-      demo: true,
+      demo: false,
       description: "Playlists das disciplinas no YouTube.",
     },
     {
       label: "E-mail acadêmico",
-      url: "#",
+      url: "eduardo.briao@riogrande.ifrs.edu.br",
       icon: "mail",
-      demo: true,
+      demo: false,
       description: "Contato para orientação e dúvidas.",
     },
   ],
