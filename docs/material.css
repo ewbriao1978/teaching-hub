@@ -29,6 +29,20 @@ body {
   text-wrap: pretty;
 }
 
+/* --- botão voltar --- */
+.voltar {
+  display: inline-block;
+  margin: -1rem 0 1.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tinta-fraca);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.voltar:hover { border-color: var(--destaque); color: var(--destaque); }
+
 /* --- cabeçalho do material --- */
 .capa { border-bottom: 3px solid var(--destaque); padding-bottom: 1.25rem; margin-bottom: 2rem; }
 .capa .disciplina {
@@ -134,6 +148,7 @@ footer {
 }
 
 @media print {
+  .voltar { display: none; }
   body { padding: 0; max-width: none; }
   details.gabarito { break-inside: avoid; }
   details.gabarito[open] summary { display: none; }
