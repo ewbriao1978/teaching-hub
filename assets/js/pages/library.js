@@ -3,7 +3,9 @@
  *
  * Exibe as categorias de `data/library.js` com filtro por texto e por tipo de
  * material. O parâmetro `?c=<id>` abre a página focada em uma única categoria
- * (usado pelos cartões da página inicial).
+ * (usado pelos cartões da página inicial). O índice lateral troca de categoria
+ * sem recarregar a página (history.pushState), e "Todas as categorias" volta à
+ * visão completa; o botão voltar do navegador refaz o caminho.
  */
 
 import { libraryCategories, categoryById } from "../../../data/library.js";
@@ -19,8 +21,10 @@ import { createFilterGroup } from "../components/filters.js";
 
 boot({ title: "Biblioteca Técnica" });
 
-const focusedId = new URLSearchParams(window.location.search).get("c");
-const focused = focusedId ? categoryById[focusedId] : null;
+function categoryFromUrl() {
+  const id = new URLSearchParams(window.location.search).get("c");
+  return id && categoryById[id] ? id : null;
+}
 
 const allItems = libraryCategories.flatMap((category) => category.items || []);
 
@@ -51,18 +55,23 @@ render(
 /* --- Índice lateral de categorias ----------------------------------------- */
 render(
   qs("#library-nav"),
-  libraryCategories
-    .map(
-      (category) =>
-        `<a class="chip" href="#${category.id}" data-nav="${esc(
-          category.id
-        )}">${icon(category.icon, { size: 15 })}<span>${esc(
-          category.name
-        )}</span><span class="chip__count">${
-          (category.items || []).length
-        }</span></a>`
-    )
-    .join("")
+  `<a class="chip" href="biblioteca.html" data-nav="">${icon("library", {
+    size: 15,
+  })}<span>Todas as categorias</span><span class="chip__count">${
+    allItems.length
+  }</span></a>` +
+    libraryCategories
+      .map(
+        (category) =>
+          `<a class="chip" href="biblioteca.html?c=${esc(
+            category.id
+          )}" data-nav="${esc(category.id)}">${icon(category.icon, {
+            size: 15,
+          })}<span>${esc(category.name)}</span><span class="chip__count">${
+            (category.items || []).length
+          }</span></a>`
+      )
+      .join("")
 );
 
 /* --- Campo de filtro por texto -------------------------------------------- */
@@ -94,7 +103,7 @@ const typeOptions = [...typeCounts.entries()]
   }));
 
 /* --- Estado e renderização ------------------------------------------------ */
-const state = { query: "", type: null, category: focused ? focused.id : null };
+const state = { query: "", type: null, category: categoryFromUrl() };
 
 function matches(item) {
   if (state.type && item.type !== state.type) return false;
@@ -170,24 +179,46 @@ function update() {
     )} ${scope}`;
   }
 
+  // Aviso de categoria em foco, com atalho para ver todas.
+  const banner = qs("#library-focus");
+  if (banner) {
+    banner.hidden = !state.category;
+    banner.innerHTML = state.category
+      ? `Mostrando apenas <strong>${esc(
+          categoryById[state.category].name
+        )}</strong> — <a href="biblioteca.html" data-nav="">ver todas as categorias</a>.`
+      : "";
+  }
+
   // Destaca a categoria ativa no índice lateral.
   qsa("[data-nav]", qs("#library-nav")).forEach((link) => {
-    const isActive = state.category === link.dataset.nav;
+    const isActive = (state.category || "") === link.dataset.nav;
     if (isActive) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
   });
 }
 
-/* --- Filtro de categoria (atalho visível quando há foco) ------------------ */
-if (focused) {
-  const banner = document.createElement("p");
-  banner.className = "text-sm";
-  banner.style.marginBottom = "var(--sp-4)";
-  banner.innerHTML = `Mostrando apenas <strong>${esc(
-    focused.name
-  )}</strong> — <a href="biblioteca.html">ver todas as categorias</a>.`;
-  qs("#library-search")?.prepend(banner);
+/* --- Troca de categoria sem recarregar ----------------------------------- */
+function selectCategory(id) {
+  state.category = id || null;
+  update();
+  const top = qs("#library-search");
+  if (top && top.getBoundingClientRect().top < 0) {
+    top.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
+
+document.addEventListener("click", (ev) => {
+  const link = ev.target.closest("a[data-nav]");
+  if (!link || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;
+  ev.preventDefault();
+  const id = link.dataset.nav;
+  if ((state.category || "") === id) return;
+  history.pushState(null, "", id ? `biblioteca.html?c=${id}` : "biblioteca.html");
+  selectCategory(id);
+});
+
+window.addEventListener("popstate", () => selectCategory(categoryFromUrl()));
 
 createFilterGroup({
   container: qs("#library-filters"),
@@ -209,7 +240,7 @@ render(qs("#library-notice"), demoNotice());
 
 update();
 
-// Rola até a âncora da URL após a renderização (biblioteca.html#docker).
+// Links antigos com âncora (biblioteca.html#docker) continuam funcionando.
 if (window.location.hash) {
   qs(window.location.hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }

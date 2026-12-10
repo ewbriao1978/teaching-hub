@@ -108,6 +108,18 @@ th { background: var(--caixa); }
   cursor: pointer;
 }
 .nav button:hover { border-color: var(--destaque); color: var(--destaque); }
+.nav .voltar {
+  position: absolute; left: 0.75rem;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--fraca);
+  text-decoration: none;
+}
+.nav .voltar:hover { border-color: var(--destaque); color: var(--destaque); }
+@media (max-width: 34rem) { .nav .voltar { position: static; } .nav { gap: 0.5rem; } }
 .nav .contador { font: 0.9rem var(--mono); color: var(--fraca); min-width: 5rem; text-align: center; }
 
 @media print {

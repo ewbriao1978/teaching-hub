@@ -59,8 +59,10 @@ textarea{flex:1;min-width:0;border:0;resize:none;padding:8px;font-size:13px;line
 .r{display:grid;grid-template-columns:2.2em 7.5em 1fr;gap:6px;padding:1px 6px;white-space:pre}.r span:nth-child(-n+2){color:var(--mut)}
 .cur{background:var(--ok);box-shadow:inset 3px 0 var(--ac)}
 #tr{padding:6px;white-space:pre}
+.voltar{color:var(--mut);text-decoration:none;border:1px solid var(--ln);border-radius:7px;padding:6px 12px;background:var(--pn);white-space:nowrap}.voltar:hover{color:var(--ac);border-color:var(--ac)}
+.hd{display:flex;gap:14px;align-items:center}.credito{max-width:1280px;margin:auto;padding:4px 16px 18px;text-align:center;font-size:12px;color:var(--mut)}.credito a{color:inherit}.credito a:hover{color:var(--ac)}
 </style></head><body>
-<header><div><h1>AURORA-8</h1><p>Simulador didático de 8 bits, com montador em português</p></div>
+<header><div class="hd"><a class="voltar" href="../../disciplina.html?d=orgcomp" title="Voltar à página anterior" onclick="try{if(new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return false}}catch(e){}">← Voltar</a><div><h1>AURORA-8</h1><p>Simulador didático de 8 bits, com montador em português</p></div></div>
 <select id="ex" aria-label="Programas de exemplo"></select></header>
 <i class="aur"></i>
 <main>
@@ -81,6 +83,7 @@ textarea{flex:1;min-width:0;border:0;resize:none;padding:8px;font-size:13px;line
 <div class="io"><input id="ip" placeholder="Entrada do programa (Enter envia)" aria-label="Entrada"><button id="bi">Enviar</button></div><div id="wn"></div></section>
 </div>
 </main>
+<footer class="credito">Desenvolvido por Dr. Eduardo Wenzel Brião · <a href="mailto:eduardo.briao@riogrande.ifrs.edu.br">eduardo.briao@riogrande.ifrs.edu.br</a></footer>
 <script>
 const $=s=>document.querySelector(s),hx=(v,n=2)=>v.toString(16).toUpperCase().padStart(n,'0'),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const N0={PAR:0,NOP:1,RET:2,NAO:0xF0,INC:0xF1,DEC:0xF2,PUS:0xF3,POP:0xF4,MOVX:0xF5,MOVA:0xF6,INCX:0xF7,DECX:0xF8},

@@ -4,6 +4,8 @@
  * Teclado: ← → PageUp PageDown Espaço Home End
  * Toque:   arrastar para os lados
  * O slide atual fica no hash da URL, então o link pode apontar para um slide.
+ * "← Voltar" retorna à página anterior do portal; aberto direto (sem histórico),
+ * leva à página da disciplina, deduzida da pasta docs/<SIGLA>/.
  */
 
 (function () {
@@ -17,8 +19,25 @@
     atual = Math.max(0, Math.min(i, slides.length - 1));
     slides.forEach((s, n) => s.classList.toggle("ativo", n === atual));
     if (contador) contador.textContent = `${atual + 1} / ${slides.length}`;
-    location.hash = atual + 1;
+    history.replaceState(null, "", "#" + (atual + 1));
     window.scrollTo(0, 0);
+  }
+
+  const DISCIPLINA = { OC: "orgcomp", DWEB1: "backend", PMOVEL: "mobile", TAS: "analise-sistemas", PWBACKEND: "web-backend" };
+  const nav = document.querySelector(".nav");
+  if (nav) {
+    const pasta = location.pathname.split("/").slice(-2, -1)[0];
+    const voltar = document.createElement("a");
+    voltar.className = "voltar";
+    voltar.textContent = "← Voltar";
+    voltar.href = DISCIPLINA[pasta] ? `../../disciplina.html?d=${DISCIPLINA[pasta]}` : "../../index.html";
+    voltar.title = "Voltar à página anterior";
+    voltar.onclick = (e) => {
+      let mesmaOrigem = false;
+      try { mesmaOrigem = new URL(document.referrer).origin === location.origin; } catch {}
+      if (mesmaOrigem && history.length > 1) { e.preventDefault(); history.back(); }
+    };
+    nav.prepend(voltar);
   }
 
   const anterior = document.getElementById("ant");
