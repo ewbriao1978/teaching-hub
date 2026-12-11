@@ -114,6 +114,15 @@ export const disciplines = [
           ],
         },
         {
+          title: "Arquitetura Hipotética 3 - Wakatta8bits (sistema completo)",
+          topics: [
+            "CPU, memória e E/S mapeada em memória",
+            "Pilha, sub-rotinas e interrupções",
+            "Vídeo (PPU), som (APU) e controles",
+            "Do C ao Assembly: compilador Wakatta C",
+          ],
+        },
+        {
           title: "MIPS - Monoclico",
           topics: [
             "Organização",
@@ -230,6 +239,24 @@ export const disciplines = [
           "completo em assembly.",
         updated: "2026-12-07",
         tags: ["LUMA-16", "asm"],
+      },
+
+      /* --- Arquitetura hipotética 3: WAKATTA8BITS — a ferramenta mais avançada da disciplina --- */
+      {
+        title: "Wakatta8bits — laboratório de arquitetura e jogos de 8 bits",
+        section: "materiais",
+        type: "tool",
+        url: "docs/OC/wakatta8bits/index.html",
+        description:
+          "A ferramenta mais completa da disciplina: um computador de 8 bits " +
+          "inteiro no navegador, inspirado nos consoles dos anos 1980 — CPU, " +
+          "64 KB de memória, vídeo com tiles e sprites, som de 4 canais e " +
+          "controles. IDE com Assembly e um compilador C próprio (Wakatta C), " +
+          "execução passo a passo com destaque dos registradores e bytes de " +
+          "memória alterados, barramento, C → Assembly, 30 exemplos e 9 jogos. " +
+          "Documentação em 24 capítulos, com exercícios e guia do professor.",
+        updated: "2026-12-11",
+        tags: ["Wakatta8bits", "asm", "C", "CPU", "Jogos"],
       },
 
       {
