@@ -725,7 +725,7 @@ export const disciplines = [
      ====================================================================== */
   {
     id: "backend",
-    name: "Desenvolvimento de Aplicativos Web I",
+    name: "Desenvolvimento de Aplicativos Web I (TADS)",
     icon: "server",
     hue: 161,
     area: "desenvolvimento-web",
@@ -738,13 +738,15 @@ export const disciplines = [
     /* Como esta disciplina se diferencia da outra da mesma área — exibido no
        cartão de escolha da página da área. */
     pedagogia:
-      "Trilha de graduação, com pré-requisitos de POO e banco de dados. " +
-      "Parte do protocolo e do servidor em Node.js, chega a camadas, ORM e " +
-      "APIs, e é avaliada por um projeto incremental em três entregas.",
+      "Trilha de graduação, semestral, em dois bimestres. Mesmo conteúdo de " +
+      "Programação Web Back-End em ritmo condensado: PHP, CodeIgniter de " +
+      "forma rápida e Laravel — exclusivo desta disciplina — no 1º " +
+      "bimestre; Node.js, Express, JWT e Neon no 2º, com um olhar sobre " +
+      "NestJS e FastAPI.",
     /* Níveis do acervo recomendados a esta turma — alimentam a seção
        "Recomendados para esta turma". Ver `nivel` em data/acervo-web.js. */
     niveisSugeridos: ["intermediario", "avancado"],
-    tags: ["Node.js", "Express", "Prisma", "HTTP", "Sessão", "SGBD"],
+    tags: ["PHP", "CodeIgniter", "Laravel", "Node.js", "Express", "JWT"],
 
     syllabus: {
       description:
@@ -758,35 +760,23 @@ export const disciplines = [
       ],
       units: [
         {
-          title: "Arquitetura da web e servidor",
+          title: "1º bimestre — PHP, CodeIgniter e Laravel",
           topics: [
-            "Arquitetura da web",
-            "Noções do protocolo HTTP",
-            "Funcionamento de um servidor web",
+            "Arquitetura da web, protocolo HTTP e servidor web",
+            "PHP básico: script no servidor, formulários e dados de sessão",
+            "Integração com o MySQL",
+            "CodeIgniter de forma rápida: rotas, controller, model e view",
+            "Laravel (exclusivo desta disciplina): MVC, Blade e CRUD",
           ],
         },
         {
-          title: "Script no servidor",
+          title: "2º bimestre — Node.js, Express e JWT",
           topics: [
-            "Linguagem de script para desenvolvimento web no servidor",
-            "Modelo de execução do Node.js",
-            "Módulos, npm e scripts de projeto",
-          ],
-        },
-        {
-          title: "Sessão e integração com dados",
-          topics: [
-            "Dados de sessão",
-            "Integração com SGBDs e outras fontes de dados",
-            "Autenticação e proteção de rotas",
-          ],
-        },
-        {
-          title: "Noções de web frameworks",
-          topics: [
-            "Rotas, middlewares e organização em camadas",
-            "Uso de ORM para acesso a dados",
-            "Aplicações que produzem e consomem JSON",
+            "Node.js e Express: rotas, middlewares e organização em camadas",
+            "API REST que produz e consome JSON",
+            "Banco de dados PostgreSQL na nuvem com Neon",
+            "Autenticação com JWT e proteção de rotas",
+            "Apenas uma olhada, sem atividade avaliativa: NestJS e FastAPI (Python)",
           ],
         },
       ],
@@ -1320,7 +1310,7 @@ export const disciplines = [
      ====================================================================== */
   {
     id: "web-backend",
-    name: "Programação Web Back-End",
+    name: "Programação Web Back-End (Integrado)",
     icon: "globe",
     hue: 110,
     area: "desenvolvimento-web",
@@ -1330,16 +1320,17 @@ export const disciplines = [
     /* Como esta disciplina se diferencia da outra da mesma área — exibido no
        cartão de escolha da página da área. */
     pedagogia:
-      "Trilha do Médio Integrado, anual e sem pré-requisitos de graduação. " +
-      "Parte de PHP e MySQL, percorre CodeIgniter e Laravel bimestre a " +
-      "bimestre e fecha o ano com Node.js e Express.",
+      "Trilha do Médio Integrado, anual, em três trimestres. Mesmo conteúdo " +
+      "de Desenvolvimento Web I, exceto Laravel: PHP e MySQL, CodeIgniter, " +
+      "Node.js e Express com Neon ou Supabase, JWT, middlewares e CORS, e " +
+      "fecha com a apresentação do NestJS e o trabalho final.",
     /* Níveis do acervo recomendados a esta turma — alimentam a seção
        "Recomendados para esta turma". Ver `nivel` em data/acervo-web.js. */
     niveisSugeridos: ["introdutorio", "intermediario"],
     summary:
       "Arquitetura da web, servidor, protocolo HTTP, arquitetura em camadas, " +
       "frameworks e integração com bancos de dados através de APIs.",
-    tags: ["PHP", "MySQL", "CodeIgniter", "Laravel", "Node.js", "APIs"],
+    tags: ["PHP", "MySQL", "CodeIgniter", "Node.js", "Express", "JWT"],
 
     syllabus: {
       description:
@@ -1353,42 +1344,34 @@ export const disciplines = [
       ],
       units: [
         {
-          title: "1º bimestre — PHP e banco de dados",
+          title: "1º trimestre — PHP, MySQL e introdução ao CodeIgniter",
           topics: [
-            "Revisão de PHP e de anotações HTML e CSS",
-            "Revisão do banco de dados MySQL",
+            "PHP básico, com revisão de HTML e CSS",
+            "Conexão com o banco de dados MySQL",
             "Criação de uma aplicação CRUD",
             "Introdução ao CodeIgniter",
           ],
         },
         {
-          title: "2º bimestre — CodeIgniter",
+          title: "2º trimestre — CodeIgniter e Node.js",
           topics: [
-            "Controller e View",
-            "Models e banco de dados",
-            "CRUD em CodeIgniter",
-            "Introdução ao Laravel",
-          ],
-        },
-        {
-          title: "3º bimestre — Laravel",
-          topics: [
-            "Introdução ao Laravel",
-            "CRUD em Laravel",
-            "Introdução ao Node.js",
-          ],
-        },
-        {
-          title: "4º bimestre — Node.js",
-          topics: [
+            "CodeIgniter: controller, model, view e CRUD",
             "Node.js e Express",
-            "Banco de dados MongoDB",
-            "CRUD",
+            "Banco de dados PostgreSQL na nuvem com Neon ou Supabase",
+          ],
+        },
+        {
+          title: "3º trimestre — Segurança, integração e trabalho final",
+          topics: [
+            "Autenticação com JWT e middlewares",
+            "CORS: exemplo de um front-end conectado ao back-end",
+            "Apresentação do NestJS",
+            "Trabalho final",
           ],
         },
       ],
       evaluation:
-        "Por bimestre: trabalho pontual de desenvolvimento (30%), trabalho de " +
+        "Por trimestre: trabalho pontual de desenvolvimento (30%), trabalho de " +
         "programação de um sistema completo integrado a banco de dados (60%) " +
         "e avaliação qualitativa de interação (10%).",
       bibliography: [

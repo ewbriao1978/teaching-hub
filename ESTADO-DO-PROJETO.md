@@ -1,6 +1,6 @@
 # Estado do projeto — ponto de retomada
 
-Documento de continuidade do **Teaching Hub**. Última atualização: **07/12/2026**.
+Documento de continuidade do **Teaching Hub**. Última atualização: **14/12/2026**.
 
 Leia este arquivo primeiro ao voltar ao projeto depois de um intervalo. O
 `README.md` explica *como usar e manter* o portal; este arquivo registra *em que
@@ -31,7 +31,7 @@ repositório no GitHub, adicionar o remoto e dar push.
 | Área | Situação |
 | --- | --- |
 | Páginas | 8: início, lista de disciplinas, disciplina individual (`?d=<id>`), área (`?a=<id>`), conteúdos compartilhados (`?a=<id>`), biblioteca técnica (`?c=<id>`), pesquisa global (`?q=&tipo=&origem=`), 404 |
-| Conteúdo | 5 disciplinas com ementa completa; 1 área (Desenvolvimento Web) com 92 materiais no acervo comum, dos quais 22 usados nas duas disciplinas; 74 materiais exclusivos nas outras 3 disciplinas; 9 categorias com 37 referências |
+| Conteúdo | 5 disciplinas com ementa completa; 1 área (Desenvolvimento Web) com 92 materiais no acervo comum, dos quais 69 usados nas duas disciplinas; 74 materiais exclusivos nas outras 3 disciplinas; 9 categorias com 37 referências |
 | Funcionalidades | pesquisa global com sugestões (teclado ↑↓/Enter/Esc), filtros por tipo/tecnologia/origem/procedência/eixo/nível, URL compartilhável na busca, navegação entre disciplinas e áreas, menu móvel |
 | Identidade visual | **tema claro único**, cores em OKLCH, contraste auditado em WCAG AA |
 | Acessibilidade | skip link, landmarks, combobox ARIA na busca, filtros `aria-pressed`, contadores em `role="status"`, `prefers-reduced-motion` |
@@ -83,11 +83,22 @@ repositório no GitHub, adicionar o remoto e dar push.
    turma — é o mecanismo das outras três disciplinas.
 9. **Classificação de utilização é um só campo.** `disciplinas: ["backend"]`,
    `["web-backend"]` ou as duas. O selo *Compartilhado* é derivado daí, não
-   digitado. A classificação atual seguiu as **unidades da ementa** de cada
-   disciplina: PHP, CodeIgniter e Laravel ficaram só com Programação Web
-   Back-End; Prisma e NestJS só com Aplicativos Web I; Node.js, Express,
-   MySQL, sessão, autenticação, Docker e os roteiros de projeto ficaram com as
+   digitado. **Reclassificado em 14/12/2026:** as duas disciplinas têm o
+   mesmo conteúdo, e a única diferença é o **Laravel, só em Desenvolvimento
+   Web I (TADS)**. Todo material com a tag `Laravel` (e o comparativo
+   CodeIgniter × Laravel), o roteiro do projeto incremental e a playlist da
+   turma TADS ficaram `["backend"]`; os demais — PHP, CodeIgniter, Node.js,
+   Express, Prisma, NestJS, MySQL, sessão, JWT, Docker — ficaram com as
    duas. Mudar o uso de um material é acrescentar ou remover um id do array.
+10. **Organização temporal das duas disciplinas** (14/12/2026). Programação
+   Web Back-End **(Integrado)** é anual, em **três trimestres** (não mais
+   quatro bimestres): 1º PHP básico + MySQL e introdução ao CodeIgniter;
+   2º CodeIgniter e Node/Express com Neon ou Supabase; 3º JWT, middlewares,
+   CORS com um front-end, apresentação do NestJS e trabalho final.
+   Desenvolvimento de Aplicativos Web I **(TADS)** é semestral, em dois
+   bimestres: 1º PHP básico, CodeIgniter rápido e Laravel; 2º Node/Express,
+   JWT e Neon, com só uma olhada (sem atividade) em NestJS e FastAPI. Os
+   sufixos (Integrado) e (TADS) fazem parte do `name` em `data/disciplines.js`.
 
 ---
 
