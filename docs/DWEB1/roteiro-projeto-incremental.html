@@ -12,15 +12,17 @@
 <a class="voltar" href="../../disciplina.html?d=backend" title="Voltar à página anterior">← Voltar</a>
 
 <header class="capa">
-  <span class="disciplina">Desenvolvimento de Aplicativos Web I</span>
+  <span class="disciplina">Desenvolvimento de Aplicativos Web I (TADS)</span>
   <h1>Roteiro do projeto incremental</h1>
-  <p class="meta">Três entregas ao longo do semestre · Em duplas · IFRS — Campus Rio Grande</p>
+  <p class="meta">Três entregas em dois bimestres · Em duplas · IFRS — Campus Rio Grande</p>
 </header>
 
 <p>
-  O projeto da disciplina não é entregue de uma vez. Ele cresce em três etapas,
-  cada uma apoiada no conteúdo visto até ali. A ideia é que vocês sintam, na
-  prática, por que cada camada existe — e não apenas sigam um tutorial.
+  O projeto da disciplina não é entregue de uma vez. A dupla escolhe um tema no
+  início do semestre e constrói a <strong>mesma aplicação três vezes</strong>,
+  cada vez com a tecnologia vista até ali: primeiro em PHP puro, depois em
+  Laravel, por fim como uma API em Node.js. A ideia é que vocês sintam, na
+  prática, o que cada framework resolve — e não apenas sigam um tutorial.
 </p>
 
 <div class="nota">
@@ -29,25 +31,95 @@
     A dupla escolhe o domínio da aplicação: biblioteca, oficina mecânica,
     clínica, loja, o que for. O requisito é ter <strong>pelo menos duas
     entidades relacionadas</strong> — algo como "cliente tem muitos pedidos".
-    Temas muito simples (uma única tabela) limitam o que se pode avaliar.
+    Temas muito simples (uma única tabela) limitam o que se pode avaliar. O
+    tema vale para as três entregas.
   </p>
 </div>
 
-<h2>Entrega 1 — Servidor e requisições</h2>
-<p><strong>Peso 20% · Conteúdo: arquitetura da web, HTTP, servidor</strong></p>
+<h2>Entrega 1 — PHP e MySQL</h2>
+<p><strong>1º bimestre · Peso 20% · Conteúdo: arquitetura da web, HTTP, PHP básico, MySQL, sessão</strong></p>
 
 <p>
-  Nesta etapa não há banco de dados. O objetivo é entender o que acontece entre
-  o navegador e o servidor.
+  Sem framework. O objetivo é entender o que acontece entre o navegador, o
+  servidor e o banco — e ver de perto o trabalho que um framework vai poupar
+  depois.
 </p>
 
 <h3>Requisitos</h3>
 <ol>
-  <li>Servidor HTTP respondendo em pelo menos quatro rotas.</li>
-  <li>Uso correto dos verbos: <code>GET</code> para leitura, <code>POST</code> para criação.</li>
+  <li>Banco MySQL com as duas entidades relacionadas, com chave estrangeira.</li>
+  <li>CRUD completo da entidade principal, em PHP puro.</li>
+  <li>Uso correto dos verbos: <code>GET</code> para leitura, <code>POST</code> para criação, alteração e remoção vindas de formulário.</li>
+  <li>Consultas com <strong>prepared statements</strong> (PDO ou mysqli) — nunca concatenando dados do usuário no SQL.</li>
+  <li>Validação dos dados no servidor antes de gravar.</li>
+  <li>Login com sessão: uma área que só é acessível após autenticação.</li>
+</ol>
+
+<h3>Sobre a modelagem</h3>
+<p>
+  Entreguem o diagrama do banco — pode ser desenhado à mão e fotografado. O que
+  importa é mostrar as chaves e a cardinalidade das relações. O mesmo modelo
+  será usado nas três entregas: um modelo mal resolvido aqui compromete o
+  semestre.
+</p>
+
+<div class="nota">
+  <span class="rotulo">Sobre validação</span>
+  <p>
+    Validar no formulário do navegador <strong>não é validação</strong> — é
+    conveniência para o usuário. Qualquer pessoa envia uma requisição direta
+    sem passar pelo formulário. A validação que conta é a do servidor.
+  </p>
+</div>
+
+<h2>Entrega 2 — A mesma aplicação em Laravel</h2>
+<p><strong>1º bimestre · Peso 30% · Conteúdo: MVC, CodeIgniter (visão rápida) e Laravel</strong></p>
+
+<p>
+  A aplicação da entrega 1 é refeita em Laravel. O CodeIgniter aparece em aula
+  como primeiro contato com o padrão MVC; o projeto, porém, é em Laravel.
+</p>
+
+<h3>Requisitos</h3>
+<ol>
+  <li>Banco criado por <strong>migrations</strong>, não por script SQL avulso.</li>
+  <li>Models Eloquent com o relacionamento entre as duas entidades declarado.</li>
+  <li>CRUD completo da entidade principal com controller e rotas nomeadas.</li>
+  <li>Views em Blade com um layout comum (cabeçalho e rodapé reaproveitados).</li>
+  <li>Validação no servidor com as regras do Laravel e mensagens de erro exibidas no formulário.</li>
+  <li>Pelo menos uma tela que mostre dados <strong>das duas entidades juntas</strong>.</li>
+</ol>
+
+<h3>O que será avaliado</h3>
+<div class="rolagem">
+<table>
+  <thead><tr><th>Item</th><th>Espera-se</th></tr></thead>
+  <tbody>
+    <tr><td>MVC</td><td>Nenhuma consulta ao banco dentro das views; controllers enxutos</td></tr>
+    <tr><td>Banco</td><td>Migrations reproduzem o banco do zero com um comando</td></tr>
+    <tr><td>Relacionamento</td><td>Uso do relacionamento do Eloquent, não de consultas manuais</td></tr>
+    <tr><td>Comparação</td><td>Um parágrafo dizendo o que ficou mais simples em relação à entrega 1 — e o que ficou "escondido"</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Entrega 3 — API REST em Node.js com JWT</h2>
+<p><strong>2º bimestre · Peso 50% · Conteúdo: Node.js, Express, PostgreSQL no Neon, JWT</strong></p>
+
+<p>
+  O mesmo domínio agora vira uma <strong>API</strong>: o servidor não devolve
+  páginas, devolve JSON, para ser consumido por qualquer cliente.
+</p>
+
+<h3>Requisitos</h3>
+<ol>
+  <li>API em Express com rotas REST para a entidade principal (<code>GET</code>, <code>POST</code>, <code>PUT</code>/<code>PATCH</code>, <code>DELETE</code>).</li>
+  <li>Banco PostgreSQL hospedado no <strong>Neon</strong>, com as duas entidades relacionadas.</li>
   <li>Respostas com o <strong>código de status adequado</strong> — não basta devolver 200 sempre.</li>
-  <li>Uma rota que receba dados de formulário e os ecoe de volta.</li>
-  <li>Tratamento de rota inexistente com <code>404</code>.</li>
+  <li>Cadastro e login que emitem um <strong>token JWT</strong>; rotas de escrita protegidas por um middleware que valida o token.</li>
+  <li>Aplicação organizada em camadas: rotas, controllers e acesso a dados separados.</li>
+  <li>Tratamento centralizado de erros em um middleware.</li>
+  <li>Arquivo de configuração com variáveis de ambiente — <strong>sem senhas, segredos do JWT nem URL do banco no código</strong>.</li>
 </ol>
 
 <h3>O que será avaliado</h3>
@@ -56,9 +128,10 @@
   <thead><tr><th>Item</th><th>Espera-se</th></tr></thead>
   <tbody>
     <tr><td>Verbos HTTP</td><td>Cada rota usa o verbo semanticamente correto</td></tr>
-    <tr><td>Status</td><td><code>200</code>, <code>201</code>, <code>400</code> e <code>404</code> usados com critério</td></tr>
-    <tr><td>Organização</td><td>Rotas separadas do arquivo principal</td></tr>
-    <tr><td>Relatório</td><td>Explicação de uma requisição do início ao fim</td></tr>
+    <tr><td>Status</td><td><code>200</code>, <code>201</code>, <code>400</code>, <code>401</code>, <code>404</code> e <code>500</code> usados com critério</td></tr>
+    <tr><td>Autenticação</td><td>Sem token, ou com token inválido, a rota protegida responde <code>401</code></td></tr>
+    <tr><td>Organização</td><td>Rotas separadas do arquivo principal; lógica fora das rotas</td></tr>
+    <tr><td>Testes manuais</td><td>Coleção do Postman (ou equivalente) com uma chamada para cada rota</td></tr>
   </tbody>
 </table>
 </div>
@@ -72,62 +145,33 @@
   </p>
 </div>
 
-<h2>Entrega 2 — Persistência e sessão</h2>
-<p><strong>Peso 40% · Conteúdo: integração com SGBD, dados de sessão</strong></p>
-
-<h3>Requisitos</h3>
-<ol>
-  <li>Duas entidades relacionadas, modeladas no banco.</li>
-  <li>CRUD completo da entidade principal.</li>
-  <li>Pelo menos uma consulta que <strong>junte as duas entidades</strong>.</li>
-  <li>Validação dos dados antes de gravar.</li>
-  <li>Controle de sessão: uma área que só é acessível após autenticação.</li>
-</ol>
-
-<h3>Sobre a modelagem</h3>
-<p>
-  Entreguem o diagrama do banco — pode ser desenhado à mão e fotografado. O que
-  importa é mostrar as chaves e a cardinalidade das relações. Um modelo mal
-  resolvido aqui compromete toda a etapa 3.
-</p>
-
-<div class="nota">
-  <span class="rotulo">Sobre validação</span>
-  <p>
-    Validar no formulário do navegador <strong>não é validação</strong> — é
-    conveniência para o usuário. Qualquer pessoa envia uma requisição direta
-    sem passar pelo formulário. A validação que conta é a do servidor.
-  </p>
-</div>
-
-<h2>Entrega 3 — Framework e organização</h2>
-<p><strong>Peso 40% · Conteúdo: noções de web frameworks, arquitetura em camadas</strong></p>
-
-<h3>Requisitos</h3>
-<ol>
-  <li>Aplicação reorganizada em camadas: rotas, lógica e acesso a dados separados.</li>
-  <li>Uso de um framework ou ORM, à escolha da dupla.</li>
-  <li>Tratamento centralizado de erros.</li>
-  <li>Pelo menos uma rota que devolva <strong>JSON</strong>, consumível por outra aplicação.</li>
-  <li>Arquivo de configuração com variáveis de ambiente — <strong>sem senhas no código</strong>.</li>
-</ol>
-
 <div class="atencao">
   <span class="rotulo">Requisito eliminatório</span>
   <p>
-    Credenciais de banco de dados versionadas junto com o código zeram o item de
-    configuração. Use um arquivo de ambiente e inclua-o no
-    <code>.gitignore</code>, versionando apenas um exemplo sem valores reais.
-    Isto não é formalidade: é o erro de segurança mais comum em projetos web.
+    Credenciais de banco ou segredo do JWT versionados junto com o código
+    zeram o item de configuração. Use um arquivo <code>.env</code> e inclua-o
+    no <code>.gitignore</code>, versionando apenas um <code>.env.example</code>
+    sem valores reais. Isto não é formalidade: é o erro de segurança mais comum
+    em projetos web. Vale também para o <code>.env</code> do Laravel na
+    entrega 2.
+  </p>
+</div>
+
+<div class="nota">
+  <span class="rotulo">NestJS e FastAPI</span>
+  <p>
+    No fim do 2º bimestre veremos, apenas como panorama, como a mesma API
+    ficaria em NestJS e em FastAPI (Python). <strong>Não fazem parte do
+    projeto</strong> e não são cobrados nem valem ponto extra.
   </p>
 </div>
 
 <h3>Relatório final</h3>
 <p>De 3 a 5 páginas, contendo:</p>
 <ul>
-  <li>o que mudou da etapa 2 para a 3, e <strong>por que</strong> a reorganização ajudou;</li>
+  <li>uma comparação das três versões: o que cada tecnologia facilitou e o que exigiu;</li>
   <li>o diagrama final do banco;</li>
-  <li>as rotas disponíveis, com verbo, caminho e status possíveis;</li>
+  <li>as rotas da API, com verbo, caminho, se exige token e status possíveis;</li>
   <li>como executar o projeto a partir do zero, em uma máquina limpa;</li>
   <li>limitações conhecidas.</li>
 </ul>
@@ -137,10 +181,10 @@
 <table>
   <thead><tr><th>Etapa</th><th>Momento</th><th>Peso</th></tr></thead>
   <tbody>
-    <tr><td>Definição do tema e das entidades</td><td>semana 3</td><td>—</td></tr>
-    <tr><td>Entrega 1 — servidor e rotas</td><td>semana 6</td><td>20%</td></tr>
-    <tr><td>Entrega 2 — banco e sessão</td><td>semana 11</td><td>40%</td></tr>
-    <tr><td>Entrega 3 — framework e camadas</td><td>semana 16</td><td>40%</td></tr>
+    <tr><td>Definição do tema e das entidades</td><td>semana 2</td><td>—</td></tr>
+    <tr><td>Entrega 1 — PHP e MySQL</td><td>semana 5</td><td>20%</td></tr>
+    <tr><td>Entrega 2 — Laravel</td><td>semana 9 (fim do 1º bimestre)</td><td>30%</td></tr>
+    <tr><td>Entrega 3 — API Node.js com JWT</td><td>semana 17 (fim do 2º bimestre)</td><td>50%</td></tr>
   </tbody>
 </table>
 </div>
@@ -155,7 +199,7 @@
 </ul>
 
 <footer>
-  Desenvolvimento de Aplicativos Web I · IFRS — Campus Rio Grande<br>
+  Desenvolvimento de Aplicativos Web I (TADS) · IFRS — Campus Rio Grande<br>
   Projeto avaliativo do semestre. Ver também o <em>Checklist de revisão</em>.
 </footer>
 

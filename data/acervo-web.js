@@ -1159,13 +1159,13 @@ export const acervoWeb = [
     type: "doc",
     url: "docs/DWEB1/roteiro-projeto-incremental.html",
     description:
-      "As três entregas do semestre: servidor e requisições, " +
-      "persistência e sessão, framework e camadas. Com requisitos e " +
-      "pesos.",
+      "A mesma aplicação em três entregas: PHP e MySQL, Laravel (1º " +
+      "bimestre) e API Node.js com JWT e Neon (2º bimestre). Com " +
+      "requisitos e pesos.",
     disciplinas: ["backend"],
     nivel: "intermediario",
-    updated: "2026-11-26",
-    tags: ["Projeto", "Avaliação"],
+    updated: "2026-12-14",
+    tags: ["Projeto", "Avaliação", "Laravel", "JWT"],
   },
   {
     title: "Checklist de revisão de aplicação web",
