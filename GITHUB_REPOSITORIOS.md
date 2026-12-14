@@ -86,9 +86,9 @@ há outro repositório — os materiais HTML próprios estão em `teaching-hub/d
 Ferramentas no navegador, em ordem de complexidade: AURORA-8 (`docs/OC/aurora-8-simulador.html`),
 LUMA-16 (`docs/OC/luma-16-emulador.html`) e **Wakatta8bits** (`docs/OC/wakatta8bits/`, desde 2026-12-11) —
 a mais avançada: computador de 8 bits completo (CPU, PPU, APU), IDE com Assembly e compilador C,
-30 exemplos, 9 jogos e 27 capítulos de documentação (v1.3.0, 2026-12-14: caps. 24–26 são guias
-passo a passo para iniciantes — paletas/tiles/sprites com roteiro de aula ao vivo, exemplos C e jogos
-linha a linha; botão 📖 Explicação na IDE). Repositório:
+30 exemplos, 9 jogos e 28 capítulos de documentação (v1.4.0, 2026-12-14: caps. 24–27 são guias
+passo a passo para iniciantes — paletas/tiles/sprites com roteiro de aula ao vivo, exemplos C, jogos e
+exemplos Assembly linha a linha; botão 📖 Explicação na IDE). Repositório:
 [Wakatta8bits](https://github.com/ewbriao1978/Wakatta8bits), site próprio em
 https://ewbriao1978.github.io/Wakatta8bits/ (clone em `~/sources/javascript/Wakatta-8bits`);
 a cópia do portal é gerada por `node tools/publicar-teaching-hub.mjs` naquele projeto.
