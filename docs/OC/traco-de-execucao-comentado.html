@@ -76,8 +76,10 @@
 80h: 10    81h: 5    82h: ?</code></pre>
 
 <p>
-  Cada instrução ocupa duas posições — uma para o código, outra para o operando.
-  Por isso os endereços avançam de dois em dois.
+  <code>LDA</code>, <code>ADD</code> e <code>STA</code> ocupam duas posições — uma para
+  o código, outra para o endereço do operando. Por isso os endereços avançam de dois em
+  dois. Já <code>NOP</code>, <code>NOT</code> e <code>HLT</code> não têm operando e ocupam
+  uma posição só.
 </p>
 
 <div class="rolagem">
@@ -117,10 +119,10 @@
 02h        JN  INVERTE     ; se negativo, troca o sinal
 04h        HLT
 
-06h  INVERTE:
-06h        NOT             ; AC = ~x
-08h        ADD 90h         ; AC = −x
-0Ah        HLT
+05h  INVERTE:
+05h        NOT             ; AC = ~x
+06h        ADD 90h         ; AC = −x
+08h        HLT
 
 80h: −7    90h: 1</code></pre>
 
@@ -133,9 +135,9 @@
   </thead>
   <tbody>
     <tr><td>1</td><td><code>02h</code></td><td><code>LDA 80h</code></td><td><code>−7</code></td><td>1</td><td>0</td><td>N = 1, como esperado</td></tr>
-    <tr><td>2</td><td><code>06h</code></td><td><code>JN INVERTE</code></td><td><code>−7</code></td><td>1</td><td>0</td><td>desviou corretamente</td></tr>
-    <tr><td>3</td><td><code>08h</code></td><td><code>NOT</code></td><td><code>6</code></td><td>0</td><td>0</td><td><code>~11111001 = 00000110</code></td></tr>
-    <tr><td>4</td><td><code>0Ah</code></td><td><code>ADD 90h</code></td><td><code>7</code></td><td>0</td><td>0</td><td>AC = 7 — correto!</td></tr>
+    <tr><td>2</td><td><code>05h</code></td><td><code>JN INVERTE</code></td><td><code>−7</code></td><td>1</td><td>0</td><td>desviou corretamente</td></tr>
+    <tr><td>3</td><td><code>06h</code></td><td><code>NOT</code></td><td><code>6</code></td><td>0</td><td>0</td><td><code>~11111001 = 00000110</code></td></tr>
+    <tr><td>4</td><td><code>08h</code></td><td><code>ADD 90h</code></td><td><code>7</code></td><td>0</td><td>0</td><td>AC = 7 — correto!</td></tr>
     <tr><td>5</td><td>—</td><td><code>HLT</code></td><td><code>7</code></td><td>0</td><td>0</td><td>parou</td></tr>
   </tbody>
 </table>
@@ -164,11 +166,11 @@
 02h        JN  INVERTE
 04h        HLT
 
-06h  INVERTE:
-06h        NOT
-08h        ADD 90h
-0Ah        STA 80h       ; ← a instrução que faltava
-0Ch        HLT
+05h  INVERTE:
+05h        NOT
+06h        ADD 90h
+08h        STA 80h       ; ← a instrução que faltava
+0Ah        HLT
 
 80h: −7    90h: 1</code></pre>
 
