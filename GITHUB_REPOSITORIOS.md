@@ -83,8 +83,13 @@ saber onde está o exemplo canônico de cada disciplina.
 `TADS-organizacao_de_computadores` (todo o material em PDF).
 Complemento histórico: `BDIntegrado2023` não se aplica; para Assembly/Neander não
 há outro repositório — os materiais HTML próprios estão em `teaching-hub/docs/OC/`.
-Ferramentas no navegador, em ordem de complexidade: AURORA-8 (`docs/OC/aurora-8-simulador.html`),
-LUMA-16 (`docs/OC/luma-16-emulador.html`) e **Wakatta8bits** (`docs/OC/wakatta8bits/`, desde 2026-12-11) —
+Ferramentas no navegador, em ordem de complexidade: **Neander-IFRS** (`docs/OC/neander-ifrs.html`,
+desde 2026-12-16) — simulador do Neander de Weber com as 11 instruções e os opcodes originais,
+montador (rótulos, `ORG`, `DB`, `DS`, `EQU`, atalho `90h: 1`), execução por instrução ou por
+microciclo com caminho de dados animado, memória editável, rastro no formato do traço de execução,
+arquivos `.mem` do WNeander e hexmem do Neander-js, layout para celular (o Neander-js externo
+continua listado na disciplina como referência) —, AURORA-8 (`docs/OC/aurora-8-simulador.html`),
+LUMA-16 (`docs/OC/luma-16-emulador.html`, layout para celular desde 2026-12-16) e **Wakatta8bits** (`docs/OC/wakatta8bits/`, desde 2026-12-11) —
 a mais avançada: computador de 8 bits completo (CPU, PPU, APU), IDE com Assembly e compilador C,
 30 exemplos, 9 jogos e 28 capítulos de documentação (v1.4.0, 2026-12-14: caps. 24–27 são guias
 passo a passo para iniciantes — paletas/tiles/sprites com roteiro de aula ao vivo, exemplos C, jogos e
