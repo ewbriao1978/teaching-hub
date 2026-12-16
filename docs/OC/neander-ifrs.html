@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neander-IFRS · simulador didático</title>
+<meta name="description" content="Simulador da arquitetura Neander no navegador: montador, execução passo a passo e por microciclo, caminho de dados, memória editável e rastro de execução.">
+<script>
+  // Tema antes do primeiro desenho, para não piscar.
+  (function () { try { var t = localStorage.getItem('neander-ifrs:tema'); if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = 'light'; } })();
+</script>
+<style>
+:root{--bg:#eef3ef;--pn:#fff;--pn2:#f5f8f6;--ink:#13211a;--mut:#55675d;--ln:#d2ddd6;--ln2:#e3eae6;
+--acc:#167a37;--acc-ink:#fff;--acc-soft:#ddf1e3;--red:#b8233a;--red-soft:#fbe4e7;--amb:#8f5400;--amb-soft:#fff0d3;--blue:#1d5bb8;--blue-soft:#e1ebfa;--vio:#6a45c0;--vio-soft:#ece6fb;
+--code-bg:#fbfdfc;--gut:#f1f5f2;--k-m:#1d5bb8;--k-d:#6a45c0;--k-l:#9a5200;--k-n:#ad1f56;--k-c:#6b7f74;--k-s:#0d7466;
+--mono:ui-monospace,"Cascadia Mono","JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+--lh:21px;--fs:13.5px;--r:12px;--sh:0 1px 2px #0b1f1412,0 6px 18px #0b1f140c;color-scheme:light}
+:root[data-theme=dark]{--bg:#0c1310;--pn:#131d18;--pn2:#192520;--ink:#e2ede6;--mut:#93a99c;--ln:#2a3a32;--ln2:#1f2c26;
+--acc:#41c46e;--acc-ink:#04210f;--acc-soft:#16361f;--red:#ff7086;--red-soft:#3b1b22;--amb:#f2b54d;--amb-soft:#3a2b10;--blue:#82b2ff;--blue-soft:#17284a;--vio:#b9a2ff;--vio-soft:#2a2350;
+--code-bg:#0e1612;--gut:#111a16;--k-m:#82b2ff;--k-d:#c6abff;--k-l:#ffba70;--k-n:#ff93c3;--k-c:#6f8a7c;--k-s:#62e0c9;--sh:0 1px 2px #0007;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{background:var(--pn);border:1px solid var(--ln);border-radius:9px;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,box-shadow .12s}
+button:hover:not(:disabled),select:hover{border-color:var(--acc)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+:is(button,select,input,textarea,summary,a,[tabindex]):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
+kbd{font:12px var(--mono);border:1px solid var(--ln);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--pn2)}
+code{font-family:var(--mono);font-size:.92em;background:var(--pn2);border:1px solid var(--ln2);border-radius:5px;padding:0 4px}
+.grow{flex:1}
+.mob{display:none}
+/* ---------- cabeçalho ---------- */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px 8px}
+.voltar{display:inline-flex;align-items:center;gap:4px;color:var(--mut);text-decoration:none;border:1px solid var(--ln);border-radius:9px;padding:6px 11px;background:var(--pn)}
+.voltar:hover{color:var(--ink);border-color:var(--acc)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink);font:800 19px var(--mono);box-shadow:inset 0 -3px 0 #0003;flex:none}
+.brand h1{margin:0;font-size:19px;letter-spacing:.2px;line-height:1.1}.brand h1 span{color:var(--acc)}
+.brand small{display:block;color:var(--mut);font-size:12px}
+#exemplos{max-width:300px}
+.menu{position:relative}
+.menu>summary{list-style:none;cursor:pointer;border:1px solid var(--ln);border-radius:9px;padding:7px 12px;background:var(--pn);user-select:none}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary:hover{border-color:var(--acc)}
+.menu[open]>summary{border-color:var(--acc);background:var(--acc-soft)}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:270px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 32px #0003;padding:6px;display:grid}
+.menu-pop button{border:0;text-align:left;border-radius:8px;padding:9px 12px;background:none}
+.menu-pop button:hover{background:var(--acc-soft)}
+.menu-pop hr{border:0;border-top:1px solid var(--ln2);margin:4px 6px}
+.icon-btn{padding:7px 10px;min-width:38px}
+/* ---------- barra de execução ---------- */
+.runbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;margin:0 10px 10px;background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh)}
+.runbtns{display:flex;gap:6px;flex-wrap:wrap}
+.runinfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.b-mont{background:var(--acc-soft);border-color:color-mix(in oklab,var(--acc) 45%,var(--ln));color:var(--acc);font-weight:650}
+.b-go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:650}
+.b-stop{background:var(--amb);border-color:var(--amb);color:#fff;font-weight:650}
+:root[data-theme=dark] .b-stop{color:#241500}
+.vel{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}
+.vel select{padding:5px 8px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:12.5px;font-weight:650;background:var(--pn2);border:1px solid var(--ln);color:var(--mut)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.badge.s-run{color:var(--acc);border-color:var(--acc)}.badge.s-run::before{animation:pulso 1s infinite}
+.badge.s-hlt{color:var(--blue);border-color:var(--blue)}.badge.s-bp,.badge.s-pause{color:var(--amb);border-color:var(--amb)}.badge.s-err{color:var(--red);border-color:var(--red)}
+@keyframes pulso{50%{opacity:.25}}
+.cont{font:12px var(--mono);color:var(--mut)}
+/* ---------- cartões ---------- */
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.card-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--ln2);min-height:44px;flex-wrap:wrap}
+.card-h h2{margin:0;font-size:13px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.card-h .hint{color:var(--mut);font-size:12px}
+.card-h button,.card-h select{padding:3px 10px;font-size:12.5px}
+#sujo{color:var(--amb);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:3px 9px;font-size:12px;background:none}
+.seg button+button{border-left:1px solid var(--ln)}
+.seg button[aria-pressed=true]{background:var(--acc-soft);color:var(--acc);font-weight:650}
+/* ---------- editor ---------- */
+.editor{position:relative;display:flex;background:var(--code-bg);font:var(--fs)/var(--lh) var(--mono)}
+.gutter{flex:none;width:76px;overflow:hidden;background:var(--gut);border-right:1px solid var(--ln2);user-select:none;-webkit-user-select:none}
+.gutter-in{padding:8px 0}
+.gl{height:var(--lh);display:grid;grid-template-columns:14px 1fr 34px;align-items:center;gap:3px;padding:0 6px 0 3px;color:var(--mut);cursor:pointer;font-size:12px}
+.gl i{width:9px;height:9px;border-radius:50%;justify-self:center}
+.gl:hover i{background:color-mix(in oklab,var(--red) 40%,transparent)}
+.gl.bp i{background:var(--red);box-shadow:0 0 0 2px color-mix(in oklab,var(--red) 25%,transparent)}
+.gl .gn{text-align:right}.gl .ga{text-align:right;color:var(--acc);font-size:11px}
+.gl.cur{color:var(--ink);font-weight:700}
+.code{position:relative;flex:1;min-width:0;overflow:hidden}
+.hl,.ta{position:absolute;inset:0;margin:0;padding:8px 12px;font:inherit;line-height:var(--lh);tab-size:8;white-space:pre}
+.hl{pointer-events:none;min-width:100%;width:max-content;color:var(--ink)}
+.ta{background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);border:0;outline:0;resize:none;overflow:auto;width:100%;height:100%}
+.ta::selection{background:color-mix(in oklab,var(--blue) 30%,transparent)}
+.ln{height:var(--lh);margin:0 -12px;padding:0 12px}
+.ln.bp{background:color-mix(in oklab,var(--red) 9%,transparent)}
+.ln.warn{background:var(--amb-soft)}
+.ln.err{background:var(--red-soft);box-shadow:inset 3px 0 var(--red)}
+.ln.cur{background:color-mix(in oklab,var(--amb) 22%,transparent);box-shadow:inset 3px 0 var(--amb)}
+.t-c{color:var(--k-c);font-style:italic}.t-l{color:var(--k-l);font-weight:600}.t-m{color:var(--k-m);font-weight:700}.t-d{color:var(--k-d);font-weight:600}.t-n{color:var(--k-n)}.t-s{color:var(--k-s)}
+.probs{max-height:110px;overflow:auto;border-top:1px solid var(--ln2);font-size:13px}
+.probs div{padding:4px 12px;display:flex;gap:8px;cursor:pointer}.probs div:hover{background:var(--pn2)}
+.probs .e{color:var(--red)}.probs .w{color:var(--amb)}.probs .ok{color:var(--acc);cursor:default}
+.probs b{font-weight:650;min-width:62px}
+/* ---------- processador ---------- */
+.cpu{display:grid;grid-template-columns:minmax(210px,.9fr) minmax(250px,1.25fr);gap:12px;padding:12px}
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.reg{border:1px solid var(--ln);border-radius:10px;padding:6px 10px;background:var(--pn2);transition:background .3s,border-color .3s;min-width:0}
+.reg .nm{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);letter-spacing:.4px}
+.reg .nm b{color:var(--ink);font-weight:700}
+.reg .v{font:700 20px var(--mono)}
+.reg .d{font:11.5px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reg.ac{grid-column:1/-1}.reg.ac .v{font-size:28px;line-height:1.15}
+.reg.ed{cursor:pointer}.reg.ed:hover{border-color:var(--acc)}
+.reg.mud{background:var(--amb-soft);border-color:var(--amb)}
+.flags{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.lamp{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ln);border-radius:10px;padding:5px 8px;font:700 13px var(--mono);color:var(--mut);background:var(--pn2)}
+.lamp i{width:11px;height:11px;border-radius:50%;background:var(--ln)}
+.lamp.on{color:var(--acc);border-color:var(--acc);background:var(--acc-soft)}.lamp.on i{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.lamp small{font:400 11px var(--sans);color:var(--mut)}
+.mini{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mini .reg{padding:4px 8px}.mini .reg .v{font-size:15px}
+.dp{width:100%;height:auto;display:block;font-family:var(--mono)}
+.dp .w{fill:none;stroke:var(--ln);stroke-width:2.2;transition:stroke .15s}
+.dp .w.on{stroke:var(--amb);stroke-width:3.2}
+.dp .bus{stroke-width:5}.dp .bus.on{stroke-width:6}
+.dp .blk rect{fill:var(--pn2);stroke:var(--ln);stroke-width:1.5;transition:fill .15s,stroke .15s}
+.dp .blk.on rect{fill:var(--amb-soft);stroke:var(--amb);stroke-width:2.2}
+.dp .lb{font-size:10px;fill:var(--mut);font-family:var(--sans);letter-spacing:.4px}
+.dp .vl{font-size:14px;font-weight:700;fill:var(--ink)}
+.dp .sm{font-size:11px;fill:var(--ink)}
+.dp .bl{font-size:9px;fill:var(--mut);font-family:var(--sans)}
+.explica{margin:0 12px;padding:10px 12px;border:1px solid var(--ln);border-left:4px solid var(--acc);border-radius:10px;background:var(--pn2)}
+.explica .q{font-size:12px;color:var(--mut)}
+.explica .asm{font:700 17px var(--mono);color:var(--k-m)}
+.explica .asm small{font-weight:400;color:var(--mut);font-size:12px}
+.explica .tx{margin-top:2px}
+.micro{list-style:none;margin:0;padding:10px 12px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.micro li{font:12px var(--mono);border:1px solid var(--ln);border-radius:8px;padding:3px 8px;color:var(--mut);background:var(--pn)}
+.micro li b{font-family:var(--sans);font-weight:650;margin-right:4px}
+.micro li.feito{color:var(--ink);background:var(--pn2)}
+.micro li.ult{border-color:var(--amb);background:var(--amb-soft);color:var(--ink)}
+.micro li.prox{border-color:var(--acc);border-style:dashed;color:var(--ink)}
+.micro .fase{font:600 11px var(--sans);letter-spacing:.5px;text-transform:uppercase;color:var(--mut);border:0;background:none;padding:3px 2px}
+/* ---------- memória ---------- */
+.memwrap{overflow:auto;flex:1;min-height:0;position:relative;padding:6px 10px 10px}
+table.grid{border-collapse:separate;border-spacing:2px;font:12.5px var(--mono);margin:0 auto}
+table.grid th{color:var(--mut);font-weight:600;font-size:11px;padding:0 3px}
+table.grid th.rh{text-align:right;padding-right:6px}
+table.grid td{width:34px;height:25px;text-align:center;border-radius:6px;background:var(--pn2);border:1px solid transparent;cursor:pointer;color:var(--mut)}
+table.grid td:hover{border-color:var(--acc)}
+table.grid td.nz{color:var(--ink)}
+table.grid td.k-op{background:var(--blue-soft);color:var(--ink)}
+table.grid td.k-arg{background:color-mix(in oklab,var(--blue-soft) 55%,var(--pn2))}
+table.grid td.k-dado{background:var(--vio-soft);color:var(--ink)}
+table.grid td.rd{box-shadow:inset 0 0 0 2px var(--acc)}
+table.grid td.wr{background:var(--amb);color:#fff;font-weight:700}
+:root[data-theme=dark] table.grid td.wr{color:#241500}
+table.grid td.pc{background:var(--acc);color:var(--acc-ink);font-weight:700}
+table.grid td.pc2{box-shadow:inset 0 0 0 2px var(--acc)}
+table.grid td.rem{outline:2px dashed var(--amb);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 12px 8px;border-top:1px solid var(--ln2);font-size:12px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:13px;height:13px;border-radius:4px;display:inline-block}
+.cellin{position:absolute;z-index:5;font:700 13px var(--mono);text-align:center;border:2px solid var(--acc);border-radius:6px;background:var(--pn);color:var(--ink);padding:0;outline:none}
+table.lista{border-collapse:collapse;width:100%;font:12.5px var(--mono)}
+table.lista th{position:sticky;top:-6px;background:var(--pn);text-align:left;color:var(--mut);font:600 11.5px var(--sans);padding:4px 8px;border-bottom:1px solid var(--ln)}
+table.lista td{padding:2px 8px;border-bottom:1px solid var(--ln2);cursor:pointer;white-space:nowrap}
+table.lista tr:hover td{background:var(--pn2)}
+table.lista tr.pc td{background:color-mix(in oklab,var(--acc) 16%,transparent)}
+table.lista tr.wr td{background:var(--amb-soft)}
+table.lista .mn{color:var(--k-m);font-weight:700}.table-mut{color:var(--mut)}
+/* ---------- abas ---------- */
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--ln2);scrollbar-width:thin}
+.tab{border:0;border-radius:0;background:none;padding:10px 14px;color:var(--mut);border-bottom:2px solid transparent}
+.tab:hover{color:var(--ink)}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:650}
+.pane{display:none;overflow:auto;flex:1;min-height:0;padding:12px}.pane.on{display:block}
+.pane table{border-collapse:collapse;width:100%;font-size:13px}
+.pane th,.pane td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--ln2);vertical-align:top}
+.pane th{color:var(--mut);font-weight:600;position:sticky;top:-12px;background:var(--pn);font-size:12px}
+.pane td.m{font-family:var(--mono)}
+.pane .mn{font-family:var(--mono);font-weight:700;color:var(--k-m)}
+.pane h3{margin:16px 0 6px;font-size:15px;color:var(--acc)}.pane h3:first-child{margin-top:0}
+.pane p,.pane li{margin:4px 0}
+.pane pre{background:var(--code-bg);border:1px solid var(--ln2);border-radius:9px;padding:10px 12px;font:12.5px/1.55 var(--mono);overflow:auto}
+.panebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;color:var(--mut);font-size:12.5px}
+.panebar button{padding:3px 10px;font-size:12.5px}
+#rastro td{font-family:var(--mono);white-space:nowrap}
+#rastro td.alt{color:var(--amb);font-weight:650}
+.vazio{color:var(--mut);padding:18px 6px;text-align:center}
+.aviso{border:1px solid var(--amb);background:var(--amb-soft);border-radius:9px;padding:8px 10px;margin:8px 0}
+/* ---------- diálogo, aviso flutuante, rodapé ---------- */
+dialog{border:1px solid var(--ln);border-radius:14px;background:var(--pn);color:var(--ink);padding:0;width:min(640px,94vw);box-shadow:0 24px 60px #0005}
+dialog::backdrop{background:#0008}
+dialog .dh{padding:12px 16px;border-bottom:1px solid var(--ln2);display:flex;align-items:center}
+dialog .dh h2{margin:0;font-size:16px}
+dialog .db{padding:12px 16px}
+dialog textarea{width:100%;height:220px;font:12.5px var(--mono);background:var(--code-bg);border:1px solid var(--ln);border-radius:9px;padding:8px;resize:vertical}
+dialog .df{padding:10px 16px 14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);max-width:min(560px,92vw);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;box-shadow:0 10px 30px #0004}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.credito{padding:6px 14px 10px;text-align:center;font-size:12px;color:var(--mut)}
+.credito a{color:inherit}
+.drop{outline:3px dashed var(--acc);outline-offset:-6px}
+/* ---------- desktop: aplicação ocupa a janela ---------- */
+@media(min-width:1001px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px;padding:0 10px 4px}
+  .col{min-height:0;display:flex;flex-direction:column;gap:10px}
+  .c-prog{flex:1.35;min-height:0}.c-abas{flex:1;min-height:0}
+  .col+.col{overflow-y:auto;scrollbar-width:thin}
+  .c-cpu{flex:none}.c-mem{flex:1 0 300px}
+  .editor{flex:1;min-height:0}
+  .credito{padding:2px 14px 6px}
+}
+@media(min-width:1001px) and (max-height:820px){
+  .explica{padding:6px 10px}.explica .asm{font-size:15px}.micro{padding:6px 12px 8px}.cpu{padding:8px 12px;gap:8px}.reg.ac .v{font-size:22px}
+}
+/* ---------- tablet e celular: página rola, barra de execução fixa ---------- */
+@media(max-width:1000px){
+  main{display:flex;flex-direction:column;gap:10px;padding:0 8px 10px}
+  .col{display:contents}
+  .c-prog{order:1;scroll-margin-top:110px}.c-cpu{order:2}.c-mem{order:3}.c-abas{order:4}
+  .runbar{position:sticky;top:0;z-index:40;margin:0 0 10px;border-radius:0;border-width:0 0 1px;padding:8px 10px;box-shadow:0 6px 16px #0002}
+  .runbtns{flex:1 1 100%}.runbtns button{flex:1 1 0;min-width:0;padding:9px 4px;overflow:hidden;text-overflow:ellipsis}
+  .runinfo{justify-content:space-between;flex:1 1 100%}
+  .editor{height:clamp(280px,55svh,760px);resize:vertical;overflow:hidden}
+  body.ed-max .editor{height:calc(100svh - 200px)}
+  .mob{display:inline-flex}
+  .pane{max-height:70svh}
+  .memwrap{max-height:none}
+  .cpu{grid-template-columns:1fr}
+  .dp{max-width:520px;margin:0 auto}
+  #exemplos{max-width:none;flex:1}
+  .top .grow{display:none}
+  .top{padding:10px 10px 8px}
+}
+@media(max-width:560px){
+  .brand small,.card-h .hint,.runbtns .lbl,.vel .lbl,.voltar .lbl{display:none}
+  table.grid{border-spacing:1px;font-size:11.5px}table.grid td{width:auto;min-width:20px;height:24px;padding:0 1px}table.grid th{font-size:10px;padding:0 1px}
+  .memwrap{padding:4px}
+  .cont{width:100%;text-align:right}
+  .runbtns{gap:5px}.runbtns button{font-size:13.5px;padding:10px 2px}.runbtns .ic{display:none}
+  #btnReset{flex:0 0 44px}
+  .brand{flex:1 1 calc(100% - 120px)}#btnTema{order:2}
+  #exemplos{order:3;flex:1 1 60%;width:0;min-width:0}.menu{order:4}
+  .top{gap:8px}
+}
+/* telas de toque: alvos maiores e 16 px nos campos (evita o zoom automático do iOS) */
+@media(hover:none) and (pointer:coarse){
+  :root{--fs:16px;--lh:24px}
+  .gl{font-size:13px}
+  .cellin,dialog textarea{font-size:16px}
+  .tab{padding:12px 14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="voltar" href="../../disciplina.html?d=orgcomp" title="Voltar à página da disciplina" onclick="try{if(new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return false}}catch(e){}">←<span class="lbl"> Voltar</span></a>
+  <div class="brand"><span class="logo" aria-hidden="true">N</span><div><h1>Neander<span>-IFRS</span></h1><small>simulador da arquitetura Neander · 8 bits · 11 instruções</small></div></div>
+  <span class="grow"></span>
+  <select id="exemplos" aria-label="Exemplos prontos" title="Exemplos prontos"></select>
+  <details class="menu" id="menuArq">
+    <summary>Arquivo ▾</summary>
+    <div class="menu-pop" role="menu">
+      <button data-a="novo" role="menuitem">Novo programa</button>
+      <button data-a="abrir" role="menuitem">Abrir .asm ou .mem…</button>
+      <hr>
+      <button data-a="baixar-asm" role="menuitem">Baixar código-fonte (.asm)</button>
+      <button data-a="baixar-mem" role="menuitem">Baixar memória (.mem · WNeander)</button>
+      <button data-a="hexmem" role="menuitem">Importar/exportar texto hexmem…</button>
+      <hr>
+      <button data-a="copiar" role="menuitem">Copiar o código</button>
+      <button data-a="zerar" role="menuitem">Zerar a memória</button>
+    </div>
+  </details>
+  <button id="btnTema" class="icon-btn" aria-label="Alternar tema claro ou escuro" title="Tema claro/escuro">◐</button>
+  <input type="file" id="arquivo" accept=".asm,.txt,.mem,.s,text/plain,application/octet-stream" hidden>
+</header>
+
+<div class="runbar" id="runbar">
+  <div class="runbtns">
+    <button id="btnMontar" class="b-mont" title="F9 — traduz o assembly e carrega na memória"><span class="ic">⚙ </span>Montar</button>
+    <button id="btnExec" class="b-go" title="F5 — executa até HLT ou ponto de parada"><span class="ic">▶ </span>Executar</button>
+    <button id="btnPasso" title="F10 — executa uma instrução inteira"><span class="ic">⏭ </span>Passo</button>
+    <button id="btnMicro" title="F8 — executa um único microciclo (uma transferência entre registradores)"><span class="ic">◔ </span>Micro</button>
+    <button id="btnReset" title="PC ← 0, AC ← 0; a memória é mantida" aria-label="Reiniciar">⟲<span class="lbl"> Reiniciar</span></button>
+  </div>
+  <div class="runinfo">
+    <label class="vel"><span class="lbl">Velocidade</span>
+      <select id="vel" aria-label="Velocidade de execução">
+        <option value="0.5">0,5 instr/s (microciclos)</option>
+        <option value="1">1 instr/s (microciclos)</option>
+        <option value="2">2 instr/s (microciclos)</option>
+        <option value="5">5 instr/s</option>
+        <option value="20">20 instr/s</option>
+        <option value="100">100 instr/s</option>
+        <option value="0" selected>máxima</option>
+      </select></label>
+    <span class="badge" id="badge" role="status">sem programa</span>
+    <span class="cont" id="cont"></span>
+  </div>
+</div>
+
+<main>
+  <div class="col">
+    <section class="card c-prog" aria-label="Editor do programa">
+      <div class="card-h"><h2>Programa</h2><span id="sujo"></span><span class="grow"></span><span class="hint">clique no nº da linha = ponto de parada</span><button id="btnAmpliar" class="mob" type="button" aria-pressed="false">⤢ Ampliar</button></div>
+      <div class="editor" id="editor"><div class="gutter"><div class="gutter-in" id="gutter"></div></div><div class="code"><div class="hl" id="hl" aria-hidden="true"></div><textarea class="ta" id="fonte" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código assembly do Neander"></textarea></div></div>
+      <div class="probs" id="probs" aria-live="polite"></div>
+    </section>
+    <section class="card c-abas">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-t="rastro">Rastro</button><button class="tab" role="tab" data-t="listagem">Listagem</button><button class="tab" role="tab" data-t="simbolos">Símbolos</button><button class="tab" role="tab" data-t="ref">Referência</button><button class="tab" role="tab" data-t="ajuda">Ajuda</button>
+      </div>
+      <div class="pane" id="p-rastro" role="tabpanel">
+        <div class="panebar"><span id="rastroInfo">Cada linha mostra o estado <b>depois</b> da instrução — como no traço de execução feito no caderno.</span><span class="grow"></span><button id="btnRastroCopiar">Copiar</button><button id="btnRastroLimpar">Limpar</button></div>
+        <table><thead><tr><th>#</th><th>End.</th><th>Instrução</th><th>AC</th><th>N</th><th>Z</th><th>PC</th><th>Memória alterada</th></tr></thead><tbody id="rastro"></tbody></table>
+        <div class="vazio" id="rastroVazio">Execute o programa (ou use <b>Passo</b>) para preencher o rastro.</div>
+      </div>
+      <div class="pane" id="p-listagem" role="tabpanel"><div id="listagem"></div></div>
+      <div class="pane" id="p-simbolos" role="tabpanel"><div id="simbolos"></div></div>
+      <div class="pane" id="p-ref" role="tabpanel"><div id="referencia"></div></div>
+      <div class="pane" id="p-ajuda" role="tabpanel">
+        <h3>Como usar</h3>
+        <ol>
+          <li>Escreva o programa (ou escolha um exemplo) e clique em <b>Montar</b>: o montador traduz o texto em bytes e os grava na memória.</li>
+          <li><b>Executar</b> roda até o <code>HLT</code> ou até um ponto de parada. <b>Passo</b> executa uma instrução inteira; <b>Micro</b> executa um único microciclo (<code>REM ← PC</code>, <code>Read</code>, <code>RI ← RDM</code>…) e mostra no caminho de dados quem participou.</li>
+          <li>Clique no número de uma linha para pôr um <b>ponto de parada</b>: a execução pausa <i>antes</i> daquela instrução.</li>
+          <li>Clique numa posição da <b>memória</b> para mudar o valor (aceita <code>25</code>, <code>-7</code>, <code>1Ah</code>, <code>0x1A</code>, <code>0b1010</code> ou um mnemônico como <code>LDA</code>). Clique em <b>AC</b> ou <b>PC</b> para alterá-los.</li>
+          <li><b>Reiniciar</b> volta o PC e o AC a zero sem apagar a memória. Para recarregar os dados iniciais, monte de novo.</li>
+        </ol>
+        <h3>Sintaxe do montador</h3>
+<pre>; comentário até o fim da linha
+        ORG  0          ; o código começa em 00h
+INICIO: LDA  X          ; rótulo termina com dois-pontos
+        ADD  UM
+        STA  X
+        HLT
+        ORG  80h        ; variáveis a partir de 80h (convenção da disciplina)
+X:      DB   5          ; DB: um ou mais bytes (DB 1, 2, 3)
+UM:     DB   1
+VETOR:  DS   4          ; DS: reserva 4 bytes zerados
+LIMITE  EQU  10         ; EQU: nome para uma constante
+90h:    1               ; atalho: "endereço: valor"</pre>
+        <ul>
+          <li>Números: decimal (<code>10</code>, <code>-5</code>), hexadecimal (<code>0Ah</code>, <code>0FFh</code>, <code>0x1F</code>), binário (<code>0b1010</code>, <code>1010b</code>) e caractere (<code>'A'</code>). Hexadecimal com <code>h</code> precisa começar por dígito: <code>0FFh</code>, não <code>FFh</code>.</li>
+          <li>Operandos aceitam rótulo ± número: <code>LDA VETOR+2</code>.</li>
+          <li>Maiúsculas e minúsculas são equivalentes. <code>END</code> encerra a leitura do arquivo.</li>
+          <li><code>NOP</code>, <code>NOT</code> e <code>HLT</code> ocupam 1 byte; as demais instruções ocupam 2 (código + endereço).</li>
+        </ul>
+        <h3>Arquivos</h3>
+        <ul>
+          <li><b>.asm</b>: o código-fonte, texto puro.</li>
+          <li><b>.mem</b>: a imagem da memória no formato do WNeander (cabeçalho <code>03 4E 44 52</code> + 256 posições de 16 bits). Ao abrir um .mem, o simulador gera um código-fonte equivalente, que monta exatamente a mesma memória.</li>
+          <li><b>hexmem</b>: o texto hexadecimal do Neander-js (conversível com <code>xxd -r -p arquivo.hex &gt; arquivo.mem</code>).</li>
+          <li>O código é salvo automaticamente neste navegador.</li>
+        </ul>
+        <h3>Teclas</h3>
+        <p><kbd>F9</kbd> montar · <kbd>F5</kbd> executar/pausar · <kbd>F10</kbd> passo · <kbd>F8</kbd> microciclo · <kbd>Esc</kbd> pausar · <kbd>Tab</kbd> no editor avança até a próxima coluna.</p>
+        <h3>Sobre</h3>
+        <p>O Neander é a arquitetura hipotética de Raul Fernando Weber (UFRGS), descrita em <i>Fundamentos de Arquitetura de Computadores</i>. Este simulador reproduz fielmente o conjunto de instruções e os códigos de operação; a interface foi inspirada no <a href="https://elmord.org/code/neander/plain/neander.html" target="_blank" rel="noopener">Neander-js</a> de Vítor De Araújo e no WNeander.</p>
+      </div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card c-cpu" aria-label="Processador">
+      <div class="card-h"><h2>Processador</h2><span class="grow"></span><span class="cont" id="fase"></span></div>
+      <div class="cpu">
+        <div class="regs" id="regs">
+          <div class="reg ac ed" id="rAC" tabindex="0" title="Clique para alterar o AC"><div class="nm"><span><b>AC</b> · acumulador</span><span>bin · hex · dec · ±</span></div><div class="v" id="rACv">0</div><div class="d" id="rACd"></div></div>
+          <div class="reg ed" id="rPC" tabindex="0" title="Clique para alterar o PC"><div class="nm"><span><b>PC</b></span><span>contador</span></div><div class="v" id="rPCv">00h</div><div class="d" id="rPCd"></div></div>
+          <div class="reg" id="rRI"><div class="nm"><span><b>RI</b></span><span>instrução</span></div><div class="v" id="rRIv">00h</div><div class="d" id="rRId"></div></div>
+          <div class="flags"><span class="lamp" id="fN"><i></i>N <small>negativo</small></span><span class="lamp" id="fZ"><i></i>Z <small>zero</small></span></div>
+          <div class="mini">
+            <div class="reg" id="rREM"><div class="nm"><b>REM</b></div><div class="v" id="rREMv">00h</div></div>
+            <div class="reg" id="rRDM"><div class="nm"><b>RDM</b></div><div class="v" id="rRDMv">00h</div></div>
+            <div class="reg" id="rACS"><div class="nm"><b>acessos</b></div><div class="v" id="rACSv">0</div></div>
+          </div>
+        </div>
+        <svg class="dp" id="dp" viewBox="0 0 400 240" role="img" aria-label="Caminho de dados do Neander; o microciclo em andamento fica destacado">
+          <defs><marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+          <path class="w" data-k="t-pc" d="M55 56V100"/>
+          <path class="w" data-k="t-rem" d="M175 56V100"/>
+          <path class="w bus" data-k="bus" d="M40 100H305"/>
+          <text class="bl" x="230" y="94">barramento interno</text>
+          <path class="w" data-k="t-ac" d="M55 100V130"/>
+          <path class="w" data-k="t-ri" d="M175 100V130"/>
+          <path class="w" data-k="t-rdm" d="M290 100V130"/>
+          <path class="w" data-k="w-end" d="M220 38H248" marker-end="url(#seta)"/>
+          <path class="w" data-k="w-dado" d="M360 88V128" marker-end="url(#seta)" marker-start="url(#seta)"/>
+          <path class="w" data-k="w-ri-uc" d="M175 166V193" marker-end="url(#seta)"/>
+          <path class="w" data-k="w-ac-ual" d="M38 166V193" marker-end="url(#seta)"/>
+          <path class="w" data-k="w-ual-ac" d="M72 195V168" marker-end="url(#seta)"/>
+          <path class="w" data-k="w-rdm-ual" d="M300 166V181H88V193" marker-end="url(#seta)"/>
+          <path class="w" data-k="w-ual-nz" d="M100 212H108" marker-end="url(#seta)"/>
+          <path class="w" data-k="w-nz-uc" d="M152 212H158" marker-end="url(#seta)"/>
+          <g class="blk" data-k="PC"><rect x="10" y="20" width="90" height="36" rx="7"/><text class="lb" x="17" y="32">PC</text><text class="vl" x="55" y="50" text-anchor="middle" id="dPC">00h</text></g>
+          <g class="blk" data-k="REM"><rect x="130" y="20" width="90" height="36" rx="7"/><text class="lb" x="137" y="32">REM</text><text class="vl" x="175" y="50" text-anchor="middle" id="dREM">00h</text></g>
+          <g class="blk" data-k="MEM"><rect x="250" y="6" width="140" height="82" rx="7"/><text class="lb" x="258" y="20">MEMÓRIA · 256 × 8</text><text class="sm" x="320" y="48" text-anchor="middle" id="dMEM1">MEM[00h]</text><text class="vl" x="320" y="70" text-anchor="middle" id="dMEM2">= 00h</text></g>
+          <g class="blk" data-k="AC"><rect x="10" y="130" width="90" height="36" rx="7"/><text class="lb" x="17" y="142">AC</text><text class="vl" x="55" y="160" text-anchor="middle" id="dAC">00h</text></g>
+          <g class="blk" data-k="RI"><rect x="130" y="130" width="90" height="36" rx="7"/><text class="lb" x="137" y="142">RI</text><text class="vl" x="175" y="160" text-anchor="middle" id="dRI">00h</text></g>
+          <g class="blk" data-k="RDM"><rect x="250" y="130" width="140" height="36" rx="7"/><text class="lb" x="258" y="142">RDM</text><text class="vl" x="320" y="160" text-anchor="middle" id="dRDM">00h</text></g>
+          <g class="blk" data-k="UAL"><rect x="10" y="195" width="90" height="34" rx="7"/><text class="vl" x="55" y="217" text-anchor="middle">UAL</text></g>
+          <g class="blk" data-k="NZ"><rect x="110" y="195" width="42" height="34" rx="7"/><text class="sm" x="131" y="209" text-anchor="middle" id="dN">N 0</text><text class="sm" x="131" y="223" text-anchor="middle" id="dZ">Z 1</text></g>
+          <g class="blk" data-k="UC"><rect x="160" y="195" width="230" height="34" rx="7"/><text class="lb" x="168" y="207">UNIDADE DE CONTROLE · decodifica RI</text><text class="sm" x="275" y="223" text-anchor="middle" id="dUC">—</text></g>
+        </svg>
+      </div>
+      <div class="explica" id="explica" aria-live="polite"></div>
+      <ol class="micro" id="micro" aria-label="Microciclos da instrução"></ol>
+    </section>
+    <section class="card c-mem" aria-label="Memória">
+      <div class="card-h"><h2>Memória</h2><span class="hint">256 × 8 bits · clique para editar</span><span class="grow"></span>
+        <span class="seg" id="segFmt" role="group" aria-label="Formato dos valores"><button data-f="hex" aria-pressed="true">Hex</button><button data-f="dec" aria-pressed="false">Dec</button><button data-f="sin" aria-pressed="false">±Dec</button></span>
+        <span class="seg" id="segVis" role="group" aria-label="Forma de exibição"><button data-v="grade" aria-pressed="true">Grade</button><button data-v="lista" aria-pressed="false">Lista</button></span>
+      </div>
+      <div class="memwrap" id="memwrap"><table class="grid" id="grade" aria-label="Memória em grade 16 por 16"></table><table class="lista" id="lista" hidden></table></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>PC</span><span><i style="background:var(--blue-soft);border:1px solid var(--ln)"></i>código</span><span><i style="background:var(--vio-soft);border:1px solid var(--ln)"></i>dados</span><span><i style="box-shadow:inset 0 0 0 2px var(--acc)"></i>lido</span><span><i style="background:var(--amb)"></i>escrito</span><span><i style="outline:2px dashed var(--amb);outline-offset:-2px"></i>REM</span></div>
+    </section>
+  </div>
+</main>
+<footer class="credito">Neander-IFRS · Desenvolvido por Dr. Eduardo Wenzel Brião · IFRS Campus Rio Grande · <a href="mailto:eduardo.briao@riogrande.ifrs.edu.br">eduardo.briao@riogrande.ifrs.edu.br</a></footer>
+
+<dialog id="dlgHex" aria-labelledby="dlgHexT">
+  <div class="dh"><h2 id="dlgHexT">Texto hexmem (formato do Neander-js)</h2></div>
+  <div class="db"><p style="margin:0 0 8px;color:var(--mut);font-size:13px">Cabeçalho <code>034e4452</code> seguido de cada byte como <code>XX00</code>. Cole um texto e clique em <b>Carregar na memória</b>, ou gere o texto da memória atual.</p><textarea id="hexTxt" spellcheck="false" aria-label="Texto hexmem"></textarea></div>
+  <div class="df"><button id="hexGerar">Gerar da memória</button><button id="hexCopiar">Copiar</button><button id="hexCarregar" class="b-go">Carregar na memória</button><button id="hexFechar">Fechar</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  /* =====================================================================
+   * 1. ARQUITETURA (ISA) — fiel ao Neander de Weber.
+   *    Código de operação nos 4 bits altos; os 4 bits baixos são ignorados.
+   * ===================================================================== */
+  const INSTR = [
+    { cod: 0x0, m: 'NOP', arg: false, rt: 'nenhuma operação', nz: false, txt: 'Nenhuma operação: o PC apenas avança.' },
+    { cod: 0x1, m: 'STA', arg: true, rt: 'MEM(end) ← AC', nz: false, txt: 'Armazena (store) o acumulador na posição end.' },
+    { cod: 0x2, m: 'LDA', arg: true, rt: 'AC ← MEM(end)', nz: true, txt: 'Carrega (load) o conteúdo da posição end no acumulador.' },
+    { cod: 0x3, m: 'ADD', arg: true, rt: 'AC ← AC + MEM(end)', nz: true, txt: 'Soma em complemento de dois; o vai-um do bit 7 é descartado.' },
+    { cod: 0x4, m: 'OR', arg: true, rt: 'AC ← AC OR MEM(end)', nz: true, txt: '“Ou” lógico bit a bit.' },
+    { cod: 0x5, m: 'AND', arg: true, rt: 'AC ← AC AND MEM(end)', nz: true, txt: '“E” lógico bit a bit.' },
+    { cod: 0x6, m: 'NOT', arg: false, rt: 'AC ← NOT AC', nz: true, txt: 'Inverte (complementa) todos os bits do acumulador.' },
+    { cod: 0x8, m: 'JMP', arg: true, rt: 'PC ← end', nz: false, txt: 'Desvio incondicional (jump).' },
+    { cod: 0x9, m: 'JN', arg: true, rt: 'se N = 1: PC ← end', nz: false, txt: 'Desvia se o último resultado foi negativo (jump on negative).' },
+    { cod: 0xA, m: 'JZ', arg: true, rt: 'se Z = 1: PC ← end', nz: false, txt: 'Desvia se o último resultado foi zero (jump on zero).' },
+    { cod: 0xF, m: 'HLT', arg: false, rt: 'término da execução', nz: false, txt: 'Para o processador (halt).' },
+  ];
+  const POR_COD = []; INSTR.forEach((i) => { POR_COD[i.cod] = i; });
+  const POR_NOME = new Map(INSTR.map((i) => [i.m, i]));
+  /** Instrução correspondente a um byte; null para os códigos 7, B, C, D, E (executados como NOP). */
+  const decodifica = (byte) => POR_COD[(byte >> 4) & 15] || null;
+
+  // ---------- formatação ----------
+  const h2 = (v) => (v & 255).toString(16).toUpperCase().padStart(2, '0');
+  const hx = (v) => h2(v) + 'h';
+  const hxAsm = (v) => { const s = h2(v); return (/^[A-F]/.test(s) ? '0' : '') + s + 'h'; };
+  const bin8 = (v) => (v & 255).toString(2).padStart(8, '0');
+  const bin8e = (v) => bin8(v).replace(/(\d{4})(\d{4})/, '$1 $2');
+  const sinal = (v) => ((v & 128) ? (v & 255) - 256 : (v & 255));
+  const menos = (n) => String(n).replace('-', '−');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* =====================================================================
+   * 2. MONTADOR — duas passagens: endereços dos rótulos, depois os bytes.
+   * ===================================================================== */
+  const DIRETIVAS = new Set(['ORG', 'DB', 'DS', 'EQU', 'END']);
+  const DICAS = {
+    SUB: 'o Neander não tem SUB: some o complemento de dois (LDA Y · NOT · ADD UM · ADD X).',
+    INC: 'não há INC: some uma constante 1 guardada na memória (UM: DB 1 · ADD UM).',
+    DEC: 'não há DEC: some a constante −1 (DB 0FFh) ou use NOT · ADD UM · NOT.',
+    CMP: 'não há CMP: subtraia por complemento de dois e teste N e Z com JN e JZ.',
+    MUL: 'não há MUL: multiplique por somas sucessivas num laço.',
+    DIV: 'não há DIV: divida por subtrações sucessivas num laço.',
+    JNZ: 'não há JNZ: use JZ para o caso zero e JMP para o outro.',
+    JP: 'não há JP: teste JN (negativo) e JZ (zero); o que sobra é positivo.',
+    JC: 'o Neander não tem flag de vai-um: só N e Z.',
+    LDI: 'não há operando imediato: declare a constante com DB e use LDA.',
+    MOV: 'o Neander tem um só registrador (AC): use LDA e STA.',
+    HALT: 'a instrução de parada se chama HLT.', STOP: 'a instrução de parada se chama HLT.',
+    LOAD: 'use LDA.', STORE: 'use STA.', JUMP: 'use JMP.', XOR: 'não há XOR: combine AND, OR e NOT.',
+    SHL: 'não há deslocamento: ADD X a ele mesmo desloca um bit à esquerda.',
+  };
+
+  function semComentario(s) {
+    let q = null;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === q) q = null; } else if (c === '"' || (c === "'" && s[i + 2] === "'")) q = c; else if (c === ';') return s.slice(0, i);
+    }
+    return s;
+  }
+
+  /** Número sem sinal na sintaxe do montador; null se não for número. */
+  function numero(t) {
+    let m;
+    if ((m = /^([0-9][0-9a-f]*)h$/i.exec(t))) return parseInt(m[1], 16);
+    if ((m = /^0x([0-9a-f]+)$/i.exec(t))) return parseInt(m[1], 16);
+    if ((m = /^0b([01]+)$/i.exec(t))) return parseInt(m[1], 2);
+    if ((m = /^([01]+)b$/i.exec(t))) return parseInt(m[1], 2);
+    if (/^[0-9]+$/.test(t)) return parseInt(t, 10);
+    if ((m = /^'(.)'$/.exec(t))) return m[1].charCodeAt(0) & 255;
+    return null;
+  }
+
+  /** Avalia "termo ± termo ± …" (números e rótulos). */
+  function avaliar(texto, sim) {
+    let s = texto.trim();
+    if (!s) return { erro: 'falta o operando' };
+    if (s[0] === '#') return { erro: 'o Neander não tem operando imediato (#): guarde a constante na memória com DB e use o endereço dela' };
+    if (/^\[.+\]$/.test(s)) s = s.slice(1, -1).trim();
+    const re = /\s*([+-]?)\s*('.'|[^\s+-]+)\s*/y;
+    let total = 0, i = 0, primeiro = true, indef = null;
+    while (i < s.length) {
+      re.lastIndex = i; const m = re.exec(s);
+      if (!m || !m[0].length) return { erro: `expressão inválida: "${texto.trim()}"` };
+      if (!primeiro && !m[1]) return { erro: `expressão inválida: "${texto.trim()}" (separe com vírgula ou use + e −)` };
+      const sg = m[1] === '-' ? -1 : 1, termo = m[2];
+      let v = numero(termo);
+      if (v === null) {
+        if (!/^[A-Za-z_]\w*$/.test(termo)) return { erro: `número ou rótulo inválido: "${termo}"` + (/^[A-F][0-9A-F]*h$/i.test(termo) ? ` (hexadecimal começa por dígito: 0${termo})` : '') };
+        const r = sim.get(termo.toUpperCase());
+        if (!r) { indef = indef || termo; v = 0; } else v = r.valor;
+      }
+      total += sg * v; i = re.lastIndex; primeiro = false;
+    }
+    if (indef) return { erro: `rótulo não definido: "${indef}"` + (/^[0-9a-f]+h$/i.test(indef) ? ` — se é hexadecimal, comece por um dígito: 0${indef}` : ''), indef: true };
+    return { v: total };
+  }
+
+  function dividirVirgulas(s) {
+    const out = []; let q = null, cur = '';
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (q) { cur += c; if (c === q) q = null; continue; }
+      if (c === '"' || (c === "'" && s[i + 2] === "'")) { q = c; cur += c; continue; }
+      if (c === ',') { out.push(cur.trim()); cur = ''; continue; }
+      cur += c;
+    }
+    if (cur.trim() || out.length) out.push(cur.trim());
+    return out;
+  }
+
+  function montar(fonte) {
+    const linhas = fonte.split(/\r?\n/);
+    const erros = [];
+    const err = (n, msg, sev) => erros.push({ linha: n, msg, sev: sev || 'erro' });
+    const sim = new Map(); const itens = []; let loc = 0;
+    const reservado = (nm) => POR_NOME.has(nm) || DIRETIVAS.has(nm);
+    const defRot = (nome, valor, n) => {
+      const k = nome.toUpperCase();
+      if (reservado(k)) return err(n, `"${nome}" é nome de instrução ou diretiva; escolha outro rótulo`);
+      if (sim.has(k)) return err(n, `o rótulo "${nome}" já foi definido na linha ${sim.get(k).linha}`);
+      sim.set(k, { nome, valor, linha: n, tipo: 'rótulo' });
+    };
+    const defEqu = (nome, expr, n) => {
+      const k = nome.toUpperCase();
+      if (reservado(k)) return err(n, `"${nome}" é nome de instrução ou diretiva`);
+      if (sim.has(k)) return err(n, `o nome "${nome}" já foi definido na linha ${sim.get(k).linha}`);
+      const r = avaliar(expr, sim);
+      if (r.erro) return err(n, 'EQU: ' + r.erro + (r.indef ? ' (EQU só usa nomes definidos acima)' : ''));
+      sim.set(k, { nome, valor: r.v, linha: n, tipo: 'constante' });
+    };
+
+    for (let i = 0; i < linhas.length; i++) {
+      const n = i + 1;
+      let s = semComentario(linhas[i]).trim();
+      if (!s) continue;
+      let m = /^([A-Za-z_]\w*)\s+\.?EQU\b\s*(.*)$/i.exec(s);
+      if (m) { defEqu(m[1], m[2], n); continue; }
+      const rotulos = []; let enderecoNaLinha = false;
+      while ((m = /^([A-Za-z_]\w*|[0-9][0-9A-Fa-f]*[hH]|0[xX][0-9A-Fa-f]+|0[bB][01]+|[0-9]+)\s*:\s*/.exec(s))) {
+        s = s.slice(m[0].length);
+        if (/^[A-Za-z_]/.test(m[1])) rotulos.push(m[1]);
+        else { const v = numero(m[1]); if (v === null || v > 255) err(n, `endereço inválido: ${m[1]}`); else { loc = v; enderecoNaLinha = true; } }
+      }
+      if (!s) { rotulos.forEach((r) => defRot(r, loc, n)); continue; }
+      // "90h: 1" — valor solto depois de um endereço ou rótulo vira DB
+      if (/^[0-9'"+-]/.test(s)) {
+        if (!enderecoNaLinha && !rotulos.length) { err(n, `não entendi "${s}": falta a instrução (para um dado use DB)`); continue; }
+        s = 'DB ' + s;
+      }
+      m = /^(\.?[A-Za-z_]\w*)\s*(.*)$/.exec(s);
+      if (!m) { err(n, `não entendi esta linha: "${s}"`); continue; }
+      let op = m[1].toUpperCase(); if (op[0] === '.') op = op.slice(1);
+      const resto = m[2].trim();
+      if (op === 'EQU') { if (rotulos.length !== 1) err(n, 'use: NOME EQU valor'); else defEqu(rotulos[0], resto, n); continue; }
+      rotulos.forEach((r) => defRot(r, loc, n));
+      if (op === 'END') break;
+      if (op === 'ORG') {
+        const r = avaliar(resto, sim);
+        if (r.erro) err(n, 'ORG: ' + r.erro); else if (r.v < 0 || r.v > 255) err(n, `ORG fora da memória (00h a FFh): ${r.v}`); else loc = r.v;
+        continue;
+      }
+      if (op === 'DS') {
+        const r = avaliar(resto, sim);
+        if (r.erro) { err(n, 'DS: ' + r.erro); continue; }
+        if (r.v < 1 || r.v > 256) { err(n, `DS precisa de 1 a 256 bytes: ${r.v}`); continue; }
+        itens.push({ n, tipo: 'ds', end: loc, tam: r.v }); loc += r.v; continue;
+      }
+      if (op === 'DB') {
+        const vals = dividirVirgulas(resto);
+        if (!vals.length || vals.some((v) => !v)) { err(n, 'DB precisa de valores separados por vírgula: DB 1, 2, 3'); continue; }
+        let tam = 0;
+        const partes = vals.map((v) => { if (/^".*"$/.test(v)) { const str = v.slice(1, -1); tam += str.length; return { str }; } tam += 1; return { expr: v }; });
+        itens.push({ n, tipo: 'db', end: loc, tam, partes }); loc += tam; continue;
+      }
+      const ins = POR_NOME.get(op);
+      if (!ins) {
+        err(n, DICAS[op] ? `${m[1]} não existe no Neander — ${DICAS[op]}` : `instrução desconhecida "${m[1]}". As 11 instruções são: ${INSTR.map((x) => x.m).join(', ')}.`);
+        continue;
+      }
+      if (ins.arg && !resto) { err(n, `${ins.m} precisa de um endereço: ${ins.m} end`); continue; }
+      if (!ins.arg && resto) { err(n, `${ins.m} não tem operando (ocupa só 1 byte)`); continue; }
+      itens.push({ n, tipo: 'ins', end: loc, tam: ins.arg ? 2 : 1, ins, expr: resto });
+      loc += ins.arg ? 2 : 1;
+    }
+
+    // ---- segunda passagem: bytes ----
+    const mem = new Uint8Array(256), dono = new Int32Array(256), tipo = new Array(256).fill(null);
+    const endDaLinha = new Map(), endInstr = new Map(), listagem = [];
+    let estourou = false, temHLT = false, nInstr = 0, bCod = 0, bDad = 0;
+    const poe = (a, v, n, t) => {
+      if (a > 255) { if (!estourou) { err(n, 'o programa passa do fim da memória (FFh)'); estourou = true; } return; }
+      if (dono[a]) { err(n, `o endereço ${hx(a)} já está ocupado pela linha ${dono[a]} — código e dados se sobrepõem`); return; }
+      dono[a] = n; mem[a] = v & 255; tipo[a] = t;
+      if (t === 'dado') bDad++; else bCod++;
+    };
+    for (const it of itens) {
+      const bytes = [];
+      if (!endDaLinha.has(it.n)) endDaLinha.set(it.n, it.end);
+      if (it.tipo === 'ins') {
+        endInstr.set(it.n, it.end); nInstr++; if (it.ins.m === 'HLT') temHLT = true;
+        bytes.push(it.ins.cod << 4);
+        if (it.ins.arg) {
+          const r = avaliar(it.expr, sim);
+          if (r.erro) { err(it.n, r.erro); bytes.push(0); }
+          else if (r.v < 0 || r.v > 255) { err(it.n, `endereço fora da memória (00h a FFh): ${r.v}`); bytes.push(r.v & 255); }
+          else bytes.push(r.v);
+        }
+        bytes.forEach((b, k) => poe(it.end + k, b, it.n, k ? 'arg' : 'op'));
+      } else if (it.tipo === 'db') {
+        for (const p of it.partes) {
+          if (p.str !== undefined) { for (const ch of p.str) bytes.push(ch.charCodeAt(0) & 255); continue; }
+          const r = avaliar(p.expr, sim);
+          if (r.erro) { err(it.n, r.erro); bytes.push(0); continue; }
+          if (r.v < -128 || r.v > 255) err(it.n, `valor fora de 8 bits (−128 a 255): ${r.v}`);
+          bytes.push(r.v & 255);
+        }
+        bytes.forEach((b, k) => poe(it.end + k, b, it.n, 'dado'));
+      } else {
+        for (let k = 0; k < it.tam; k++) { bytes.push(0); poe(it.end + k, 0, it.n, 'dado'); }
+      }
+      listagem.push({ n: it.n, end: it.end, bytes, tipo: it.tipo });
+    }
+    if (!nInstr) err(linhas.length, 'o programa não tem nenhuma instrução', 'aviso');
+    else if (!temHLT) err(itens[itens.length - 1].n, 'o programa não tem HLT: sem ele o processador segue executando o que houver na memória', 'aviso');
+    const rotuloDe = new Map();
+    for (const s of sim.values()) if (s.tipo === 'rótulo' && !rotuloDe.has(s.valor)) rotuloDe.set(s.valor, s.nome);
+    const linhaDe = new Int32Array(256); endInstr.forEach((a, n) => { linhaDe[a] = n; });
+    erros.sort((a, b) => a.linha - b.linha);
+    return { ok: !erros.some((e) => e.sev === 'erro'), erros, mem, tipo, sim, rotuloDe, linhaDe, endDaLinha, endInstr, listagem, bCod, bDad, linhas };
+  }
+
+  /* Gera um código-fonte que monta exatamente a memória dada (usado ao abrir .mem). */
+  function desmontar(mem, origem) {
+    const out = [`; Desmontado de ${origem} pelo Neander-IFRS.`, '; Abaixo de 80h os bytes que são instruções exatas viram mnemônicos;', '; o resto vira DB. Montar este texto reproduz a mesma memória.', ''];
+    let a = 0, loc = -1;
+    while (a < 256) {
+      if (mem[a] === 0) { a++; continue; }
+      if (a !== loc) out.push(`        ORG  ${hxAsm(a)}`);
+      const v = mem[a], ins = decodifica(v);
+      let txt, tam = 1;
+      if (a < 0x80 && ins && (v & 15) === 0 && v !== 0 && !(ins.arg && a === 255)) {
+        txt = ins.arg ? `${ins.m.padEnd(4)} ${hxAsm(mem[a + 1])}` : ins.m; tam = ins.arg ? 2 : 1;
+      } else txt = `DB   ${hxAsm(v)}`;
+      out.push(`        ${txt.padEnd(14)} ; ${hx(a)}`);
+      a += tam; loc = a;
+    }
+    if (out.length === 4) out.push('; (memória vazia)');
+    return out.join('\n') + '\n';
+  }
+
+  /* =====================================================================
+   * 3. PROCESSADOR — executado por microciclos (transferências RT de Weber).
+   * ===================================================================== */
+  const M = {
+    remPC:   { rt: 'REM ← PC', fx: (c) => { c.rem = c.pc; }, hl: ['PC', 'REM', 'bus', 't-pc', 't-rem'] },
+    readInc: { rt: 'Read; PC ← PC + 1', fx: (c) => { c.rdm = c.ler(c.rem); c.pc = (c.pc + 1) & 255; }, hl: ['REM', 'MEM', 'RDM', 'PC', 'w-end', 'w-dado'] },
+    riRDM:   { rt: 'RI ← RDM', fx: (c) => { c.ri = c.rdm; }, hl: ['RDM', 'RI', 'UC', 'bus', 't-rdm', 't-ri', 'w-ri-uc'] },
+    remRDM:  { rt: 'REM ← RDM', fx: (c) => { c.rem = c.rdm; }, hl: ['RDM', 'REM', 'bus', 't-rdm', 't-rem'] },
+    read:    { rt: 'Read', fx: (c) => { c.rdm = c.ler(c.rem); }, hl: ['REM', 'MEM', 'RDM', 'w-end', 'w-dado'] },
+    rdmAC:   { rt: 'RDM ← AC', fx: (c) => { c.rdm = c.ac; }, hl: ['AC', 'RDM', 'bus', 't-ac', 't-rdm'] },
+    write:   { rt: 'Write', fx: (c) => { c.escrever(c.rem, c.rdm); }, hl: ['REM', 'RDM', 'MEM', 'w-end', 'w-dado'] },
+    acLDA:   { rt: 'AC ← RDM; atualiza N e Z', fx: (c) => { c.ac = c.rdm; c.nz(); }, hl: ['RDM', 'UAL', 'AC', 'NZ', 'w-rdm-ual', 'w-ual-ac', 'w-ual-nz'] },
+    acADD:   { rt: 'AC ← AC + RDM; atualiza N e Z', fx: (c) => { c.ac = (c.ac + c.rdm) & 255; c.nz(); }, hl: ['AC', 'RDM', 'UAL', 'NZ', 'w-ac-ual', 'w-rdm-ual', 'w-ual-ac', 'w-ual-nz'] },
+    acOR:    { rt: 'AC ← AC OR RDM; atualiza N e Z', fx: (c) => { c.ac = c.ac | c.rdm; c.nz(); }, hl: ['AC', 'RDM', 'UAL', 'NZ', 'w-ac-ual', 'w-rdm-ual', 'w-ual-ac', 'w-ual-nz'] },
+    acAND:   { rt: 'AC ← AC AND RDM; atualiza N e Z', fx: (c) => { c.ac = c.ac & c.rdm; c.nz(); }, hl: ['AC', 'RDM', 'UAL', 'NZ', 'w-ac-ual', 'w-rdm-ual', 'w-ual-ac', 'w-ual-nz'] },
+    acNOT:   { rt: 'AC ← NOT AC; atualiza N e Z', fx: (c) => { c.ac = (~c.ac) & 255; c.nz(); }, hl: ['AC', 'UAL', 'NZ', 'w-ac-ual', 'w-ual-ac', 'w-ual-nz'] },
+    pcRDM:   { rt: 'PC ← RDM', fx: (c) => { c.pc = c.rdm; }, hl: ['RDM', 'PC', 'bus', 't-rdm', 't-pc'] },
+    pcInc:   { rt: 'PC ← PC + 1 (pula o endereço)', fx: (c) => { c.pc = (c.pc + 1) & 255; }, hl: ['PC', 'NZ', 'w-nz-uc', 'UC'] },
+    nop:     { rt: 'nenhuma operação', fx: () => {}, hl: ['UC'] },
+    indef:   { rt: 'código indefinido: nenhuma operação', fx: () => {}, hl: ['UC'] },
+    hlt:     { rt: 'para o processador', fx: (c) => { c.parado = true; }, hl: ['UC'] },
+  };
+  const BUSCA = [M.remPC, M.readInc, M.riRDM];
+
+  /** Microciclos da fase de execução, a partir de t3 (as condições usam N e Z atuais). */
+  function execucao(byte, n, z) {
+    const ins = decodifica(byte);
+    if (!ins) return [M.indef];
+    const busca = [M.remPC, M.readInc, M.remRDM];
+    switch (ins.m) {
+      case 'NOP': return [M.nop];
+      case 'STA': return busca.concat([M.rdmAC, M.write]);
+      case 'LDA': return busca.concat([M.read, M.acLDA]);
+      case 'ADD': return busca.concat([M.read, M.acADD]);
+      case 'OR':  return busca.concat([M.read, M.acOR]);
+      case 'AND': return busca.concat([M.read, M.acAND]);
+      case 'NOT': return [M.acNOT];
+      case 'JMP': return [M.remPC, M.read, M.pcRDM];
+      case 'JN':  return n ? [M.remPC, M.read, M.pcRDM] : [M.pcInc];
+      case 'JZ':  return z ? [M.remPC, M.read, M.pcRDM] : [M.pcInc];
+      default:    return [M.hlt];
+    }
+  }
+
+  class Neander {
+    constructor() { this.mem = new Uint8Array(256); this.reiniciar(); }
+    reiniciar() {
+      Object.assign(this, { ac: 0, pc: 0, n: false, z: true, rem: 0, rdm: 0, ri: 0, t: 0, seq: null, parado: false,
+        instrucoes: 0, ciclos: 0, acessos: 0, inicio: 0, snap: null, ultimo: null, escrita: null });
+      this.lidos = new Set(); this.escritos = new Set();
+    }
+    ler(a) { this.acessos++; this.lidos.add(a); return this.mem[a]; }
+    escrever(a, v) { this.acessos++; this.escritos.add(a); this.mem[a] = v & 255; this.escrita = { end: a, valor: v & 255 }; }
+    nz() { this.n = (this.ac & 128) !== 0; this.z = this.ac === 0; }
+    /** Sequência de microciclos da instrução atual (ou da próxima, prevista). */
+    sequencia() {
+      if (this.parado && this.seq) return this.seq;
+      if (this.t > 0) return this.t < 3 ? this.seq.concat(execucao(this.snap.byte, this.n, this.z)) : this.seq;
+      return BUSCA.concat(execucao(this.mem[this.pc], this.n, this.z));
+    }
+    /** Executa um microciclo. Devolve { op, fim } ou null se parado. */
+    micro() {
+      if (this.parado) return null;
+      if (this.t === 0) {
+        this.seq = BUSCA.slice(); this.inicio = this.pc;
+        this.snap = { ac: this.ac, n: this.n, z: this.z, byte: this.mem[this.pc], arg: this.mem[(this.pc + 1) & 255] };
+        this.lidos.clear(); this.escritos.clear(); this.escrita = null;
+      }
+      const op = this.seq[this.t]; op.fx(this); this.t++; this.ciclos++; this.ultimo = op;
+      if (this.t === 3) this.seq = this.seq.concat(execucao(this.ri, this.n, this.z));
+      let fim = false;
+      if (this.t >= this.seq.length) { fim = true; this.t = 0; this.instrucoes++; }
+      return { op, fim };
+    }
+    /** Termina a instrução em andamento (ou executa a próxima inteira). */
+    passo() { let r; do { r = this.micro(); } while (r && !r.fim); return r; }
+  }
+
+  /* =====================================================================
+   * 4. EXEMPLOS (slides e guia da disciplina; convenção: código em 00h, dados em 80h)
+   * ===================================================================== */
+  const EXEMPLOS = [
+    { id: 'soma', nome: 'Soma de duas variáveis (slides)', src:
+`; Soma de duas variáveis — exemplo dos slides do Neander
+; R = A + B   (A em 128, B em 129, R em 130)
+        ORG  0
+        LDA  A          ; AC = A
+        ADD  B          ; AC = A + B
+        STA  R          ; R = A + B
+        HLT
+
+        ORG  128        ; = 80h: área de dados
+A:      DB   87
+B:      DB   34
+R:      DB   0          ; resultado esperado: 121
+` },
+    { id: 'enderecos', nome: 'A mesma soma, só com endereços', src:
+`; O programa da soma escrito com endereços fixos, como na
+; tabela dos slides. Compare a memória com o exemplo anterior:
+; os bytes são idênticos. Rótulos só existem para o montador.
+        LDA  128
+        ADD  129
+        STA  130
+        HLT
+
+128:    87              ; A
+129:    34              ; B
+130:    0               ; R
+` },
+    { id: 'sinal', nome: 'Positivo ou negativo? (slides)', src:
+`; Se A < 0, guarda A em NEG; senão, em POS.
+        LDA  A          ; AC = A  (LDA também atualiza N e Z)
+        JN   NEGATIVO   ; N = 1 → A < 0
+        STA  POS        ; A >= 0
+        HLT
+NEGATIVO:
+        STA  NEG
+        HLT
+
+        ORG  80h
+A:      DB   -7         ; troque o sinal e execute de novo
+NEG:    DB   0
+POS:    DB   0
+` },
+    { id: 'subtracao', nome: 'Subtração por complemento de dois', src:
+`; Z = X − Y. O Neander não tem SUB: soma-se o negativo de Y.
+        LDA  Y          ; AC = y
+        NOT             ; AC = ~y
+        ADD  UM         ; AC = −y  (complemento de dois)
+        ADD  X          ; AC = x − y
+        STA  Z          ; z = x − y
+        HLT
+
+        ORG  80h
+X:      DB   10
+Y:      DB   25
+Z:      DB   0          ; resultado esperado: −15 (F1h)
+UM:     DB   1
+` },
+    { id: 'ifelse', nome: 'if / else com JZ', src:
+`; if (x == 0) z = 1; else z = 4;
+        LDA  X
+        JZ   EH_ZERO    ; Z = 1 quando AC é zero
+        LDA  QUATRO     ; caminho do else
+        STA  Z
+        JMP  FIM        ; sem este JMP os dois ramos executariam
+EH_ZERO:
+        LDA  UM
+        STA  Z
+FIM:    HLT
+
+        ORG  80h
+X:      DB   0          ; troque para outro valor e compare
+Z:      DB   0
+UM:     DB   1
+QUATRO: DB   4
+` },
+    { id: 'while', nome: 'Laço while com contador', src:
+`; while (x > 0) { x = x − 1; v = v + 1; }
+TESTE:  LDA  X
+        JZ   FIM        ; x == 0 → sai
+        JN   FIM        ; x < 0  → sai (proteção)
+        ADD  MENOS_UM   ; AC = x − 1
+        STA  X
+        LDA  V
+        ADD  UM
+        STA  V          ; v = v + 1 (conta as voltas)
+        JMP  TESTE      ; volta a testar
+FIM:    HLT
+
+        ORG  80h
+X:      DB   5
+V:      DB   0          ; resultado esperado: 5
+UM:     DB   1
+MENOS_UM: DB -1         ; = 0FFh
+` },
+    { id: 'compara', nome: 'Comparar dois valores (N e Z)', src:
+`; R = 1 se X < Y, 2 se X == Y, 3 se X > Y.
+; Calcula X − Y e examina N e Z (vale enquanto X − Y couber em 8 bits).
+        LDA  Y
+        NOT
+        ADD  UM         ; AC = −y
+        ADD  X          ; AC = x − y  (atualiza N e Z)
+        JN   MENOR      ; N = 1 → x < y
+        JZ   IGUAL      ; Z = 1 → x == y
+        LDA  TRES       ; sobrou: x > y
+        JMP  GUARDA
+MENOR:  LDA  UM
+        JMP  GUARDA
+IGUAL:  LDA  DOIS
+GUARDA: STA  R
+        HLT
+
+        ORG  80h
+X:      DB   12
+Y:      DB   30
+R:      DB   0          ; 1: x < y · 2: iguais · 3: x > y
+UM:     DB   1
+DOIS:   DB   2
+TRES:   DB   3
+` },
+    { id: 'mascaras', nome: 'Máscaras com AND e OR', src:
+`; AND isola bits; OR liga bits.
+        LDA  VALOR
+        AND  NIBBLE     ; mantém só os 4 bits de baixo
+        STA  BAIXO
+        LDA  VALOR
+        OR   BIT7       ; liga o bit 7: o número fica negativo
+        STA  LIGADO
+        HLT
+
+        ORG  80h
+VALOR:  DB   0b01101101 ; 6Dh = 109
+NIBBLE: DB   0Fh        ; 0000 1111
+BIT7:   DB   80h        ; 1000 0000
+BAIXO:  DB   0          ; resultado esperado: 0Dh
+LIGADO: DB   0          ; resultado esperado: 0EDh (−19)
+` },
+  ];
+  const MODELO = `; Programa Neander — convenção da disciplina:
+; código a partir de 00h, variáveis a partir de 80h.
+
+        ORG  0
+INICIO: LDA  X          ; AC = x
+        HLT
+
+        ORG  80h
+X:      DB   0
+`;
+
+  /* =====================================================================
+   * 5. EDITOR — textarea transparente sobre um texto colorido.
+   * ===================================================================== */
+  const RE_TOK = /("[^"]*"|'.')|(\.?\b(?:ORG|DB|DS|EQU|END)\b)|(^\s*(?:[A-Za-z_]\w*|[0-9][0-9A-Fa-f]*[hH]|0x[0-9A-Fa-f]+|[0-9]+)\s*:)|(\b(?:0x[0-9a-f]+|0b[01]+|[0-9][0-9a-f]*h|[01]+b|[0-9]+)\b)|([A-Za-z_]\w*)/gi;
+  function colorir(linha) {
+    const sc = semComentario(linha); const com = linha.slice(sc.length);
+    let out = '', ult = 0, m; RE_TOK.lastIndex = 0;
+    while ((m = RE_TOK.exec(sc))) {
+      out += esc(sc.slice(ult, m.index));
+      const t = m[0]; let c = '';
+      if (m[1]) c = 't-s'; else if (m[2]) c = 't-d'; else if (m[3]) c = 't-l'; else if (m[4]) c = 't-n';
+      else if (POR_NOME.has(t.toUpperCase())) c = 't-m';
+      out += c ? `<span class="${c}">${esc(t)}</span>` : esc(t);
+      ult = m.index + t.length;
+    }
+    out += esc(sc.slice(ult));
+    if (com) out += `<span class="t-c">${esc(com)}</span>`;
+    return out || ' ';
+  }
+
+  class Editor {
+    constructor(ta, hl, gut) {
+      this.ta = ta; this.hl = hl; this.gut = gut;
+      this.bps = new Set(); this.probs = new Map(); this.atual = -1; this.ends = new Map();
+      this.aoMudar = []; this.aoBp = []; this.lnEls = []; this.glEls = [];
+      ta.addEventListener('input', () => { this.render(); this.aoMudar.forEach((f) => f()); });
+      ta.addEventListener('scroll', () => this.sync());
+      ta.addEventListener('keydown', (e) => this.tecla(e));
+      gut.addEventListener('click', (e) => { const g = e.target.closest('.gl'); if (g) this.alternarBp(+g.dataset.n); });
+      this.render();
+    }
+    texto() { return this.ta.value; }
+    definir(t) { this.ta.value = t; this.bps.clear(); this.probs.clear(); this.atual = -1; this.ends = new Map(); this.ta.scrollTop = 0; this.ta.scrollLeft = 0; this.render(); this.aoBp.forEach((f) => f()); }
+    tecla(e) {
+      const ta = this.ta;
+      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        const s = ta.selectionStart; const ini = ta.value.lastIndexOf('\n', s - 1) + 1;
+        const col = s - ini; const n = 8 - (col % 8);
+        ta.setRangeText(' '.repeat(n), s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input'));
+      } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+        const s = ta.selectionStart; const ini = ta.value.lastIndexOf('\n', s - 1) + 1;
+        const linha = ta.value.slice(ini, s);
+        const ind = /^[ \t]*/.exec(linha)[0] || (/^\s*[A-Za-z_]\w*:\s/.test(linha) ? ' '.repeat(8) : '');
+        if (ind) { e.preventDefault(); ta.setRangeText('\n' + ind, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+      }
+    }
+    sync() {
+      this.hl.style.transform = `translate(${-this.ta.scrollLeft}px,${-this.ta.scrollTop}px)`;
+      this.gut.style.transform = `translateY(${-this.ta.scrollTop}px)`;
+    }
+    render() {
+      const ls = this.ta.value.split('\n');
+      this.hl.innerHTML = ls.map((l) => `<div class="ln">${colorir(l)}</div>`).join('');
+      this.lnEls = [...this.hl.children];
+      if (this.glEls.length !== ls.length) {
+        this.gut.innerHTML = ls.map((_, i) => `<div class="gl" data-n="${i + 1}" title="Ponto de parada na linha ${i + 1}"><i></i><span class="gn">${i + 1}</span><span class="ga"></span></div>`).join('');
+        this.glEls = [...this.gut.children];
+        this.pintarEnds();
+      }
+      this.bps.forEach((n) => { if (n > ls.length) this.bps.delete(n); });
+      this.decorar(); this.sync();
+    }
+    definirEnds(m) { this.ends = m; this.pintarEnds(); }
+    pintarEnds() { this.glEls.forEach((g, i) => { const a = this.ends.get(i + 1); g.lastChild.textContent = a === undefined ? '' : h2(a); }); }
+    decorar() {
+      this.lnEls.forEach((el, i) => {
+        const n = i + 1, p = this.probs.get(n);
+        el.classList.toggle('cur', n === this.atual); el.classList.toggle('bp', this.bps.has(n));
+        el.classList.toggle('err', !!p && p.sev === 'erro'); el.classList.toggle('warn', !!p && p.sev !== 'erro');
+      });
+      this.glEls.forEach((g, i) => { g.classList.toggle('bp', this.bps.has(i + 1)); g.classList.toggle('cur', i + 1 === this.atual); });
+    }
+    alternarBp(n) { if (this.bps.has(n)) this.bps.delete(n); else this.bps.add(n); this.decorar(); this.aoBp.forEach((f) => f(n)); }
+    definirProbs(lista) { this.probs = new Map(); lista.forEach((p) => { if (!this.probs.has(p.linha) || p.sev === 'erro') this.probs.set(p.linha, p); }); this.decorar(); }
+    marcar(n) { if (n !== this.atual) { this.atual = n; this.decorar(); if (n > 0) this.revelar(n); } }
+    revelar(n, selecionar) {
+      const lh = parseFloat(getComputedStyle(this.ta).lineHeight) || 21;
+      const top = (n - 1) * lh, h = this.ta.clientHeight;
+      if (top < this.ta.scrollTop + lh || top > this.ta.scrollTop + h - 3 * lh) this.ta.scrollTop = Math.max(0, top - h / 3);
+      if (selecionar) { const ls = this.ta.value.split('\n'); let s = 0; for (let i = 0; i < n - 1; i++) s += ls[i].length + 1; this.ta.focus(); this.ta.setSelectionRange(s, s + (ls[n - 1] || '').length); }
+    }
+  }
+
+  /* =====================================================================
+   * 6. INTERFACE
+   * ===================================================================== */
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('neander-ifrs:' + k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('neander-ifrs:' + k, v); } catch (e) { /* armazenamento indisponível */ } },
+  };
+  const LIMITE_SEM_HLT = 200000;
+
+  class App {
+    constructor() {
+      this.cpu = new Neander();
+      this.ed = new Editor($('fonte'), $('hl'), $('gutter'));
+      this.asm = null; this.sujo = true; this.rodando = false; this.estado = 'vazio'; this.msgEstado = '';
+      this.rastro = []; this.rastroPintado = 0; this.rastroTotal = 0;
+      this.fmt = store.get('fmt', 'hex'); this.vis = 'grade'; this.aba = store.get('aba', 'rastro');
+      this.bpEnd = new Set(); this.pularBp = false;
+      this.antes = null; this.cache = [];
+      this.montarGrade(); this.montarReferencia(); this.ligar();
+      // conteúdo inicial
+      const ex = $('exemplos');
+      ex.innerHTML = '<option value="meu">✎ Meu programa</option>' + EXEMPLOS.map((e, i) => `<option value="${e.id}">${i + 1} · ${esc(e.nome)}</option>`).join('');
+      const salvo = store.get('fonte', null);
+      this.exemplo = store.get('exemplo', salvo === null ? 'soma' : 'meu');
+      ex.value = this.exemplo;
+      this.ed.definir(salvo === null ? EXEMPLOS[0].src : salvo);
+      $('vel').value = store.get('vel', '0');
+      this.trocarAba(this.aba); this.trocarFmt(this.fmt);
+      this.montar(true);
+      this.pintar();
+    }
+
+    // ------------------------------------------------------------ ligações
+    ligar() {
+      this.ed.aoMudar.push(() => {
+        this.sujo = true; store.set('fonte', this.ed.texto());
+        if (this.exemplo !== 'meu') { this.exemplo = 'meu'; $('exemplos').value = 'meu'; store.set('exemplo', 'meu'); }
+        clearTimeout(this.tVerif); this.tVerif = setTimeout(() => this.verificar(), 350);
+        this.pintarEstado();
+      });
+      this.ed.aoBp.push(() => this.calcularBps());
+      $('btnMontar').onclick = () => { this.pausar(); this.montar(false); };
+      $('btnExec').onclick = () => (this.rodando ? this.pausar() : this.executar());
+      $('btnPasso').onclick = () => this.passoManual(false);
+      $('btnMicro').onclick = () => this.passoManual(true);
+      $('btnReset').onclick = () => this.reiniciar();
+      $('vel').onchange = () => { store.set('vel', $('vel').value); this.acum = 0; };
+      $('exemplos').onchange = (e) => this.carregarExemplo(e.target.value);
+      $('btnTema').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.set('tema', t); };
+      document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => this.trocarAba(b.dataset.t); });
+      $('segFmt').onclick = (e) => { const b = e.target.closest('button'); if (b) this.trocarFmt(b.dataset.f); };
+      $('segVis').onclick = (e) => { const b = e.target.closest('button'); if (b) this.trocarVis(b.dataset.v); };
+      $('btnRastroLimpar').onclick = () => { this.rastro = []; this.rastroTotal = 0; this.rastroPintado = 0; $('rastro').innerHTML = ''; this.pintarRastro(); };
+      $('btnRastroCopiar').onclick = () => this.copiar(['#\tEnd\tInstrução\tAC\tN\tZ\tPC\tMemória'].concat(this.rastro.map((r) => [r.i, hx(r.end), r.txt, menos(sinal(r.ac)), +r.n, +r.z, hx(r.pc), r.esc ? `${hx(r.esc.end)} = ${menos(sinal(r.esc.valor))}` : ''].join('\t'))).join('\n'), 'Rastro copiado (separado por tabulações, cola direto na planilha).');
+      $('rAC').onclick = () => this.editarReg('ac'); $('rPC').onclick = () => this.editarReg('pc');
+      $('rAC').onkeydown = (e) => { if (e.key === 'Enter') this.editarReg('ac'); };
+      $('rPC').onkeydown = (e) => { if (e.key === 'Enter') this.editarReg('pc'); };
+      $('btnAmpliar').onclick = () => {
+        const on = document.body.classList.toggle('ed-max');
+        $('btnAmpliar').setAttribute('aria-pressed', String(on)); $('btnAmpliar').textContent = on ? '⤡ Reduzir' : '⤢ Ampliar';
+        $('editor').style.height = ''; $('editor').closest('.card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      };
+      // menu Arquivo
+      const menu = $('menuArq');
+      menu.querySelector('.menu-pop').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; menu.open = false; this.acaoArquivo(b.dataset.a); };
+      document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+      $('arquivo').onchange = (e) => { const f = e.target.files[0]; if (f) this.abrirArquivo(f); e.target.value = ''; };
+      const edBox = $('editor');
+      edBox.addEventListener('dragover', (e) => { e.preventDefault(); edBox.classList.add('drop'); });
+      edBox.addEventListener('dragleave', () => edBox.classList.remove('drop'));
+      edBox.addEventListener('drop', (e) => { e.preventDefault(); edBox.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f) this.abrirArquivo(f); });
+      // hexmem
+      $('hexGerar').onclick = () => { $('hexTxt').value = this.hexmem(); };
+      $('hexCopiar').onclick = () => this.copiar($('hexTxt').value, 'Texto hexmem copiado.');
+      $('hexCarregar').onclick = () => { if (this.lerHexmem($('hexTxt').value)) $('dlgHex').close(); };
+      $('hexFechar').onclick = () => $('dlgHex').close();
+      // teclado
+      document.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (k === 'F9') { e.preventDefault(); this.pausar(); this.montar(false); }
+        else if (k === 'F5') { e.preventDefault(); this.rodando ? this.pausar() : this.executar(); }
+        else if (k === 'F10') { e.preventDefault(); this.passoManual(false); }
+        else if (k === 'F8') { e.preventDefault(); this.passoManual(true); }
+        else if (k === 'Escape' && this.rodando) { this.pausar(); }
+        else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 's') { e.preventDefault(); this.baixar(this.ed.texto(), 'programa.asm', 'text/plain'); }
+      });
+    }
+
+    // ------------------------------------------------------------ montagem
+    verificar() { if (this.rodando) return; const r = montar(this.ed.texto()); this.mostrarProblemas(r); }
+    mostrarProblemas(r) {
+      this.ed.definirProbs(r.erros);
+      const el = $('probs');
+      if (!r.erros.length) { el.innerHTML = `<div class="ok">✔ Sem erros · ${r.bCod} bytes de código e ${r.bDad} de dados</div>`; return; }
+      el.innerHTML = r.erros.map((p) => `<div class="${p.sev === 'erro' ? 'e' : 'w'}" data-l="${p.linha}"><b>${p.sev === 'erro' ? '✖' : '⚠'} linha ${p.linha}</b><span>${esc(p.msg)}</span></div>`).join('');
+      el.querySelectorAll('[data-l]').forEach((d) => { d.onclick = () => this.ed.revelar(+d.dataset.l, true); });
+    }
+    montar(silencioso) {
+      const r = montar(this.ed.texto());
+      this.mostrarProblemas(r);
+      if (!r.ok) {
+        this.estado = 'erro'; this.pintarEstado();
+        if (!silencioso) this.toast(`${r.erros.filter((e) => e.sev === 'erro').length} erro(s) — veja a lista abaixo do editor.`);
+        return false;
+      }
+      this.asm = r; this.sujo = false;
+      this.cpu.mem.set(r.mem); this.cpu.reiniciar();
+      this.ed.definirEnds(r.endDaLinha);
+      this.calcularBps(); this.limparRastro();
+      this.estado = 'pronto'; this.montarListagem(); this.montarSimbolos();
+      if (!silencioso) this.toast(`Montado: ${r.bCod} bytes de código e ${r.bDad} de dados. PC = 00h.`);
+      this.pintar(); return true;
+    }
+    garantir() { if (!this.asm || this.sujo) return this.montar(true) || (this.toast('Corrija os erros antes de executar.'), false); return true; }
+    calcularBps() {
+      this.bpEnd = new Set();
+      if (!this.asm || this.sujo) return;
+      this.ed.bps.forEach((n) => { const a = this.asm.endInstr.get(n); if (a !== undefined) this.bpEnd.add(a); });
+    }
+
+    // ------------------------------------------------------------ execução
+    executar() {
+      if (!this.garantir()) return;
+      if (this.cpu.parado) { this.cpu.reiniciar(); this.toast('O programa tinha parado em HLT: recomeçando em 00h (a memória foi mantida).'); }
+      this.calcularBps();
+      this.rodando = true; this.pularBp = true; this.contRun = 0; this.acum = 0; this.ultT = performance.now();
+      this.estado = 'rodando'; this.antes = this.foto();
+      requestAnimationFrame((t) => this.tick(t));
+      this.pintar();
+    }
+    pausar(motivo) {
+      if (!this.rodando) return;
+      this.rodando = false;
+      if (!motivo) this.estado = 'pausado';
+      this.pintar();
+    }
+    tick(agora) {
+      if (!this.rodando) return;
+      const vel = Number($('vel').value);
+      const dt = Math.min(0.25, (agora - this.ultT) / 1000); this.ultT = agora;
+      if (vel === 0) {
+        const lim = performance.now() + 12; let k = 0;
+        while (this.rodando && this.umaInstrucao()) { if ((++k & 127) === 0 && performance.now() > lim) break; }
+      } else if (vel <= 2) {
+        this.acum += dt * vel * 6;
+        while (this.acum >= 1 && this.rodando) { this.acum -= 1; if (!this.umMicro()) break; }
+      } else {
+        this.acum += dt * vel;
+        while (this.acum >= 1 && this.rodando) { this.acum -= 1; if (!this.umaInstrucao()) break; }
+      }
+      this.pintar(true);
+      if (this.rodando) requestAnimationFrame((t) => this.tick(t));
+    }
+    paradaNoInicio() {
+      const c = this.cpu;
+      if (c.t !== 0) return false;
+      if (this.pularBp) { this.pularBp = false; return false; }
+      if (this.bpEnd.has(c.pc)) { this.parar('bp', `ponto de parada em ${hx(c.pc)} (linha ${this.asm.linhaDe[c.pc]})`); return true; }
+      return false;
+    }
+    umaInstrucao() {
+      if (this.paradaNoInicio()) return false;
+      this.cpu.passo(); this.registrar();
+      return this.aposInstrucao();
+    }
+    umMicro() {
+      if (this.paradaNoInicio()) return false;
+      const r = this.cpu.micro();
+      if (r && r.fim) { this.registrar(); return this.aposInstrucao(); }
+      return true;
+    }
+    aposInstrucao() {
+      if (this.cpu.parado) { this.parar('hlt', `HLT em ${hx(this.cpu.inicio)} após ${this.cpu.instrucoes} instruções`); return false; }
+      if (++this.contRun >= LIMITE_SEM_HLT) { this.parar('pause', `${LIMITE_SEM_HLT.toLocaleString('pt-BR')} instruções sem HLT: laço infinito ou HLT esquecido?`); this.toast('Execução pausada: muitas instruções sem HLT. Laço infinito ou HLT esquecido?'); return false; }
+      return true;
+    }
+    parar(est, msg) { this.rodando = false; this.estado = est; this.msgEstado = msg || ''; }
+    passoManual(micro) {
+      if (this.rodando) this.pausar();
+      if (!this.garantir()) return;
+      const c = this.cpu;
+      if (c.parado) { this.toast('O processador parou em HLT. Use Reiniciar (ou Executar, que recomeça do 00h).'); return; }
+      this.antes = this.foto();
+      if (micro) { const r = c.micro(); if (r && r.fim) { this.registrar(); this.aposInstrucao(); } }
+      else { c.passo(); this.registrar(); this.aposInstrucao(); }
+      if (!c.parado) this.estado = 'pausado';
+      this.pintar();
+    }
+    reiniciar() {
+      this.pausar(); this.cpu.reiniciar(); this.limparRastro();
+      this.estado = this.asm && !this.sujo ? 'pronto' : (this.asm ? 'pronto' : 'vazio'); this.msgEstado = '';
+      this.antes = null; this.pintar(); this.toast('PC ← 00h e AC ← 0. A memória foi mantida.');
+    }
+    foto() { const c = this.cpu; return { ac: c.ac, pc: c.pc, ri: c.ri, rem: c.rem, rdm: c.rdm, n: c.n, z: c.z }; }
+
+    // ------------------------------------------------------------ rastro
+    limparRastro() { this.rastro = []; this.rastroTotal = 0; this.rastroPintado = 0; $('rastro').innerHTML = ''; }
+    registrar() {
+      const c = this.cpu, s = c.snap;
+      this.rastroTotal++;
+      this.rastro.push({ i: this.rastroTotal, end: c.inicio, txt: this.textoInstr(s.byte, s.arg), ac: c.ac, n: c.n, z: c.z, pc: c.pc, esc: c.escrita });
+      if (this.rastro.length > 3000) this.rastro.splice(0, this.rastro.length - 2000);
+    }
+    textoInstr(byte, arg) {
+      const ins = decodifica(byte);
+      if (!ins) return `?? (${hx(byte)} = NOP)`;
+      if (!ins.arg) return ins.m;
+      const nm = this.asm && this.asm.rotuloDe.get(arg);
+      return `${ins.m} ${hx(arg)}${nm ? ' · ' + nm : ''}`;
+    }
+    pintarRastro() {
+      const tb = $('rastro'); const MAX = 400;
+      $('rastroVazio').hidden = this.rastro.length > 0;
+      const desde = this.rastroTotal - this.rastro.length; // índice do primeiro guardado
+      let inicio = Math.max(this.rastroPintado, this.rastroTotal - MAX);
+      if (this.rastroPintado < this.rastroTotal - MAX) tb.innerHTML = '';
+      let html = '';
+      for (let i = inicio; i < this.rastroTotal; i++) {
+        const r = this.rastro[i - desde]; if (!r) continue;
+        html += `<tr><td>${r.i}</td><td>${hx(r.end)}</td><td>${esc(r.txt)}</td><td>${menos(sinal(r.ac))}</td><td>${+r.n}</td><td>${+r.z}</td><td>${hx(r.pc)}</td><td class="alt">${r.esc ? `${hx(r.esc.end)} = ${menos(sinal(r.esc.valor))}` : ''}</td></tr>`;
+      }
+      if (html) tb.insertAdjacentHTML('beforeend', html);
+      while (tb.rows.length > MAX) tb.deleteRow(0);
+      this.rastroPintado = this.rastroTotal;
+      $('rastroInfo').innerHTML = this.rastroTotal > MAX ? `${this.rastroTotal.toLocaleString('pt-BR')} instruções executadas · mostrando as últimas ${MAX}.` : 'Cada linha mostra o estado <b>depois</b> da instrução — como no traço de execução feito no caderno.';
+      const pane = $('p-rastro'); if (pane.classList.contains('on')) pane.scrollTop = pane.scrollHeight;
+    }
+
+    // ------------------------------------------------------------ desenho
+    pintar(emExecucao) {
+      const c = this.cpu;
+      const a = this.antes || {};
+      // registradores
+      $('rACv').textContent = this.fmt === 'hex' ? hx(c.ac) : menos(this.fmt === 'sin' ? sinal(c.ac) : c.ac);
+      $('rACd').textContent = `${bin8e(c.ac)} · ${hx(c.ac)} · ${c.ac} · ${menos(sinal(c.ac) >= 0 ? '+' + sinal(c.ac) : sinal(c.ac))}`;
+      $('rPCv').textContent = hx(c.pc); $('rPCd').textContent = `${c.pc} · ${bin8e(c.pc)}`;
+      const insRI = decodifica(c.ri);
+      $('rRIv').textContent = hx(c.ri); $('rRId').textContent = `${bin8(c.ri).slice(0, 4)} → ${insRI ? insRI.m : 'indefinido'}`;
+      $('rREMv').textContent = hx(c.rem); $('rRDMv').textContent = hx(c.rdm); $('rACSv').textContent = c.acessos;
+      $('fN').classList.toggle('on', c.n); $('fZ').classList.toggle('on', c.z);
+      if (!emExecucao || Number($('vel').value) <= 5) {
+        [['rAC', 'ac'], ['rPC', 'pc'], ['rRI', 'ri'], ['rREM', 'rem'], ['rRDM', 'rdm']].forEach(([id, k]) => $(id).classList.toggle('mud', a[k] !== undefined && a[k] !== c[k]));
+      } else ['rAC', 'rPC', 'rRI', 'rREM', 'rRDM'].forEach((id) => $(id).classList.remove('mud'));
+      // caminho de dados
+      $('dPC').textContent = hx(c.pc); $('dREM').textContent = hx(c.rem); $('dRDM').textContent = hx(c.rdm);
+      $('dRI').textContent = hx(c.ri); $('dAC').textContent = hx(c.ac);
+      $('dMEM1').textContent = `MEM[${hx(c.rem)}]`; $('dMEM2').textContent = '= ' + hx(c.mem[c.rem]);
+      $('dN').textContent = 'N ' + (+c.n); $('dZ').textContent = 'Z ' + (+c.z);
+      const ult = c.ultimo;
+      $('dUC').textContent = ult ? `${c.t === 0 ? 'concluiu' : 't' + (c.t - 1)}: ${ult.rt}` : 'aguardando a primeira busca';
+      const hl = new Set(ult && (!emExecucao || Number($('vel').value) <= 2 || !this.rodando) ? ult.hl : []);
+      document.querySelectorAll('#dp [data-k]').forEach((el) => el.classList.toggle('on', hl.has(el.dataset.k)));
+      // microciclos e explicação
+      this.pintarMicro(); this.pintarExplica();
+      // memória
+      this.pintarMemoria();
+      // editor
+      if (this.asm && !this.sujo) { const end = c.t > 0 ? c.inicio : c.pc; const ln = this.asm.linhaDe[end]; this.ed.marcar(c.parado ? -1 : (ln || -1)); }
+      else this.ed.marcar(-1);
+      // rastro
+      if (this.rastroPintado !== this.rastroTotal || !this.rastro.length) this.pintarRastro();
+      this.pintarEstado();
+    }
+    pintarEstado() {
+      const b = $('badge'); const c = this.cpu;
+      let cls = '', txt = '';
+      if (this.rodando) { cls = 's-run'; txt = 'executando'; }
+      else if (this.estado === 'erro') { cls = 's-err'; txt = 'erros no programa'; }
+      else if (this.estado === 'hlt') { cls = 's-hlt'; txt = 'parado em HLT'; }
+      else if (this.estado === 'bp') { cls = 's-bp'; txt = 'ponto de parada'; }
+      else if (this.estado === 'pausado' || this.estado === 'pause') { cls = 's-pause'; txt = 'pausado'; }
+      else if (this.asm) txt = 'pronto'; else txt = 'sem programa';
+      b.className = 'badge ' + cls; b.textContent = txt; b.title = this.msgEstado || '';
+      $('cont').textContent = `${c.instrucoes} instr · ${c.ciclos} ciclos · ${c.acessos} acessos`;
+      $('sujo').textContent = this.sujo && this.asm ? '● alterado — será montado ao executar' : '';
+      const e = $('btnExec');
+      if (this.rodando) { e.innerHTML = '<span class="ic">⏸ </span>Pausar'; e.className = 'b-stop'; } else { e.innerHTML = '<span class="ic">▶ </span>Executar'; e.className = 'b-go'; }
+      $('fase').textContent = c.parado ? 'parado' : (c.t === 0 ? 'próximo: busca (t0)' : `t${c.t} · ${c.t < 3 ? 'busca' : 'execução'}`);
+    }
+    pintarMicro() {
+      const c = this.cpu; const seq = c.sequencia();
+      const ins = decodifica(c.parado || c.t >= 3 ? c.ri : c.t > 0 ? c.snap.byte : c.mem[c.pc]);
+      let html = '<li class="fase">busca</li>';
+      seq.forEach((op, i) => {
+        if (i === 3) html += `<li class="fase">execução · ${ins ? ins.m : 'indefinida'}${c.t > 0 && c.t < 3 ? ' (prevista)' : ''}</li>`;
+        let cl = '';
+        if (c.t > 0 && i < c.t) cl = i === c.t - 1 ? 'ult' : 'feito';
+        else if (i === c.t) cl = 'prox';
+        if (c.parado) cl = 'feito';
+        html += `<li class="${cl}"><b>t${i}</b>${esc(op.rt)}</li>`;
+      });
+      $('micro').innerHTML = html;
+    }
+    pintarExplica() {
+      const c = this.cpu; const el = $('explica');
+      if (c.parado) {
+        el.innerHTML = `<div class="q">Processador parado</div><div class="asm">HLT <small>em ${hx(c.inicio)}</small></div><div class="tx">Execução encerrada depois de ${c.instrucoes} instruções e ${c.acessos} acessos à memória. O PC ficou em ${hx(c.pc)}, logo depois do HLT. Confira os resultados na memória.</div>`;
+        return;
+      }
+      const meio = c.t > 0; const end = meio ? c.inicio : c.pc;
+      const s = meio ? c.snap : { ac: c.ac, n: c.n, z: c.z, byte: c.mem[c.pc], arg: c.mem[(c.pc + 1) & 255] };
+      const ins = decodifica(s.byte); const arg = s.arg; const v = c.mem[arg];
+      const rot = (e) => this.asm && this.asm.rotuloDe.get(e);
+      const nm = (e) => (rot(e) ? `${esc(rot(e))} (${hx(e)})` : hx(e));
+      const mm = (e) => `MEM(${rot(e) ? esc(rot(e)) : hx(e)})`;
+      const d = (x) => menos(sinal(x));
+      let tx;
+      if (!ins) tx = `O código ${bin8(s.byte).slice(0, 4)} não corresponde a nenhuma instrução do Neander: é executado como NOP. Provavelmente o PC entrou numa área de dados.`;
+      else switch (ins.m) {
+        case 'NOP': tx = 'Nenhuma operação: só o PC avança.'; break;
+        case 'STA': tx = `Grava o AC (${d(s.ac)}) na posição ${nm(arg)}, que hoje vale ${d(v)}. Não altera N nem Z.`; break;
+        case 'LDA': tx = `AC ← ${mm(arg)} = ${d(v)}. Atualiza N e Z.`; break;
+        case 'ADD': { const r = (s.ac + v) & 255; const vu = s.ac + v > 255 ? ' O vai-um do bit 7 se perde (8 bits).' : ''; tx = `AC ← AC + ${mm(arg)} = ${d(s.ac)} + ${d(v)} = ${d(r)}.${vu} Atualiza N e Z.`; break; }
+        case 'OR': tx = `AC ← ${bin8e(s.ac)} OR ${bin8e(v)} = ${bin8e(s.ac | v)} (${nm(arg)}). Atualiza N e Z.`; break;
+        case 'AND': tx = `AC ← ${bin8e(s.ac)} AND ${bin8e(v)} = ${bin8e(s.ac & v)} (${nm(arg)}). Atualiza N e Z.`; break;
+        case 'NOT': tx = `AC ← NOT ${bin8e(s.ac)} = ${bin8e(~s.ac)} (${d(~s.ac & 255)}). Atualiza N e Z.`; break;
+        case 'JMP': tx = `Desvio incondicional: PC ← ${nm(arg)}.`; break;
+        case 'JN': tx = s.n ? `N = 1 (último resultado negativo): desvia, PC ← ${nm(arg)}.` : `N = 0: não desvia; segue para ${hx(end + 2)}.`; break;
+        case 'JZ': tx = s.z ? `Z = 1 (último resultado zero): desvia, PC ← ${nm(arg)}.` : `Z = 0: não desvia; segue para ${hx(end + 2)}.`; break;
+        default: tx = 'Para o processador. O PC fica apontando para a posição seguinte.';
+      }
+      const asmTxt = ins ? (ins.arg ? `${ins.m} ${nm(arg)}` : ins.m) : `?? <small>(${hx(s.byte)})</small>`;
+      el.innerHTML = `<div class="q">${meio ? 'Executando' : 'Próxima instrução'} · endereço ${hx(end)}${this.asm && this.asm.linhaDe[end] && !this.sujo ? ' · linha ' + this.asm.linhaDe[end] : ''}</div><div class="asm">${asmTxt} <small>${h2(s.byte)}${ins && ins.arg ? ' ' + h2(arg) : ''}</small></div><div class="tx">${tx}</div>`;
+    }
+    fmtVal(v) { return this.fmt === 'hex' ? h2(v) : this.fmt === 'dec' ? String(v) : menos(sinal(v)); }
+
+    // ------------------------------------------------------------ memória
+    montarGrade() {
+      const t = $('grade');
+      let html = '<thead><tr><th></th>' + Array.from({ length: 16 }, (_, i) => `<th scope="col">${i.toString(16).toUpperCase()}</th>`).join('') + '</tr></thead><tbody>';
+      for (let r = 0; r < 16; r++) {
+        html += `<tr><th class="rh" scope="row">${h2(r * 16)}h</th>`;
+        for (let k = 0; k < 16; k++) html += `<td data-a="${r * 16 + k}"></td>`;
+        html += '</tr>';
+      }
+      t.innerHTML = html + '</tbody>';
+      this.celulas = [...t.querySelectorAll('td')];
+      t.onclick = (e) => { const td = e.target.closest('td'); if (td) this.editarMem(+td.dataset.a, td); };
+      $('lista').onclick = (e) => { const tr = e.target.closest('tr[data-a]'); if (tr) this.editarMem(+tr.dataset.a, tr.cells[1]); };
+    }
+    pintarMemoria() {
+      const c = this.cpu, mem = c.mem, tipo = this.asm && !this.sujo ? this.asm.tipo : (this.asm ? this.asm.tipo : null);
+      const pcAlvo = c.parado ? -1 : (c.t > 0 ? c.inicio : c.pc);
+      const insPC = pcAlvo >= 0 ? decodifica(mem[pcAlvo]) : null;
+      const op2 = insPC && insPC.arg ? (pcAlvo + 1) & 255 : -1;
+      if (this.vis === 'grade') {
+        for (let a = 0; a < 256; a++) {
+          const v = mem[a];
+          let cl = v ? 'nz' : '';
+          if (tipo && tipo[a]) cl += ' k-' + tipo[a];
+          if (c.lidos.has(a)) cl += ' rd';
+          if (c.escritos.has(a)) cl += ' wr';
+          if (a === pcAlvo) cl += ' pc'; else if (a === op2) cl += ' pc2';
+          if (c.t > 0 && a === c.rem) cl += ' rem';
+          const txt = this.fmtVal(v);
+          const k = this.cache[a];
+          if (!k || k.t !== txt || k.c !== cl) {
+            const td = this.celulas[a]; td.textContent = txt; td.className = cl;
+            td.title = `${hx(a)} (${a}) = ${hx(v)} · ${v} · ${menos(sinal(v))} · ${bin8e(v)}`;
+            this.cache[a] = { t: txt, c: cl };
+          }
+        }
+      } else this.pintarLista(pcAlvo, tipo);
+    }
+    pintarLista(pcAlvo, tipo) {
+      const mem = this.cpu.mem; let html = '<thead><tr><th>End.</th><th>Valor</th><th>bin</th><th>Interpretação</th></tr></thead><tbody>';
+      let operando = false;
+      for (let a = 0; a < 256; a++) {
+        const v = mem[a]; let interp;
+        const t = tipo && tipo[a];
+        if (t === 'dado') { interp = `<span class="table-mut">dado: ${v} · ${menos(sinal(v))}</span>`; operando = false; }
+        else if (operando || t === 'arg') { const nm = this.asm && this.asm.rotuloDe.get(v); interp = `<span class="table-mut">↳ endereço ${hx(v)}${nm ? ' · ' + esc(nm) : ''}</span>`; operando = false; }
+        else { const ins = decodifica(v); interp = ins ? `<span class="mn">${ins.m}</span>` : `<span class="table-mut">?? (NOP)</span>`; operando = !!(ins && ins.arg); }
+        const cl = (a === pcAlvo ? 'pc ' : '') + (this.cpu.escritos.has(a) ? 'wr' : '');
+        const lab = this.asm && this.asm.rotuloDe.get(a);
+        html += `<tr data-a="${a}" class="${cl}"><td>${hx(a)}${lab ? ` <span class="table-mut">${esc(lab)}</span>` : ''}</td><td>${this.fmtVal(v)}</td><td class="table-mut">${bin8e(v)}</td><td>${interp}</td></tr>`;
+      }
+      $('lista').innerHTML = html + '</tbody>';
+    }
+    editarMem(a, alvo) {
+      if (this.rodando) this.pausar();
+      this.abrirCampo(alvo, this.fmtVal(this.cpu.mem[a]), (txt) => {
+        const v = this.lerValor(txt);
+        if (v === null) { this.toast(`Valor inválido: "${txt}". Use 25, -7, 1Ah, 0x1A, 0b1010 ou um mnemônico (LDA).`); return false; }
+        this.cpu.mem[a] = v; this.cache[a] = null; this.antes = null; this.pintar();
+        return true;
+      }, () => {
+        if (this.vis !== 'grade' || a >= 255) return null;
+        return this.celulas[a + 1];
+      }, (prox) => this.editarMem(a + 1, prox), `Posição ${hx(a)}`);
+    }
+    editarReg(r) {
+      if (this.rodando) this.pausar();
+      const el = r === 'ac' ? $('rACv') : $('rPCv');
+      this.abrirCampo(el, r === 'ac' ? String(sinal(this.cpu.ac)) : hxAsm(this.cpu.pc), (txt) => {
+        const v = this.lerValor(txt);
+        if (v === null) { this.toast('Valor inválido.'); return false; }
+        if (r === 'ac') { this.cpu.ac = v; this.cpu.nz(); } else { this.cpu.pc = v; this.cpu.t = 0; this.cpu.parado = false; }
+        this.antes = null; this.pintar(); return true;
+      }, null, null, r === 'ac' ? 'Acumulador' : 'Contador de programa');
+    }
+    abrirCampo(alvo, valor, salvar, proximoEl, editarProximo, rotulo) {
+      const wrap = alvo.closest('.memwrap') || document.body;
+      const inp = document.createElement('input');
+      inp.className = 'cellin'; inp.value = valor; inp.setAttribute('aria-label', rotulo || 'valor');
+      inp.inputMode = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'characters');
+      const rA = alvo.getBoundingClientRect(), rW = wrap.getBoundingClientRect();
+      const w = Math.max(rA.width + 24, 72), h = Math.max(rA.height + 6, 30);
+      if (wrap === document.body) { inp.style.position = 'fixed'; inp.style.left = (rA.left + rA.width / 2 - w / 2) + 'px'; inp.style.top = (rA.top + rA.height / 2 - h / 2) + 'px'; }
+      else { inp.style.left = (rA.left - rW.left + wrap.scrollLeft + rA.width / 2 - w / 2) + 'px'; inp.style.top = (rA.top - rW.top + wrap.scrollTop + rA.height / 2 - h / 2) + 'px'; }
+      inp.style.width = w + 'px'; inp.style.height = h + 'px';
+      wrap.appendChild(inp); inp.focus(); inp.select();
+      let feito = false;
+      const fechar = (ok, avancar) => {
+        if (feito) return; feito = true;
+        const txt = inp.value.trim(); inp.remove();
+        if (ok && txt !== '' && txt !== valor) { if (!salvar(txt)) return; }
+        if (avancar && proximoEl) { const p = proximoEl(); if (p) editarProximo(p); }
+      };
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); fechar(true, true); }
+        else if (e.key === 'Escape') { e.preventDefault(); fechar(false); }
+        else if (e.key === 'Tab') { e.preventDefault(); fechar(true, true); }
+      });
+      inp.addEventListener('blur', () => fechar(true, false));
+    }
+    lerValor(txt) {
+      const t = txt.trim().replace('−', '-'); if (!t) return null;
+      const ins = POR_NOME.get(t.toUpperCase()); if (ins) return ins.cod << 4;
+      const m = /^([+-]?)\s*(.+)$/.exec(t); const v = numero(m[2]);
+      if (v === null) return null;
+      const r = m[1] === '-' ? -v : v;
+      if (r < -128 || r > 255) return null;
+      return r & 255;
+    }
+    trocarFmt(f) { this.fmt = f; store.set('fmt', f); document.querySelectorAll('#segFmt button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f))); this.cache = []; if (this.cpu) this.pintar(); }
+    trocarVis(v) { this.vis = v; document.querySelectorAll('#segVis button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); $('grade').hidden = v !== 'grade'; $('lista').hidden = v !== 'lista'; this.cache = []; this.pintar(); }
+
+    // ------------------------------------------------------------ abas
+    trocarAba(t) {
+      this.aba = t; store.set('aba', t);
+      document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === t)));
+      document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + t));
+      if (t === 'rastro') { this.rastroPintado = 0; $('rastro').innerHTML = ''; this.pintarRastro(); }
+    }
+    montarListagem() {
+      const r = this.asm; if (!r) return;
+      if (!r.listagem.length) { $('listagem').innerHTML = '<div class="vazio">Nada foi gerado.</div>'; return; }
+      $('listagem').innerHTML = '<table><thead><tr><th>End.</th><th>Bytes</th><th>Linha</th><th>Código-fonte</th></tr></thead><tbody>' +
+        r.listagem.map((it) => `<tr><td class="m">${hx(it.end)}</td><td class="m">${it.bytes.length > 8 ? it.bytes.slice(0, 8).map(h2).join(' ') + ' …' : it.bytes.map(h2).join(' ')}</td><td class="m">${it.n}</td><td class="m">${colorir(r.linhas[it.n - 1].trim())}</td></tr>`).join('') + '</tbody></table>';
+    }
+    montarSimbolos() {
+      const r = this.asm; if (!r) return;
+      const lista = [...r.sim.values()].sort((a, b) => a.valor - b.valor);
+      $('simbolos').innerHTML = lista.length ? '<table><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Decimal</th><th>Linha</th></tr></thead><tbody>' +
+        lista.map((s) => `<tr><td class="m"><b>${esc(s.nome)}</b></td><td>${s.tipo}</td><td class="m">${s.valor >= 0 && s.valor < 256 ? hx(s.valor) : s.valor}</td><td class="m">${s.valor}</td><td class="m">${s.linha}</td></tr>`).join('') + '</tbody></table>'
+        : '<div class="vazio">O programa não define rótulos nem constantes.</div>';
+    }
+    montarReferencia() {
+      const seqTxt = (i) => { const ex = i.m === 'JN' || i.m === 'JZ' ? execucao(i.cod << 4, true, true) : execucao(i.cod << 4, false, false); return ex.map((o, k) => `t${k + 3}: ${o.rt}`).join('<br>') + (i.m === 'JN' ? '<br><i>se N = 0: t3: PC ← PC + 1</i>' : i.m === 'JZ' ? '<br><i>se Z = 0: t3: PC ← PC + 1</i>' : ''); };
+      $('referencia').innerHTML = `<h3>As 11 instruções</h3>
+        <table><thead><tr><th>Código</th><th>Hex</th><th>Dec</th><th>Instrução</th><th>Efeito</th><th>N, Z</th><th>Bytes</th></tr></thead><tbody>${INSTR.map((i) => `<tr><td class="m">${i.cod.toString(2).padStart(4, '0')}</td><td class="m">${h2(i.cod << 4)}h</td><td class="m">${i.cod << 4}</td><td class="mn">${i.m}${i.arg ? ' end' : ''}</td><td>${i.rt}<br><small style="color:var(--mut)">${i.txt}</small></td><td>${i.nz ? 'atualiza' : '—'}</td><td>${i.arg ? 2 : 1}</td></tr>`).join('')}</tbody></table>
+        <p style="color:var(--mut);font-size:13px">Só os 4 bits altos do byte definem a instrução (os 4 baixos são ignorados). Os códigos 0111, 1011, 1100, 1101 e 1110 não são usados e se comportam como NOP.</p>
+        <h3>Ciclo de instrução (microciclos)</h3>
+        <p>Toda instrução começa pela <b>busca</b>: <code>t0: REM ← PC</code> · <code>t1: Read; PC ← PC + 1</code> · <code>t2: RI ← RDM</code>. Depois de decodificar o RI, a unidade de controle executa:</p>
+        <table><thead><tr><th>Instrução</th><th>Execução</th></tr></thead><tbody>${INSTR.map((i) => `<tr><td class="mn">${i.m}</td><td class="m" style="font-size:12.5px">${seqTxt(i)}</td></tr>`).join('')}</tbody></table>
+        <h3>Registradores</h3>
+        <ul><li><b>AC</b> (8 bits): acumulador, o único registrador de trabalho.</li><li><b>PC</b> (8 bits): endereço da próxima busca; é incrementado <i>durante</i> a busca.</li><li><b>REM</b> e <b>RDM</b>: endereço e dado da memória. <b>RI</b>: código da instrução em execução.</li><li><b>N</b> e <b>Z</b>: negativo e zero, atualizados por LDA, ADD, OR, AND e NOT.</li></ul>`;
+    }
+
+    // ------------------------------------------------------------ exemplos e arquivos
+    carregarExemplo(id) {
+      this.pausar();
+      if (this.exemplo === 'meu') store.set('meu', this.ed.texto());
+      this.exemplo = id; store.set('exemplo', id);
+      if (id === 'meu') { this.ed.definir(store.get('meu', MODELO)); this.toast('Seu programa foi restaurado.'); }
+      else { this.ed.definir(EXEMPLOS.find((e) => e.id === id).src); this.toast('Exemplo carregado. Seu programa continua em "Meu programa".'); }
+      store.set('fonte', this.ed.texto());
+      this.montar(true);
+    }
+    acaoArquivo(a) {
+      if (a === 'novo') { if (this.exemplo === 'meu') store.set('meu', this.ed.texto()); this.exemplo = 'meu'; $('exemplos').value = 'meu'; store.set('exemplo', 'meu'); this.ed.definir(MODELO); store.set('fonte', MODELO); store.set('meu', MODELO); this.montar(true); this.ed.ta.focus(); }
+      else if (a === 'abrir') $('arquivo').click();
+      else if (a === 'baixar-asm') this.baixar(this.ed.texto(), 'programa.asm', 'text/plain');
+      else if (a === 'baixar-mem') this.baixar(this.arquivoMem(), 'programa.mem', 'application/octet-stream');
+      else if (a === 'hexmem') { $('hexTxt').value = this.hexmem(); $('dlgHex').showModal(); }
+      else if (a === 'copiar') this.copiar(this.ed.texto(), 'Código copiado.');
+      else if (a === 'zerar') { this.pausar(); this.cpu.mem.fill(0); this.cpu.reiniciar(); this.limparRastro(); this.cache = []; this.sujo = true; this.pintar(); this.toast('Memória zerada. Monte de novo para recarregar o programa.'); }
+    }
+    arquivoMem() {
+      const b = new Uint8Array(4 + 512); b.set([0x03, 0x4E, 0x44, 0x52]);
+      for (let i = 0; i < 256; i++) b[4 + 2 * i] = this.cpu.mem[i];
+      return b;
+    }
+    hexmem() {
+      let s = '034e4452';
+      for (let i = 0; i < 256; i++) { s += h2(this.cpu.mem[i]).toLowerCase() + '00'; if (i % 15 === 12) s += '\n'; }
+      return s;
+    }
+    lerHexmem(txt) {
+      const t = txt.replace(/\s+/g, '').toLowerCase();
+      if (!/^[0-9a-f]*$/.test(t)) { this.toast('O texto hexmem só pode ter dígitos hexadecimais.'); return false; }
+      if (t.slice(0, 8) !== '034e4452') { this.toast('Cabeçalho incorreto: o texto deve começar com 034e4452.'); return false; }
+      const mem = new Uint8Array(256);
+      for (let i = 0, p = 8; i < 256 && p + 2 <= t.length; i++, p += 4) mem[i] = parseInt(t.substr(p, 2), 16);
+      this.carregarMemoria(mem, 'texto hexmem'); return true;
+    }
+    carregarMemoria(mem, origem) {
+      this.pausar();
+      if (this.exemplo === 'meu') store.set('meu', this.ed.texto());
+      this.exemplo = 'meu'; $('exemplos').value = 'meu'; store.set('exemplo', 'meu');
+      this.ed.definir(desmontar(mem, origem)); store.set('fonte', this.ed.texto());
+      this.montar(true); this.toast(`Memória carregada de ${origem}. O código ao lado foi gerado a partir dela.`);
+    }
+    abrirArquivo(f) {
+      const rd = new FileReader();
+      rd.onload = () => {
+        const b = new Uint8Array(rd.result);
+        if (b.length >= 4 && b[0] === 0x03 && b[1] === 0x4E && b[2] === 0x44 && b[3] === 0x52) {
+          const mem = new Uint8Array(256);
+          if (b.length >= 4 + 512) for (let i = 0; i < 256; i++) mem[i] = b[4 + 2 * i];
+          else for (let i = 0; i < 256 && 4 + i < b.length; i++) mem[i] = b[4 + i];
+          this.carregarMemoria(mem, f.name); return;
+        }
+        if (/\.mem$/i.test(f.name)) { this.toast('Este .mem não tem o cabeçalho do Neander (03 4E 44 52).'); return; }
+        const txt = new TextDecoder().decode(b);
+        if (/^\s*034e4452/i.test(txt)) { this.lerHexmem(txt); return; }
+        if (this.exemplo === 'meu') store.set('meu', this.ed.texto());
+        this.exemplo = 'meu'; $('exemplos').value = 'meu'; store.set('exemplo', 'meu');
+        this.ed.definir(txt); store.set('fonte', txt); this.montar(true); this.toast('Arquivo aberto: ' + f.name);
+      };
+      rd.readAsArrayBuffer(f);
+    }
+    baixar(dados, nome, tipo) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dados], { type: tipo })); a.download = nome;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      this.toast(`Arquivo ${nome} gerado.`);
+    }
+    copiar(txt, msg) {
+      const plano = () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* sem suporte */ } t.remove(); this.toast(ok ? msg : 'Não consegui copiar: selecione o texto e use Ctrl+C.'); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => this.toast(msg), plano); else plano();
+    }
+    toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(this.tToast); this.tToast = setTimeout(() => t.classList.remove('on'), 3200); }
+  }
+
+  // Exposto para depuração no console e para os testes automáticos.
+  window.NeanderIFRS = { montar, desmontar, Neander, decodifica, INSTR, EXEMPLOS };
+  document.addEventListener('DOMContentLoaded', () => { window.app = new App(); });
+})();
+</script>
+</body>
+</html>
