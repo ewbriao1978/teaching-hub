@@ -80,37 +80,76 @@ td.m{font-family:var(--mono)}td.mn{font:700 13px var(--mono);color:#8be9fd}
 .drop{outline:3px dashed var(--acc);outline-offset:-6px}
 .voltar{color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:5px 11px;background:var(--panel2);white-space:nowrap}.voltar:hover{color:var(--txt);border-color:var(--acc)}
 .credito{flex:none;padding:3px 12px;font-size:11.5px;color:var(--dim);text-align:center;border-top:1px solid var(--line);background:var(--panel)}.credito a{color:inherit}.credito a:hover{color:var(--acc)}
-@media(max-width:980px){body{overflow:auto}main{grid-template-columns:1fr}.editor{min-height:340px}#screen{width:320px;height:240px}}
+.hd{display:contents}.mob{display:none}
+/* ---------- telas estreitas (tablet em pé e celular) ---------- */
+@media(max-width:980px){
+html,body{height:auto}body{overflow:visible;min-height:100%}
+header{display:contents}
+.hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--panel)}
+.hd-id{order:-4;padding-top:8px}.hd-ex{order:-3}.hd-opts{order:-2}
+.hd-run{order:-1;position:sticky;top:0;z-index:6;border-bottom:1px solid var(--line);box-shadow:0 6px 14px #0008;flex-wrap:nowrap;padding:8px 10px}
+.hd-run button{flex:1 1 0;min-width:0;padding:9px 4px;overflow:hidden;text-overflow:ellipsis}
+.hd-ex select{flex:1;max-width:none}.hd .sep,.hd-opts .grow{display:none}.hd-opts{gap:10px}
+.hd-opts button{padding:7px 12px}
+main{flex:none;display:flex;flex-direction:column;padding:8px}
+.col{display:contents}
+.card{flex:none!important;min-height:0!important}
+.c-prog{order:1;scroll-margin-top:64px}.c-tela{order:2}.c-cpu{order:3}.c-con{order:4}.c-tabs{order:5}
+.mob{display:inline-block}
+.editor{flex:none;height:clamp(300px,58svh,760px);resize:vertical;overflow:hidden}
+body.ed-max .editor{height:calc(100svh - 175px)}
+.gutter{width:44px}
+.probs{max-height:120px}
+.c-tabs .pane{max-height:60svh}.c-tabs .pane.on{display:block}
+.screenrow{justify-content:center;align-items:center;gap:14px}
+.screenwrap{flex:1 1 300px;max-width:480px}
+#screen{width:100%;height:auto;aspect-ratio:4/3}
+.pad{grid-template-columns:repeat(3,52px);grid-auto-rows:52px;gap:6px}.pad button{font-size:20px}.pad .ab button{height:52px}
+.console{min-height:140px;max-height:40svh}
+.credito{order:9}
+}
+@media(max-width:560px){
+.card>h2 .hint,.statusline .keys,.hd-id small,.hd-opts .lbl{display:none}
+.regs{grid-template-columns:repeat(2,1fr)}.hd-opts{justify-content:space-between}
+.tabs .tab{padding:9px 12px}
+}
+/* dispositivos de toque: alvos maiores, sem dicas de teclado/mouse e sem zoom automático do iOS ao focar */
+@media(hover:none) and (pointer:coarse){
+.screenhint,.statusline .keys{display:none}
+.editor,.conin input,.memctl input[type=text],.refsearch{font-size:16px}
+:root{--lh:24px}
+.gl{padding-right:8px}
+}
 </style>
 </head>
 <body>
 <header>
-  <a class="voltar" href="../../disciplina.html?d=orgcomp" title="Voltar à página anterior" onclick="try{if(new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return false}}catch(e){}">← Voltar</a>
-  <h1>LUMA<span>-16</span><small>emulador didático · IFRS</small></h1>
-  <select id="examples" title="Exemplos prontos"></select>
-  <div class="sep"></div>
-  <button id="btnAssemble" class="primary" title="F9 — traduz o assembly para código de máquina">⚙ Montar</button>
+  <div class="hd hd-id"><a class="voltar" href="../../disciplina.html?d=orgcomp" title="Voltar à página anterior" onclick="try{if(new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return false}}catch(e){}">← Voltar</a>
+  <h1>LUMA<span>-16</span><small>emulador didático · IFRS</small></h1></div>
+  <div class="hd hd-ex"><select id="examples" title="Exemplos prontos" aria-label="Exemplos prontos"></select>
+  <div class="sep"></div></div>
+  <div class="hd hd-run"><button id="btnAssemble" class="primary" title="F9 — traduz o assembly para código de máquina">⚙ Montar</button>
   <button id="btnRun" class="go" title="F5">▶ Executar</button>
   <button id="btnStep" title="F10 — executa uma única instrução">⏭ Passo</button>
-  <button id="btnReset" title="volta ao início do programa">⟲ Reiniciar</button>
-  <label class="speed">velocidade
+  <button id="btnReset" title="volta ao início do programa">⟲ Reiniciar</button></div>
+  <div class="hd hd-opts"><label class="speed"><span class="lbl">velocidade</span>
     <select id="speed" title="instruções por segundo"><option value="1">1 inst/s</option><option value="5">5 inst/s</option><option value="50">50 inst/s</option><option value="1000">1.000 inst/s</option><option value="0" selected>máxima</option></select></label>
   <span class="grow"></span>
   <label class="speed"><input type="checkbox" id="mute"> mudo</label>
-  <button id="btnOpen" title="abrir um arquivo .asm (ou arraste para o editor)">📂 Abrir</button>
-  <button id="btnSave" title="baixar como programa.asm">💾 Baixar</button>
-  <button id="btnCopy" title="copiar o código">📋 Copiar</button>
-  <input type="file" id="file" accept=".asm,.txt,text/plain" hidden>
+  <button id="btnOpen" title="abrir um arquivo .asm (ou arraste para o editor)" aria-label="Abrir arquivo">📂<span class="lbl"> Abrir</span></button>
+  <button id="btnSave" title="baixar como programa.asm" aria-label="Baixar programa">💾<span class="lbl"> Baixar</span></button>
+  <button id="btnCopy" title="copiar o código" aria-label="Copiar código">📋<span class="lbl"> Copiar</span></button>
+  <input type="file" id="file" accept=".asm,.txt,text/plain" hidden></div>
 </header>
 <main>
   <div class="col">
-    <section class="card" style="flex:1.25">
-      <h2>Programa <span id="dirty" style="color:var(--warn);text-transform:none;letter-spacing:0;font-weight:400"></span><span class="grow"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">clique no número da linha = ponto de parada</span></h2>
+    <section class="card c-prog" style="flex:1.25">
+      <h2>Programa <span id="dirty" style="color:var(--warn);text-transform:none;letter-spacing:0;font-weight:400"></span><span class="grow"></span><span class="hint" style="text-transform:none;letter-spacing:0;font-weight:400">clique no número da linha = ponto de parada</span><button id="btnGrow" class="mob" type="button" aria-pressed="false" title="aumentar ou reduzir a área do editor">⤢ Ampliar</button></h2>
       <div class="editor" id="editorBox"><div class="gutter" id="gutter"></div><div class="code"><div class="hl" id="hl"></div><textarea class="ta" id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
       <div class="probs" id="probs"></div>
-      <div class="statusline"><span id="statline"></span><span>F9 montar · F5 executar · F10 passo</span></div>
+      <div class="statusline"><span id="statline"></span><span class="keys">F9 montar · F5 executar · F10 passo</span></div>
     </section>
-    <section class="card bottom" style="flex:1">
+    <section class="card bottom c-tabs" style="flex:1">
       <div class="tabs">
         <button class="tab" data-t="inst">Instrução</button><button class="tab" data-t="mem">Memória</button><button class="tab" data-t="list">Listagem</button><button class="tab" data-t="sym">Símbolos</button><button class="tab" data-t="ref">Referência</button><button class="tab" data-t="help">Ajuda</button>
       </div>
@@ -146,15 +185,15 @@ vars:   .space 4                ; reserva 4 palavras</pre>
     </section>
   </div>
   <div class="col">
-    <section class="card">
+    <section class="card c-tela">
       <h2>Tela 64×48 · 16 cores <span class="grow"></span><span class="badge b-idle" id="badge">sem programa</span></h2>
       <div class="screenrow">
         <div class="screenwrap"><canvas id="screen" tabindex="0" aria-label="Tela do LUMA-16"></canvas><div class="screenhint">clique na tela para jogar com o teclado</div></div>
         <div class="pad" id="pad"><span></span><button data-m="1" aria-label="cima">▲</button><span></span><button data-m="4" aria-label="esquerda">◀</button><button data-m="2" aria-label="baixo">▼</button><button data-m="8" aria-label="direita">▶</button><div class="ab"><button data-m="16">A</button><button data-m="32">B</button></div></div>
       </div>
     </section>
-    <section class="card"><h2>CPU</h2><div id="regs"></div></section>
-    <section class="card" style="flex:1;min-height:150px"><h2>Console <span class="grow"></span><button id="btnClear">limpar</button></h2><pre class="console" id="conout"></pre><div class="conin" id="coninWrap"><input id="conin" placeholder="entrada para SYS_LER_INT (Enter envia)" autocomplete="off" spellcheck="false"></div></section>
+    <section class="card c-cpu"><h2>CPU</h2><div id="regs"></div></section>
+    <section class="card c-con" style="flex:1;min-height:150px"><h2>Console <span class="grow"></span><button id="btnClear">limpar</button></h2><pre class="console" id="conout"></pre><div class="conin" id="coninWrap"><input id="conin" placeholder="entrada para SYS_LER_INT (Enter envia)" autocomplete="off" spellcheck="false"></div></section>
   </div>
 </main>
 <footer class="credito">Desenvolvido por Dr. Eduardo Wenzel Brião · <a href="mailto:eduardo.briao@riogrande.ifrs.edu.br">eduardo.briao@riogrande.ifrs.edu.br</a></footer>
@@ -1828,7 +1867,7 @@ globalThis.LUMA.EXAMPLES = [{"id":"01_ola_mundo","title":"01 · Olá, mundo (con
 
     /** Rola o editor para a linha ficar visível. */
     reveal(n, select) {
-      const lh = 20; const top = (n - 1) * lh; const h = this.ta.clientHeight;
+      const lh = parseFloat(getComputedStyle(this.ta).lineHeight) || 20; const top = (n - 1) * lh; const h = this.ta.clientHeight;
       if (top < this.ta.scrollTop + lh || top > this.ta.scrollTop + h - 3 * lh) this.ta.scrollTop = Math.max(0, top - h / 3);
       if (select) { const lines = this.ta.value.split('\n'); let s = 0; for (let i = 0; i < n - 1; i++) s += lines[i].length + 1; this.ta.focus(); this.ta.setSelectionRange(s, s + (lines[n - 1] || '').length); }
     }
@@ -2321,7 +2360,16 @@ globalThis.LUMA.EXAMPLES = [{"id":"01_ola_mundo","title":"01 · Olá, mundo (con
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => { global.app = new App(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    global.app = new App();
+    // Celular: "Ampliar" deixa o editor quase do tamanho da tela (a barra Montar/Executar continua fixa no topo).
+    const grow = $('btnGrow');
+    grow.addEventListener('click', () => {
+      const on = document.body.classList.toggle('ed-max');
+      grow.setAttribute('aria-pressed', String(on)); grow.textContent = on ? '⤡ Reduzir' : '⤢ Ampliar';
+      $('editorBox').style.height = ''; $('editorBox').closest('.card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  });
 })(globalThis);
 </script>
 </body>
