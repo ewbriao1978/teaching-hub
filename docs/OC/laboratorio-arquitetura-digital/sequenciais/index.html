@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuitos Sequenciais — Laboratório de Arquitetura Digital</title>
+<meta name="description" content="Latches, flip-flops, registradores e contadores com clock interativo, visão interna e diagrama temporal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131c26'/%3E%3Cpath d='M8 9h7a7 7 0 0 1 0 14H8z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='16' r='2.4' fill='%23ff9a4d'/%3E%3C/svg%3E">
+<script>/* tema e fonte antes do primeiro desenho, para a página não piscar */
+(function (r) { var t, e; try { t = localStorage.getItem('lad.tema'); e = localStorage.getItem('lad.escala'); } catch (_) {}
+  if (!t && window.matchMedia && matchMedia('(prefers-contrast: more)').matches) t = 'contraste';
+  r.dataset.tema = t || 'claro'; if (+e) r.style.setProperty('--escala', e);
+  if (/[?&]embed=1/.test(location.search)) r.dataset.embed = ''; })(document.documentElement);</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="botao" href="../index.html" aria-label="Voltar ao início do laboratório">←<span class="so-largo"> Início</span></a>
+  <svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="var(--tinta)"/><path d="M8 9h7a7 7 0 0 1 0 14H8z" fill="none" stroke="var(--painel)" stroke-width="2.5"/><circle cx="25" cy="16" r="2.4" fill="var(--painel)"/></svg>
+  <div class="titulo"><strong>Circuitos Sequenciais</strong><small>Laboratório de Arquitetura Digital</small></div>
+  <button id="abrir-ajustes" aria-expanded="false" aria-controls="ajustes">Aparência</button>
+  <div class="ajustes" id="ajustes" role="group" aria-label="Aparência">
+    <div class="grupo">
+      <button id="fonte-menos" aria-label="Diminuir fonte" title="Diminuir fonte">A−</button>
+      <button id="fonte-padrao" title="Restaurar tamanho padrão">100%</button>
+      <button id="fonte-mais" aria-label="Aumentar fonte" title="Aumentar fonte">A+</button>
+    </div>
+    <select id="tema" aria-label="Tema"><option value="claro">Tema claro</option><option value="escuro">Tema escuro</option><option value="contraste">Alto contraste</option></select>
+    <button id="apresentar" class="primario" title="Tecla P">Apresentar</button>
+  </div>
+</header>
+<main id="conteudo" tabindex="-1"><div class="bancada">
+  <nav class="menu" aria-label="Componentes">
+    <div id="menu-itens"></div>
+    <label class="escolha"><span>Componente</span><select id="menu-lista"></select></label>
+  </nav>
+  <section class="painel palco" aria-label="Circuito">
+    <header>
+      <h1 id="nome"></h1>
+      <span class="expressao" id="expressao" role="img"></span>
+      <div class="grupo abas" id="abas" role="tablist" aria-label="Visão do circuito">
+        <button role="tab" id="aba-simbolo" data-visao="simbolo" aria-controls="quadro">Símbolo</button>
+        <button role="tab" id="aba-dentro" data-visao="dentro" aria-controls="quadro">Por dentro</button>
+      </div>
+      <div class="grupo tamanhos" id="tamanhos" role="group" aria-label="Quantidade de bits"></div>
+      <select id="opcao"></select>
+    </header>
+    <div class="comandos" role="group" aria-label="Clock">
+      <button id="iniciar" class="primario" data-clock>▶ Iniciar</button>
+      <button id="borda" data-clock title="Tecla C">Uma borda</button>
+      <button id="pulso" data-clock title="Subida e descida">Um pulso</button>
+      <select id="frequencia" data-clock aria-label="Frequência do clock"><option value="0.5">0,5 Hz</option><option value="1" selected>1 Hz</option><option value="2">2 Hz</option><option value="4">4 Hz</option></select>
+      <button id="soltar"></button>
+      <button id="realimentacao">Ver realimentação</button>
+      <button id="reiniciar">Reiniciar</button>
+      <span class="pulsos" data-clock>Pulsos: <b id="pulsos">0</b></span>
+      <button id="sair-apresentacao" aria-label="Sair da apresentação" title="Esc">✕ Sair</button>
+    </div>
+    <div class="tarefa" id="tarefa" hidden>
+      <p><strong id="tarefa-numero"></strong> <span id="tarefa-pedido"></span><small id="tarefa-retorno"></small></p>
+      <button id="tarefa-seguir" class="primario">Próxima tarefa</button>
+      <button id="tarefa-encerrar">Encerrar</button>
+    </div>
+    <div class="centro">
+    <div id="zoom"></div>
+    <div class="quadro" id="quadro" role="tabpanel"></div>
+    <div class="leitura">
+      <p id="leitura" aria-live="polite"></p>
+      <p class="dica">Clique nas entradas<span id="dica-blocos"></span>.<span class="teclas" id="dica-teclas"></span></p>
+    </div>
+    </div>
+    <div class="faixa-tempo">
+      <h2>Diagrama temporal</h2>
+      <p class="legenda-tempo"><span id="legenda-borda"></span><span id="legenda-latch"><i></i> CK = 1: latch aberto</span></p>
+      <div id="zoom-tempo"></div>
+      <div id="tempo"></div>
+    </div>
+  </section>
+  <div class="lateral">
+    <section class="painel">
+      <h2>Estado armazenado</h2>
+      <dl class="estado"><div><dt>Antes</dt><dd id="estado-antes"></dd></div><div aria-hidden="true">→</div><div><dt>Agora</dt><dd id="estado-agora"></dd></div></dl>
+    </section>
+    <section class="painel">
+      <h2 id="titulo-tabela"></h2>
+      <div class="caixa-tabela" id="caixa-tabela" tabindex="-1"><table class="tabela" id="tabela"></table></div>
+      <div id="bloco-excitacao">
+        <h2>Tabela de excitação</h2>
+        <p class="nota">Que entradas levam Q de Qa a Qf?</p>
+        <table class="tabela" id="excitacao"></table>
+      </div>
+      <p class="nota" id="nota-tabela"></p>
+    </section>
+    <section class="painel desafio">
+      <h2>Desafio</h2>
+      <ol id="desafio-passos"></ol>
+      <p class="retorno" id="desafio-retorno" aria-live="polite"></p>
+      <button id="desafio-botao" class="primario"></button>
+    </section>
+  </div>
+</div>
+<details class="painel modelo">
+  <summary>O que esta simulação mostra, e o que ela simplifica</summary>
+  <dl>
+    <div><dt>Latch e flip-flop</dt><dd>Aqui, latch é o circuito sensível a nível e flip-flop é o sensível a borda. Alguns textos chamam os dois de flip-flop.</dd></div>
+    <div><dt>Estado inicial</dt><dd>A simulação começa com Q = 0. Em um circuito real, o valor ao ligar é imprevisível, e por isso existe a entrada Limpa.</dd></div>
+    <div><dt>Tempo</dt><dd>No diagrama temporal, cada coluna é um acontecimento, e não um intervalo fixo. Todas as portas têm o mesmo atraso, e não há tempos de preparação e de retenção.</dd></div>
+    <div><dt>Valor X</dt><dd>Significa “não dá para saber se é 0 ou 1”. No circuito real, o latch acaba caindo para um dos lados.</dd></div>
+  </dl>
+</details>
+<div class="painel ficha" id="ficha" style="margin-top:.75rem"></div>
+<nav class="vizinhos" id="vizinhos" aria-label="Componente anterior e próximo"></nav>
+</main>
+<footer class="rodape"><strong>Laboratório de Arquitetura Digital</strong> · Desenvolvido para fins educacionais.<br>Professor Dr. Eduardo Wenzel Brião — IFRS Campus Rio Grande.</footer>
+<script src="app.js"></script>
+</body>
+</html>

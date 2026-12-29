@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuitos Combinacionais — Laboratório de Arquitetura Digital</title>
+<meta name="description" content="Portas lógicas por fora e por dentro: entradas interativas, tabela-verdade e transistores CMOS.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131c26'/%3E%3Cpath d='M8 9h7a7 7 0 0 1 0 14H8z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='16' r='2.4' fill='%23ff9a4d'/%3E%3C/svg%3E">
+<script>/* tema e fonte antes do primeiro desenho, para a página não piscar */
+(function (r) { var t, e; try { t = localStorage.getItem('lad.tema'); e = localStorage.getItem('lad.escala'); } catch (_) {}
+  if (!t && window.matchMedia && matchMedia('(prefers-contrast: more)').matches) t = 'contraste';
+  r.dataset.tema = t || 'claro'; if (+e) r.style.setProperty('--escala', e);
+  if (/[?&]embed=1/.test(location.search)) r.dataset.embed = ''; })(document.documentElement);</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="botao" href="../index.html" aria-label="Voltar ao início do laboratório">←<span class="so-largo"> Início</span></a>
+  <svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="var(--tinta)"/><path d="M8 9h7a7 7 0 0 1 0 14H8z" fill="none" stroke="var(--painel)" stroke-width="2.5"/><circle cx="25" cy="16" r="2.4" fill="var(--painel)"/></svg>
+  <div class="titulo"><strong>Circuitos Combinacionais</strong><small>Laboratório de Arquitetura Digital</small></div>
+  <button id="abrir-ajustes" aria-expanded="false" aria-controls="ajustes">Aparência</button>
+  <div class="ajustes" id="ajustes" role="group" aria-label="Aparência">
+    <div class="grupo">
+      <button id="fonte-menos" aria-label="Diminuir fonte" title="Diminuir fonte">A−</button>
+      <button id="fonte-padrao" title="Restaurar tamanho padrão">100%</button>
+      <button id="fonte-mais" aria-label="Aumentar fonte" title="Aumentar fonte">A+</button>
+    </div>
+    <select id="tema" aria-label="Tema"><option value="claro">Tema claro</option><option value="escuro">Tema escuro</option><option value="contraste">Alto contraste</option></select>
+    <button id="apresentar" class="primario" title="Tecla P">Apresentar</button>
+  </div>
+</header>
+<main id="conteudo" tabindex="-1">
+<div class="bancada">
+  <nav class="menu" aria-label="Componentes">
+    <div id="menu-itens"></div>
+    <label class="escolha"><span>Componente</span><select id="menu-lista"></select></label>
+  </nav>
+  <section class="painel palco" aria-label="Circuito">
+    <header>
+      <h1 id="nome"></h1>
+      <span class="expressao" id="expressao" role="img"></span>
+      <div class="grupo abas" id="abas" role="tablist" aria-label="Visão do circuito">
+        <button role="tab" id="aba-porta" data-visao="porta" aria-controls="quadro">Porta lógica</button>
+        <button role="tab" id="aba-transistores" data-visao="transistores" aria-controls="quadro">Por dentro do circuito</button>
+      </div>
+      <div class="grupo tamanhos" id="tamanhos" role="group" aria-label="Quantidade de bits"></div>
+      <button id="sair-apresentacao" aria-label="Sair da apresentação" title="Esc">✕ Sair</button>
+    </header>
+    <div class="tarefa" id="tarefa" hidden>
+      <p><strong id="tarefa-numero"></strong> <span id="tarefa-pedido"></span><small id="tarefa-retorno"></small></p>
+      <button id="tarefa-seguir" class="primario">Próxima tarefa</button>
+      <button id="tarefa-encerrar">Encerrar</button>
+    </div>
+    <div class="centro">
+    <div id="zoom"></div>
+    <div class="quadro" id="quadro" role="tabpanel"></div>
+    <div class="leitura">
+      <p id="leitura" aria-live="polite"></p>
+      <p class="dica">Clique nas entradas<span id="dica-blocos"></span>.<span class="teclas" id="dica-teclas"></span></p>
+    </div>
+    </div>
+  </section>
+  <div class="lateral">
+    <section class="painel">
+      <h2><span data-so="porta">Tabela-verdade</span><span data-so="transistores">Tabela-verdade e transistores</span></h2>
+      <div class="caixa-tabela" id="caixa-tabela" tabindex="-1"><table class="tabela" id="tabela"></table></div>
+      <ul class="legenda">
+        <li><svg viewBox="0 0 36 10" aria-hidden="true"><path class="fio" data-v="1" d="M4 5H32"/></svg> nível 1</li>
+        <li><svg viewBox="0 0 36 10" aria-hidden="true"><path class="fio" data-v="0" d="M4 5H32"/></svg> nível 0</li>
+        <li data-so="transistores"><svg viewBox="0 0 36 10" aria-hidden="true"><path class="fio" data-v="Z" d="M4 5H32"/></svg> sem ligação (flutuando)</li>
+      </ul>
+    </section>
+    <section class="painel desafio">
+      <h2>Desafio</h2>
+      <ol id="desafio-passos"></ol>
+      <p class="retorno" id="desafio-retorno" aria-live="polite"></p>
+      <button id="desafio-botao" class="primario"></button>
+    </section>
+  </div>
+</div>
+<details class="painel modelo" id="modelo">
+  <summary>O que este desenho mostra, e o que ele simplifica</summary>
+  <dl>
+    <div><dt>Modelo lógico</dt><dd>Só existem os valores 0 e 1. É o que a tabela-verdade descreve.</dd></div>
+    <div><dt>Modelo de condução</dt><dd>Cada transistor é uma chave: o N fecha com 1 na porta; o P, com 0. O valor de S é calculado pelos caminhos fechados até VDD ou GND.</dd></div>
+    <div><dt>Aproximações</dt><dd>Não há tensões, correntes nem atrasos reais. O traço colorido mostra ligação, não corrente: parado, um circuito CMOS quase não conduz corrente. O pulso aparece só quando a saída muda.</dd></div>
+  </dl>
+</details>
+<div class="painel ficha" id="ficha" style="margin-top:.75rem"></div>
+<nav class="vizinhos" id="vizinhos" aria-label="Componente anterior e próximo"></nav>
+</main>
+<footer class="rodape"><strong>Laboratório de Arquitetura Digital</strong> · Desenvolvido para fins educacionais.<br>Professor Dr. Eduardo Wenzel Brião — IFRS Campus Rio Grande.</footer>
+<script src="app.js"></script>
+</body>
+</html>

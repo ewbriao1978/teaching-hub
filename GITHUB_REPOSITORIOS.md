@@ -8,7 +8,8 @@ avaliação, portfólio, pesquisa ou desenvolvimento.
 - **Fonte:** API pública do GitHub (`/users/ewbriao1978/repos`, 2 páginas) + remotos
   dos clones locais em `/home/eduardo/sources`
 - **Total:** 138 repositórios públicos + 6 repositórios referenciados localmente que
-  não aparecem na listagem pública (ver §7)
+  não aparecem na listagem pública (ver §7). Criado depois do levantamento:
+  `SimuladorDeCircuitos` (ver §4, Organização de Computadores)
 - **Conta criada em:** 12/08/2016
 
 ---
@@ -83,7 +84,16 @@ saber onde está o exemplo canônico de cada disciplina.
 `TADS-organizacao_de_computadores` (todo o material em PDF).
 Complemento histórico: `BDIntegrado2023` não se aplica; para Assembly/Neander não
 há outro repositório — os materiais HTML próprios estão em `teaching-hub/docs/OC/`.
-Ferramentas no navegador, em ordem de complexidade: **Neander-IFRS** (`docs/OC/neander-ifrs.html`,
+**Primeiro contato do aluno: Laboratório de Arquitetura Digital** (`docs/OC/laboratorio-arquitetura-digital/`,
+desde 2026-12-29) — três simuladores (combinacionais, sequenciais e memória) e a trilha "Aprenda
+experimentando", com 13 missões da porta AND à memória. Portas em CMOS, somadores, latches, flip-flops,
+registradores, contadores, memória passo a passo, SRAM × DRAM; roteiros de aula com links prontos no
+guia do professor do repositório. Repositório:
+[SimuladorDeCircuitos](https://github.com/ewbriao1978/SimuladorDeCircuitos) (MIT), site próprio em
+https://ewbriao1978.github.io/SimuladorDeCircuitos/ (clone em
+`~/sources/javascript/laboratorio-arquitetura-digital`); a cópia do portal é gerada por
+`node tools/publicar-teaching-hub.mjs <caminho-do-portal>` naquele projeto.
+Demais ferramentas no navegador, em ordem de complexidade: **Neander-IFRS** (`docs/OC/neander-ifrs.html`,
 desde 2026-12-16) — simulador do Neander de Weber com as 11 instruções e os opcodes originais,
 montador (rótulos, `ORG`, `DB`, `DS`, `EQU`, atalho `90h: 1`), execução por instrução ou por
 microciclo com caminho de dados animado, memória editável, rastro no formato do traço de execução,

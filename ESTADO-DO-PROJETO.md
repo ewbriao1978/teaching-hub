@@ -1,6 +1,6 @@
 # Estado do projeto — ponto de retomada
 
-Documento de continuidade do **Teaching Hub**. Última atualização: **14/12/2026**.
+Documento de continuidade do **Teaching Hub**. Última atualização: **29/12/2026**.
 
 Leia este arquivo primeiro ao voltar ao projeto depois de um intervalo. O
 `README.md` explica *como usar e manter* o portal; este arquivo registra *em que
@@ -190,3 +190,4 @@ Resultados na última execução (07/12/2026):
 | 21/11/2026 | Repositório Git local inicializado (branch `main`) e commit inicial com os 41 arquivos. Sem remoto ainda. |
 | 06/12/2026 | Conteúdo demonstrativo substituído pelos materiais reais das cinco disciplinas e catálogo dos repositórios GitHub (`GITHUB_REPOSITORIOS.md`). |
 | 07/12/2026 | **Área Desenvolvimento Web**: as duas disciplinas de web passaram a compartilhar um acervo único (`data/areas.js`, `data/acervo-web.js`, `core/acervo.js`), com as páginas `area.html` e `compartilhados.html`. Removidas duas duplicações pré-existentes: um repositório listado duas vezes em Programação Móvel e um material de aula que estava também na Biblioteca Técnica. |
+| 29/12/2026 | **Laboratório de Arquitetura Digital** em Organização de Computadores: trilha de 13 missões e três simuladores (combinacionais, sequenciais e memória), no topo dos materiais, como primeiro contato do aluno. Páginas geradas no repositório SimuladorDeCircuitos. |

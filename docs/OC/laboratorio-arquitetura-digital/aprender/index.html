@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aprenda experimentando — Laboratório de Arquitetura Digital</title>
+<meta name="description" content="Treze missões curtas, da porta AND à memória, com correção na hora e explicação dos erros.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131c26'/%3E%3Cpath d='M8 9h7a7 7 0 0 1 0 14H8z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='16' r='2.4' fill='%23ff9a4d'/%3E%3C/svg%3E">
+<script>/* tema e fonte antes do primeiro desenho, para a página não piscar */
+(function (r) { var t, e; try { t = localStorage.getItem('lad.tema'); e = localStorage.getItem('lad.escala'); } catch (_) {}
+  if (!t && window.matchMedia && matchMedia('(prefers-contrast: more)').matches) t = 'contraste';
+  r.dataset.tema = t || 'claro'; if (+e) r.style.setProperty('--escala', e);
+  if (/[?&]embed=1/.test(location.search)) r.dataset.embed = ''; })(document.documentElement);</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="botao" href="../index.html" aria-label="Voltar ao início do laboratório">←<span class="so-largo"> Início</span></a>
+  <svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="var(--tinta)"/><path d="M8 9h7a7 7 0 0 1 0 14H8z" fill="none" stroke="var(--painel)" stroke-width="2.5"/><circle cx="25" cy="16" r="2.4" fill="var(--painel)"/></svg>
+  <div class="titulo"><strong>Aprenda experimentando</strong><small>Laboratório de Arquitetura Digital</small></div>
+  <button id="abrir-ajustes" aria-expanded="false" aria-controls="ajustes">Aparência</button>
+  <div class="ajustes" id="ajustes" role="group" aria-label="Aparência">
+    <div class="grupo">
+      <button id="fonte-menos" aria-label="Diminuir fonte" title="Diminuir fonte">A−</button>
+      <button id="fonte-padrao" title="Restaurar tamanho padrão">100%</button>
+      <button id="fonte-mais" aria-label="Aumentar fonte" title="Aumentar fonte">A+</button>
+    </div>
+    <select id="tema" aria-label="Tema"><option value="claro">Tema claro</option><option value="escuro">Tema escuro</option><option value="contraste">Alto contraste</option></select>
+    
+  </div>
+</header>
+<main id="conteudo" tabindex="-1"><div id="lista">
+  <section class="abertura">
+    <h1>Aprenda experimentando</h1>
+    <p>Da primeira porta lógica à memória. Cada missão abre um circuito pronto para mexer, e a resposta aparece na hora, com o motivo.</p>
+    <div class="andamento"><label for="progresso" id="progresso-texto"></label><progress id="progresso"></progress></div>
+    <p id="completa" hidden><strong>Trilha completa!</strong> Agora explore os três laboratórios por conta própria: cada componente tem os seus desafios.</p>
+    <p class="botoes"><a class="botao primario" id="continuar"></a><button id="zerar"></button></p>
+  </section>
+  <div class="niveis" id="niveis"></div>
+  <p class="nota-trilha">Siga a ordem ou escolha qualquer missão. O progresso fica guardado só neste navegador.</p>
+</div>
+<section class="painel atividade" id="atividade" hidden>
+  <p class="numero" id="numero"></p>
+  <h1 id="titulo"></h1>
+  <p id="resumo"></p>
+  <div id="area"></div>
+  <p class="retorno" id="retorno" aria-live="polite"></p>
+  <p class="botoes"><a class="botao primario" id="seguir" hidden>Próxima missão →</a><a class="botao" href="#/">Ver a trilha</a></p>
+</section>
+</main>
+<footer class="rodape"><strong>Laboratório de Arquitetura Digital</strong> · Desenvolvido para fins educacionais.<br>Professor Dr. Eduardo Wenzel Brião — IFRS Campus Rio Grande.</footer>
+<script src="app.js"></script>
+</body>
+</html>

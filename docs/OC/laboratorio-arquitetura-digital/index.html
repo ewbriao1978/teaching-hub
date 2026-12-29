@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório de Arquitetura Digital</title>
+<meta name="description" content="Simuladores interativos de circuitos combinacionais, circuitos sequenciais e memória digital.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131c26'/%3E%3Cpath d='M8 9h7a7 7 0 0 1 0 14H8z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='25' cy='16' r='2.4' fill='%23ff9a4d'/%3E%3C/svg%3E">
+<script>/* tema e fonte antes do primeiro desenho, para a página não piscar */
+(function (r) { var t, e; try { t = localStorage.getItem('lad.tema'); e = localStorage.getItem('lad.escala'); } catch (_) {}
+  if (!t && window.matchMedia && matchMedia('(prefers-contrast: more)').matches) t = 'contraste';
+  r.dataset.tema = t || 'claro'; if (+e) r.style.setProperty('--escala', e);
+  if (/[?&]embed=1/.test(location.search)) r.dataset.embed = ''; })(document.documentElement);</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="botao" href="../../../disciplina.html?d=orgcomp" title="Voltar à disciplina de Organização de Computadores">←<span class="so-largo"> Disciplina</span></a>
+  <svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="var(--tinta)"/><path d="M8 9h7a7 7 0 0 1 0 14H8z" fill="none" stroke="var(--painel)" stroke-width="2.5"/><circle cx="25" cy="16" r="2.4" fill="var(--painel)"/></svg>
+  <div class="titulo"><strong>Laboratório de Arquitetura Digital</strong><small>Organização de Computadores</small></div>
+  <button id="abrir-ajustes" aria-expanded="false" aria-controls="ajustes">Aparência</button>
+  <div class="ajustes" id="ajustes" role="group" aria-label="Aparência">
+    <div class="grupo">
+      <button id="fonte-menos" aria-label="Diminuir fonte" title="Diminuir fonte">A−</button>
+      <button id="fonte-padrao" title="Restaurar tamanho padrão">100%</button>
+      <button id="fonte-mais" aria-label="Aumentar fonte" title="Aumentar fonte">A+</button>
+    </div>
+    <select id="tema" aria-label="Tema"><option value="claro">Tema claro</option><option value="escuro">Tema escuro</option><option value="contraste">Alto contraste</option></select>
+    
+  </div>
+</header>
+<main id="conteudo" tabindex="-1">
+<section class="abertura">
+  <h1>Do transistor à memória, um bit de cada vez</h1>
+  <p>Mude uma entrada e acompanhe o que acontece dentro do circuito. Três laboratórios para entender as peças que formam um computador.</p>
+  <p class="primeira-vez"><a class="botao primario" id="abrir-trilha" href="aprender/index.html">Aprenda experimentando</a><span>É a primeira vez? Siga 13 missões curtas, da porta AND à memória.</span></p>
+</section>
+<div class="areas">
+  <section class="area">
+    <div class="desenho" id="amostra"></div>
+    <div class="texto">
+      <h2>Circuitos combinacionais</h2>
+      <p class="ao-vivo" id="amostra-leitura" aria-live="polite"></p>
+      <p>A saída depende só das entradas de agora. Experimente a NAND acima e depois veja os transistores que a formam.</p>
+      <a class="botao primario" id="abrir-combinacionais" href="combinacionais/index.html">Abrir laboratório</a>
+    </div>
+  </section>
+  <section class="area">
+    <div class="desenho"><svg class="diagrama" viewBox="0 0 300 240" aria-hidden="true">
+      <path class="fio" d="M20 50H92M20 190H92M190 65H280M190 175H280M235 65V95L70 145V160H92M235 175V145L70 95V80H92"/>
+      <path class="corpo" d="M84 30Q104 65 84 100Q150 100 172 65Q150 30 84 30Z"/><circle class="corpo" cx="181" cy="65" r="8"/>
+      <path class="corpo" d="M84 140Q104 175 84 210Q150 210 172 175Q150 140 84 140Z"/><circle class="corpo" cx="181" cy="175" r="8"/></svg></div>
+    <div class="texto"><h2>Circuitos sequenciais</h2><p>A saída também depende do passado. Latches, flip-flops, clock, registradores e contadores.</p><a class="botao primario" id="abrir-sequenciais" href="sequenciais/index.html">Abrir laboratório</a></div>
+  </section>
+  <section class="area">
+    <div class="desenho"><svg class="diagrama" viewBox="0 0 300 240" aria-hidden="true" id="amostra-memoria"></svg></div>
+    <div class="texto"><h2>Memória digital</h2><p>Endereços, leitura e escrita. O caminho do dado pelo decodificador e pela matriz de células.</p><a class="botao primario" id="abrir-memoria" href="memoria/index.html">Abrir laboratório</a></div>
+  </section>
+</div>
+</main>
+<footer class="rodape"><strong>Laboratório de Arquitetura Digital</strong> · Desenvolvido para fins educacionais.<br>Professor Dr. Eduardo Wenzel Brião — IFRS Campus Rio Grande.</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -151,6 +151,56 @@ export const disciplines = [
     },
 
     resources: [
+      /* --- Primeiro contato do aluno com a disciplina: manter no topo ---
+         As páginas são geradas no projeto SimuladorDeCircuitos
+         (node tools/publicar-teaching-hub.mjs); não editar a cópia. */
+      {
+        title: "Comece por aqui — Aprenda experimentando (13 missões)",
+        section: "materiais",
+        type: "exercise",
+        url: "docs/OC/laboratorio-arquitetura-digital/aprender/index.html",
+        description:
+          "Primeiro exercício da disciplina: missões curtas nos três " +
+          "simuladores, da porta AND à memória, com correção na hora e " +
+          "explicação dos erros. Funciona no celular.",
+        updated: "2026-12-29",
+        tags: ["Primeiros passos", "Circuitos digitais", "Simulador"],
+      },
+      {
+        title: "Simulador 1 — Circuitos combinacionais",
+        section: "materiais",
+        type: "tool",
+        url: "docs/OC/laboratorio-arquitetura-digital/combinacionais/index.html",
+        description:
+          "Portas lógicas por fora e em transistores CMOS, somadores com " +
+          "carry e overflow, comparadores, multiplexadores, decodificador " +
+          "e circuitos prontos.",
+        updated: "2026-12-29",
+        tags: ["Circuitos digitais", "Portas lógicas", "Simulador"],
+      },
+      {
+        title: "Simulador 2 — Circuitos sequenciais",
+        section: "materiais",
+        type: "tool",
+        url: "docs/OC/laboratorio-arquitetura-digital/sequenciais/index.html",
+        description:
+          "Latches, flip-flops por dentro, clock, diagrama temporal, " +
+          "registradores e contadores.",
+        updated: "2026-12-29",
+        tags: ["Circuitos digitais", "Flip-flops", "Simulador"],
+      },
+      {
+        title: "Simulador 3 — Memória digital",
+        section: "materiais",
+        type: "tool",
+        url: "docs/OC/laboratorio-arquitetura-digital/memoria/index.html",
+        description:
+          "Leitura e escrita passo a passo, MAR e MDR, decodificador, " +
+          "matriz de células e a diferença entre SRAM e DRAM.",
+        updated: "2026-12-29",
+        tags: ["Circuitos digitais", "Memória", "Simulador"],
+      },
+
       {
         title: "Apostila — Representação de dados e aritmética binária",
         section: "materiais",
