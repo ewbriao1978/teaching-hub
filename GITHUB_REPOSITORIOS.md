@@ -101,7 +101,7 @@ arquivos `.mem` do WNeander e hexmem do Neander-js, layout para celular (o Neand
 continua listado na disciplina como referência) —, AURORA-8 (`docs/OC/aurora-8-simulador.html`),
 LUMA-16 (`docs/OC/luma-16-emulador.html`, layout para celular desde 2026-12-16) e **Wakatta8bits** (`docs/OC/wakatta8bits/`, desde 2026-12-11) —
 a mais avançada: computador de 8 bits completo (CPU, PPU, APU), IDE com Assembly e compilador C,
-31 exemplos, 10 jogos e 30 capítulos de documentação (v1.6.0, 2026-12-29: CURTO-CIRCUITO, jogo 3D em
+31 exemplos, 10 jogos e 30 capítulos de documentação (v1.6.1, 2026-12-30: CURTO-CIRCUITO, jogo 3D em
 primeira pessoa com 64 fases, explicado do zero no cap. 29; cubo 3D em C com biblioteca de seno,
 cosseno e ponto fixo, no cap. 28; caps. 24–27 são guias
 passo a passo para iniciantes — paletas/tiles/sprites com roteiro de aula ao vivo, exemplos C, jogos e
