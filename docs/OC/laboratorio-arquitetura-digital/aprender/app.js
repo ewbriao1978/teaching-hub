@@ -766,8 +766,8 @@ function mostrarLista() {
   const feitas = lerProgresso(), total = MISSOES.length, proxima = MISSOES.find((m) => !feitas.has(m.id));
   el('progresso').value = feitas.size; el('progresso').max = total;
   el('progresso-texto').textContent = feitas.size ? `${feitas.size} de ${total} missões concluídas` : `${total} missões curtas`;
-  el('continuar').textContent = !proxima ? 'Rever a primeira missão' : feitas.size ? `Continuar: ${proxima.titulo}` : 'Começar a primeira missão';
-  el('continuar').href = urlMissao(proxima ?? MISSOES[0]);
+  el('continuar').textContent = !proxima ? 'Seguir para o Neander →' : feitas.size ? `Continuar: ${proxima.titulo}` : 'Começar a primeira missão';
+  el('continuar').href = proxima ? urlMissao(proxima) : el('ir-neander').href;
   el('completa').hidden = !!proxima;
   el('zerar').hidden = !feitas.size; el('zerar').textContent = 'Recomeçar do zero'; el('zerar').dataset.certeza = '';
   let k = 0;

@@ -332,3 +332,5 @@ progress::-webkit-progress-bar { background: var(--linha); } progress::-webkit-p
 .atividade .retorno { font-size: 1.05rem; padding: .7rem .9rem; border-left: 4px solid var(--tinta); background: var(--painel2); border-radius: 6px; min-height: 0; }
 .atividade .retorno.certo { border-color: var(--ok); color: var(--ok); font-weight: 600; }
 @container (max-width: 47.5rem) { .xor { grid-template-columns: minmax(0, 1fr); } .respostas { grid-template-columns: repeat(4, 1fr); } .nivel a { grid-template-columns: 2.2rem minmax(0, 1fr); } .nivel small { grid-column: 2; } }
+.ponte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin: .9rem clamp(.5rem, 4vw, 3.5rem) 0; padding: 1rem; }
+.ponte h2 { font-size: 1.2rem; } .ponte p { color: var(--suave); max-width: 62ch; } .ponte > div { flex: 1 1 18rem; min-width: 0; } .ponte .botao { white-space: normal; }

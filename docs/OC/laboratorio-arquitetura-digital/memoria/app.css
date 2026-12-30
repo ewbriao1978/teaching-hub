@@ -457,3 +457,11 @@ main { container-type: inline-size; }
 [data-apresentar] .ajustes-memoria { flex-wrap: nowrap; gap: .5rem; } [data-apresentar] .ajustes-memoria select { width: 7.6rem; padding-inline: .4rem; } [data-apresentar] .palco > header { column-gap: .5rem; }
 [data-apresentar] #sair-apresentacao { min-height: 2rem; font-size: .8rem; padding-inline: .5rem; }
 .campo label i { font-style: normal; font-weight: 400; color: var(--suave); }
+
+/* Ponte para o Neander. */
+.ponte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem); gap: 1rem 2.5rem; align-items: center; margin: .75rem .75rem 0; padding: 1.4rem 1.5rem; }
+.ponte h2 { font-size: 1.2rem; } .ponte p { margin-top: .3rem; max-width: 70ch; }
+.ponte ol { margin: .7rem 0 1rem; padding-left: 1.4rem; display: grid; gap: .35rem; max-width: 70ch; } .ponte a:not(.botao) { text-decoration: underline; }
+.ponte caption { text-align: left; color: var(--suave); font: 600 .9rem var(--sans, inherit); padding-bottom: .4rem; } .ponte .botao { white-space: normal; }
+@container (max-width: 47.5rem) { .ponte { grid-template-columns: minmax(0, 1fr); margin-inline: .5rem; padding: 1.1rem; } }
+[data-apresentar] .ponte { display: none; }

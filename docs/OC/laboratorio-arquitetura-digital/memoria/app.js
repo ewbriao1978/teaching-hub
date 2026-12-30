@@ -1965,6 +1965,7 @@ function montar() {
   el('nome').textContent = t.nome; el('expressao').textContent = t.expressao; el('expressao').hidden = t.cena === 'memoria';
   el('ficha').innerHTML = htmlTextos(t.textos);
   marcarMenu(t.id);
+  if (!el('vizinhos').lastElementChild.matches('a')) el('vizinhos').lastElementChild.outerHTML = `<a class="botao" href="${linkNeander()}"><small>Depois da memória</small>Neander →</a>`;
   document.querySelectorAll('[data-cena]').forEach((n) => { n.hidden = n.dataset.cena !== t.cena; });
   if (t.cena !== 'memoria') { el('personalizar').hidden = true; el('aviso').hidden = true; }
   estado.frase = ''; estado.valores = {};
@@ -2000,8 +2001,10 @@ function montarTabela() {
   el('tabela').dataset.dados = '';
   tabelaDados = [...dados];
   el('nota-tabela').textContent = ex ? ex.texto : 'Clique em uma linha para escolher o endereço. O conteúdo só muda com Escrever.';
+  if (ex?.id === 'programa') el('nota-tabela').insertAdjacentHTML('beforeend', ` <a href="${linkNeander()}">Veja um programa assim rodando no Neander</a>.`);
   el('exemplo').value = estado.exemplo;
 }
+const linkNeander = () => document.querySelector('#ponte .botao').getAttribute('href');
 let tabelaDados = [];
 function montarComparacao({ titulo, colunas, linhas, quando, nota = '' }) {
   el('titulo-tabela').textContent = titulo;

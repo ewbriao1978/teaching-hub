@@ -140,3 +140,4 @@ button:hover, select:hover, .botao:hover { border-color: var(--tinta); }
 [data-tema="contraste"] .area .desenho { background: var(--painel); }
 .abertura .primeira-vez { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; max-width: none; margin-top: 1.2rem; font-size: 1rem; }
 .primeira-vez > * { min-width: 0; max-width: 100%; } .primeira-vez .botao { white-space: normal; overflow-wrap: anywhere; font-size: 1.05rem; padding: .6rem 1.2rem; }
+.depois { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.5rem; padding: 0 clamp(.75rem, 4vw, 3.5rem) 1.5rem; } .depois > * { min-width: 0; max-width: 100%; } .depois .botao { white-space: normal; }

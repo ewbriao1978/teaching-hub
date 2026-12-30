@@ -200,6 +200,21 @@ export const disciplines = [
         updated: "2026-12-29",
         tags: ["Circuitos digitais", "Memória", "Simulador"],
       },
+      {
+        title: "Próximo passo — Neander-IFRS, simulador no navegador",
+        section: "materiais",
+        type: "tool",
+        url: "docs/OC/neander-ifrs.html",
+        description:
+          "Depois da memória, o processador que a usa: o MAR e o MDR do " +
+          "Simulador 3 aparecem aqui como REM e RDM. " +
+          "Simulador do Neander com montador (rótulos, ORG, DB, DS, EQU), " +
+          "execução por instrução ou por microciclo com o caminho de dados " +
+          "animado, memória editável, rastro de execução e arquivos .mem do " +
+          "WNeander. Funciona no celular.",
+        updated: "2026-12-16",
+        tags: ["Neander", "asm"],
+      },
 
       {
         title: "Apostila — Representação de dados e aritmética binária",
@@ -222,19 +237,6 @@ export const disciplines = [
           "laços, erros frequentes e lista de verificação para entrega.",
         updated: "2026-11-26",
         tags: ["Neander", "asm", "Boas práticas"],
-      },
-      {
-        title: "Neander-IFRS — simulador no navegador",
-        section: "materiais",
-        type: "tool",
-        url: "docs/OC/neander-ifrs.html",
-        description:
-          "Simulador do Neander com montador (rótulos, ORG, DB, DS, EQU), " +
-          "execução por instrução ou por microciclo com o caminho de dados " +
-          "animado, memória editável, rastro de execução e arquivos .mem do " +
-          "WNeander. Funciona no celular.",
-        updated: "2026-12-16",
-        tags: ["Neander", "asm"],
       },
       {
         title: "Simulador NEANDER em javascript",
