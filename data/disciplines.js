@@ -318,9 +318,9 @@ export const disciplines = [
           "64 KB de memória, vídeo com tiles e sprites, som de 4 canais e " +
           "controles. IDE com Assembly e um compilador C próprio (Wakatta C), " +
           "execução passo a passo com destaque dos registradores e bytes de " +
-          "memória alterados, barramento, C → Assembly, 30 exemplos e 9 jogos. " +
-          "Documentação em 24 capítulos, com exercícios e guia do professor.",
-        updated: "2026-12-11",
+          "memória alterados, barramento, C → Assembly, 31 exemplos (com um cubo 3D) e 9 jogos. " +
+          "Documentação em 29 capítulos, com exercícios e guia do professor.",
+        updated: "2026-12-29",
         tags: ["Wakatta8bits", "asm", "C", "CPU", "Jogos"],
       },
 
